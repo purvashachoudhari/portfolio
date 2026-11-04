@@ -1,0 +1,110 @@
+/* shared glass surface (dock, race watch, lap counter, course bar, section buttons): a faint smoky tint so white text and icons stay readable (≥4.5:1 text, ≥3:1 icons) over the bright sky */
+.dock,.watch,.lap,.course,.sections{background:rgba(12,24,44,.3);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(20,20,40,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* race watch: bottom right, glass, same height as the course bar */
+.watch{box-sizing:border-box;height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.watch .v{font:700 20px 'Archivo',sans-serif;font-variant-numeric:tabular-nums}
+
+/* lap counter: small glass pill just left of the watch */
+.lap{box-sizing:border-box;height:34px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden}
+.lap .k{font:700 11px 'Archivo',sans-serif;letter-spacing:.14em;opacity:.85}
+.lap .n{display:inline-block;font:700 16px 'Archivo',sans-serif;font-variant-numeric:tabular-nums}
+.lap .n.up{animation:lapUp .32s cubic-bezier(.2,.8,.2,1)}
+.lap .n.down{animation:lapDown .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes lapUp{from{opacity:0;transform:translateY(60%) rotateX(70deg)}to{opacity:1;transform:none}}
+@keyframes lapDown{from{opacity:0;transform:translateY(-60%) rotateX(-70deg)}to{opacity:1;transform:none}}
+
+/* "View Work ↵" */
+.view{position:fixed;left:0;top:0;transform:translate(-50%,-100%);display:none;align-items:center;gap:8px;min-height:42px;padding:0 18px;border-radius:999px;border:none;background:var(--ink);color:#FFFFFF;font:700 15px 'Archivo',sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.view.show{display:inline-flex}
+.view kbd{font:700 13px 'Archivo',sans-serif;opacity:.75}
+.start{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(28,34,48,.86);color:#FFFFFF;font:700 14px 'Archivo',sans-serif;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+.start.gone{opacity:0}
+
+/* bottom row: course bar left, section buttons centre, lap pill + watch right, all on one line */
+.bottom{position:fixed;left:0;right:0;bottom:24px;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"course sections stats";align-items:center;column-gap:20px;row-gap:10px;padding:0 clamp(16px,3vw,40px);pointer-events:none}
+.bottom>*{pointer-events:auto}
+.stats{grid-area:stats;justify-self:end;display:flex;align-items:center;gap:10px}
+/* course bar: compact, bottom left */
+.course{grid-area:course;justify-self:start;box-sizing:border-box;height:52px;background:rgba(12,24,44,.44);width:clamp(280px,22vw,320px);padding:8px 26px;border-radius:999px}
+.course .rail{position:relative;height:34px}
+.course .track{position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.course .fill{position:absolute;left:0;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.85);width:0}
+.course button{position:absolute;top:0;transform:translateX(-50%);min-width:44px;height:34px;border:none;background:transparent;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#FFFFFF}
+.course button i{display:block;margin-top:6px;width:12px;height:12px;border-radius:50%;background:transparent;border:1.5px solid rgba(255,255,255,.6);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s,background .2s}
+.course button span{font:600 9.5px 'Archivo',sans-serif;letter-spacing:.14em;text-transform:uppercase;font-variant-caps:all-small-caps;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:opacity .2s}
+.course button.done i{background:#FFFFFF;border-color:#FFFFFF}
+.course button.next span{font-weight:800;opacity:1}
+.course button:hover i,.course button:focus-visible i{transform:scale(1.35)}
+.course button:hover span,.course button:focus-visible span{opacity:1}
+.course button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px;border-radius:10px}
+.course .me{position:absolute;top:12px;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 8px rgba(255,255,255,.7);pointer-events:none}
+
+/* section buttons: one glass pill, bottom centre; icon with a small label under it */
+.sections{grid-area:sections;justify-self:center;box-sizing:border-box;height:52px;display:flex;align-items:center;gap:4px;padding:0 6px;border-radius:999px;background:rgba(12,24,44,.44)}
+.sections button{width:68px;height:44px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border-radius:22px;border:1px solid transparent;background:transparent;color:#FFFFFF;cursor:pointer;transition:background .15s,border-color .15s}
+.sections svg{width:17px;height:17px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.sections .lbl{font:600 9.5px 'Archivo',sans-serif;letter-spacing:.14em;text-transform:uppercase;font-variant-caps:all-small-caps;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.sections button:hover,.sections button:focus-visible{background:rgba(255,255,255,.14)}
+.sections button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+/* "you are here": the section whose gate she's approaching */
+.sections button.here{border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.12)}
+.sections button.here .lbl{font-weight:800;text-shadow:0 0 8px rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.45)}
+
+/* dock: sound + night, two small glass buttons top right */
+.dock{display:flex;flex:0 0 auto;pointer-events:auto;gap:15px;padding:6px 14px;border-radius:999px;z-index:2;background:rgba(12,24,44,.36);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);box-shadow:none}
+/* each button: frosted, with a very thin translucent edge */
+.dock button{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.25);transition:background .15s,border-color .15s;text-decoration:none}
+.dock svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.dock button:hover,.dock button:focus-visible{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+.dock button[aria-pressed="true"]{background:rgba(255,255,255,.36);border-color:rgba(255,255,255,.3)}
+.dock :focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+
+/* narrower screens: course bar + lap + watch on a row, the section buttons centred below */
+@media (max-width:1220px){
+  .bottom{grid-template-columns:1fr auto auto;grid-template-areas:"course lap watch" "sections sections sections";column-gap:10px}
+  .stats{display:contents}
+  .lap{grid-area:lap} .watch{grid-area:watch}
+}
+/* phones: lap pill on top right, course bar + watch on a row, section buttons centred at the bottom */
+@media (max-width:820px){
+  .bottom{bottom:12px;padding:0 12px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:". lap" "course watch" "sections sections";row-gap:8px}
+  .lap{justify-self:end}
+  .course{width:auto;justify-self:stretch;padding:8px 18px}
+  .watch{gap:14px;padding:0 18px} .watch .v{font-size:15px}
+  .lap{height:30px;padding:0 14px} .lap .n{font-size:14px}
+}
+/* small phones: the course bar keeps its markers and dot; the labels live on the section buttons below */
+@media (max-width:560px){ .course button span{display:none} .course .rail{margin-top:8px} .sections button{width:62px} }
+@media (max-width:560px){ .dock{gap:10px;padding:6px 10px} }
+@media (max-width:420px){
+  .dock{gap:6px;padding:4px 5px}
+  .dock button{width:38px;height:38px}
+}
+/* top bar: hero text top left, the icon dock top right on the same line, same outer margins as the watch */
+.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:clamp(16px,3vw,40px);pointer-events:none}
+/* hero: soft, bold white sky-poster type floating on the scene (no box), same in day and night */
+.hero{width:fit-content;max-width:min(36em,calc(100vw - 2 * clamp(16px,3vw,40px) - 520px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
+.hero-title{margin:0;font:800 clamp(30px,3.6vw,58px)/1.02 'Outfit',system-ui,sans-serif;letter-spacing:-.035em}
+.hero-rule{width:60%;height:1px;margin:clamp(12px,1.2vw,18px) 0;background:linear-gradient(90deg,#FFFFFF,transparent);opacity:0;transition:opacity .5s ease}
+.hero.typed .hero-rule{opacity:1}
+.hero-sub{margin:0;max-width:32ch;font:400 clamp(14px,1.1vw,18px)/1.5 'Outfit',system-ui,sans-serif;letter-spacing:.01em;color:#FFFFFF;text-shadow:0 0 3px rgba(0,20,45,.85),0 1px 8px rgba(0,20,45,.7),0 1px 18px rgba(0,20,45,.55)}   /* stronger shadow for the small text, no background shape */
+/* typewriter: characters are laid out from the start and switched on one by one; thin blinking caret */
+.hero .ch{visibility:hidden}
+.hero .ch.on{visibility:visible}
+.hero .caret{display:inline-block;width:0;height:.95em;margin-right:-2px;border-left:2px solid #FFFFFF;vertical-align:-.12em;animation:caretBlink 1s steps(1) infinite;transition:opacity .4s ease}
+.hero .caret.out{opacity:0}
+@keyframes caretBlink{50%{border-color:transparent}}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* phones: smaller title, the dock on its own row under the hero, aligned right */
+@media (max-width:820px){
+  .top{flex-direction:column;align-items:stretch;gap:12px}
+  .hero{max-width:none}
+  .dock{align-self:flex-end}
+}
+@media (max-width:560px){ .hero-title{font-size:24px} .hero-sub{font-size:14px} }
+
+/* intro fly-in: the HUD stays hidden, then fades in as the swoop lands (the hero types itself in meanwhile) */
+.dock,.course,.watch,.lap,.sections{transition:opacity .6s ease}
+html.intro .dock,html.intro .course,html.intro .sections,html.intro .watch,html.intro .lap,html.intro .start,html.intro .view{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .start{transition:none} .lap .n.up,.lap .n.down{animation:none} .dock,.course,.watch,.lap,.sections{transition:none} .hero-rule{transition:none} .hero .caret{animation:none} }

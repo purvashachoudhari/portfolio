@@ -1,0 +1,6 @@
+:root{--ink:#1C2230;--coral:#FF6B57;--cream:#FFF8EF;--sea:#2F7FA8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#F7C59F;font-family:'Archivo',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}
