@@ -3,15 +3,16 @@ import { scene } from "./renderer.js";
 import { rand, TAU } from "../utils.js";
 
 export const SUN_DIR = new THREE.Vector3(0.3, 0.16, -1).normalize();
-/* day: one light peach for the whole visible sky, exactly the fog colour, so sky, fog and far sea meet with no seam */
-const DAY_HAZE = "#F4C2A2";
+/* day: the sea is a bowl that curves up past the top of the screen, so the sky is never seen. The dome and the fog are
+   one flat blue, the colour of the far water, so distant water softens into it while still showing its waves. */
+const DAY_SEA = "#5677AB";
 export const PAL = {
-  day:   { top: "#5E9BD6", mid: "#F6C8AA", hor: DAY_HAZE, sun: "#FFD9A6", sunI: 2.6, hemiSky: "#CFE2F5", hemiGround: "#E9C5A0", hemiI: 1.05, fog: DAY_HAZE, sea: "#134A78", spec: "#FFE0B8", exp: 1.05 },
+  day:   { top: DAY_SEA, mid: DAY_SEA, hor: DAY_SEA, sun: "#FFD9A6", sunI: 2.6, hemiSky: "#CFE2F5", hemiGround: "#E9C5A0", hemiI: 1.05, fog: DAY_SEA, sea: "#134A78", spec: "#FFE0B8", exp: 1.05 },
   night: { top: "#060A1C", mid: "#151A3E", hor: "#3A2858", sun: "#9AA8E0", sunI: 0.35, hemiSky: "#3A4A80", hemiGround: "#2A2238", hemiI: 0.35, fog: "#1C1A3A", sea: "#0B2B3C", spec: "#FFD58A", exp: 1.25 }
 };
 const skyU = {
   top: { value: new THREE.Color(PAL.day.top) }, mid: { value: new THREE.Color(PAL.day.mid) }, hor: { value: new THREE.Color(PAL.day.hor) },
-  sunCol: { value: new THREE.Color(PAL.day.sun) }, sunDir: { value: SUN_DIR }, sunAmt: { value: 1 },
+  sunCol: { value: new THREE.Color(PAL.day.sun) }, sunDir: { value: SUN_DIR }, sunAmt: { value: 0 },   // no sun disc/halo in the day sky (the sun light and water glint are separate)
   belowDark: { value: 0 }   // night only: the sky darkens a little below the horizon
 };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({
@@ -39,7 +40,7 @@ starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
 const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#FFFFFF", size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
 scene.add(stars);
 
-scene.fog = new THREE.Fog(PAL.day.fog, 180, 700);
+scene.fog = new THREE.Fog(PAL.day.fog, 180, 1250);
 export const hemi = new THREE.HemisphereLight(PAL.day.hemiSky, PAL.day.hemiGround, PAL.day.hemiI);
 export const sun = new THREE.DirectionalLight(PAL.day.sun, PAL.day.sunI);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -48,7 +49,7 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(hemi, sun, sun.target);
 
 export function applySkyPalette(P, isNight) {
-  skyU.top.value.set(P.top); skyU.mid.value.set(P.mid); skyU.hor.value.set(P.hor); skyU.sunCol.value.set(P.sun); skyU.sunAmt.value = isNight ? 0.25 : 1;
+  skyU.top.value.set(P.top); skyU.mid.value.set(P.mid); skyU.hor.value.set(P.hor); skyU.sunCol.value.set(P.sun); skyU.sunAmt.value = isNight ? 0.25 : 0;
   skyU.belowDark.value = isNight ? 0.3 : 0;
   if (skyMat.toneMapped !== isNight) { skyMat.toneMapped = isNight; skyMat.needsUpdate = true; }   // night sky keeps its tone-mapped look
   scene.fog.color.set(P.fog); sun.color.set(P.sun); sun.intensity = P.sunI;

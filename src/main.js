@@ -1,9 +1,11 @@
 import "./styles/base.css";
 import "./styles/hud.css";
 import "./styles/dialog.css";
+import "./styles/page.css";
 /* the dialogs work even if WebGL doesn't */
 import { sheet, openSection } from "./ui/sheet.js";
-import { PI, reduce } from "./utils.js";
+import "./ui/workPage.js";
+import { PI } from "./utils.js";
 import { renderer, scene, camera, syncSize } from "./scene/renderer.js";
 import { PAL, applySkyPalette, followRunner } from "./scene/sky.js";
 import { L, LANE, at, lap, faceFwd } from "./scene/course.js";
@@ -15,15 +17,13 @@ import { setLampsNight, updateLampLights } from "./scene/environment/lamps.js";
 import { updateBoatsGulls } from "./scene/environment/boats-gulls.js";
 import { stations } from "./scene/race/stations.js";
 import { setGantriesNight } from "./scene/race/gantries.js";
-import { runner, poseFallback } from "./runner/fallbackRunner.js";
-import { avatar, driveAvatar } from "./runner/avatar.js";
+import { runner, avatar, driveAvatar } from "./runner/avatar.js";
 import { updateCamera } from "./runner/camera.js";
-import { burst, updateConfetti } from "./scene/race/confetti.js";
-import { run } from "./state.js";
+import { run, ui } from "./state.js";
 import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
 import { sound, footstep, applause } from "./audio/sound.js";
 import { updatePill, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
-import { initDock } from "./ui/dock.js";
+import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
 
 /* ---------- night run: the seawall lamps make a glowing ring ---------- */
 let night = false;
@@ -32,21 +32,30 @@ function applyPalette(isNight) {
   applySkyPalette(P, isNight); setSeaPalette(P, isNight);
   renderer.toneMappingExposure = P.exp;
   setLampsNight(isNight); setGantriesNight(isNight);
-  document.body.style.background = isNight ? "#151A3E" : "#F7C59F";
+  document.body.style.background = isNight ? "#151A3E" : "";
 }
-initDock({ onNight: () => { night = !night; applyPalette(night); return night; } });
+/* Sound/Night buttons are out of the UI for now (day mode, sound off). To bring them back, restore the #soundBtn/#nightBtn
+   dock in index.html and its styles, then re-enable:
+   initDock({ onNight: () => { night = !night; applyPalette(night); return night; } }); */
+void initDock;
 
 /* ---------- laps: the lap line is the start line (just after Contact); s never drops below 0, so never below lap 1 ---------- */
 let lapNo = 1;
 function lapDone() {
-  if (!reduce) burst();
   if (sound.on) applause(1.4);
 }
 
 /* ---------- the animation loop ---------- */
-let phase = 0, yawOff = 0, idleT = 0, last = performance.now(), lastStepIdx = 0, moveSpeed = 0;
+let phase = 0, yawOff = 0, idleT = 0, last = performance.now(), lastStepIdx = 0, moveSpeed = 0, pausedMs = 0, drawnW = 0, drawnH = 0;
 function tick(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
+  /* a section page is up: the island holds still (its clock too, so it resumes exactly where it was);
+     redrawn only if the window resizes while it still shows, and not at all once the page fully covers it */
+  if (ui.page && revealed) {
+    pausedMs += now - last; last = now; held.clear();
+    if (!ui.covered && (window.innerWidth !== drawnW || window.innerHeight !== drawnH)) { syncSize(); renderer.render(scene, camera); drawnW = window.innerWidth; drawnH = window.innerHeight; }
+    requestAnimationFrame(tick); return;
+  }
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - pausedMs) / 1000;
   const fwd = held.has("w") || held.has("arrowup"), back = held.has("s") || held.has("arrowdown"), sprint = held.has("shift");
   if (fwd || back) run.auto = run.target = null;
   const prevS = run.s; let direct = false;
@@ -78,15 +87,16 @@ function tick(now) {
   const q = at(s), speed = moveSpeed < 0.05 ? 0 : moveSpeed, amp = Math.min(1, speed / 3.5);
   runner.position.set(q.x + q.ox * LANE, 0, q.z + q.oz * LANE);
   idleT = speed < 0.25 ? idleT + dt : 0;
-  const turnAround = idleT > 1.4 && !sheet.open;
+  /* standing at the start line (on load, after the intro, or back at the start) she faces the way to run, towards the next gate */
+  const atStart = Math.min(lap(s), L - lap(s)) < 3;
+  const turnAround = idleT > 1.4 && !sheet.open && !atStart;
   const wantOff = v < -0.3 ? PI : turnAround ? PI : 0;
   yawOff += (wantOff - yawOff) * Math.min(1, dt * (turnAround ? 3 : 8));
   runner.rotation.y = faceFwd(q) + yawOff;
 
   phase += speed * dt * 2.0;
   const waving = turnAround && Math.abs(yawOff - PI) < 0.35;
-  const waveT = poseFallback(dt, t, amp, phase, waving);
-  if (avatar.ready) driveAvatar(dt, sheet.open ? 0 : speed, waving, waveT, 0);
+  if (avatar.ready) driveAvatar(dt, sheet.open ? 0 : speed, waving, 0, 0);
   if (sound.on && amp > 0.4) { const stepIdx = Math.floor(phase / PI); if (stepIdx !== lastStepIdx) { lastStepIdx = stepIdx; footstep(); } }
 
   updateCamera(dt, q, runner.position);
@@ -105,8 +115,7 @@ function tick(now) {
   if (nowLap !== lapNo) { if (nowLap > lapNo) lapDone(); lapNo = nowLap; updateLap(lapNo); }
   updateHUD(s, speed, run.raceTime);
 
-  updateConfetti(dt);
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); drawnW = window.innerWidth; drawnH = window.innerHeight;
   /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
   if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); }
   requestAnimationFrame(tick);

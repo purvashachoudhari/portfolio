@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { tex } from "../textures.js";
-import { arcStrip, L, RC, WALL, PATH_IN, PATH_OUT, BLUE_LINE } from "../course.js";
+import { arcStrip, L, RC, WALL, PATH_IN, PATH_OUT } from "../course.js";
 import { std } from "../../utils.js";
 
 /* reddish-pink terracotta paving, like the Marine Drive promenade */
@@ -17,5 +17,4 @@ terracotta.repeat.set(1 / 1.5, 3);                 // ~0.37 m tiles
 /* ---------- the loop path ---------- */
 arcStrip(-RC, WALL, -0.03, 0, L, std("#9C8F7C"), 2);                                              // ground under everything
 arcStrip(PATH_IN, PATH_OUT, 0.04, 0, L, std("#FFFFFF", { map: terracotta, roughness: 0.9 }));       // the path
-arcStrip(BLUE_LINE - 0.09, BLUE_LINE + 0.09, 0.05, 0, L, std("#2F8FF0", { roughness: 0.8 }), 0.5); // blue race line
 arcStrip(PATH_IN - 0.15, PATH_IN, 0.06, 0, L, std("#D9CDBA", { roughness: 0.9 }), 0.5);            // inner edging stone

@@ -1,8 +1,21 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { scene } from "../scene/renderer.js";
-import { runner, pelvis, bibTex } from "./fallbackRunner.js";
-import { smooth } from "../utils.js";
+import { tex } from "../scene/textures.js";
+import { smooth, TAU } from "../utils.js";
+
+/* the runner is the Meshy avatar only: this group is placed and turned each frame, and the GLB is added to it once loaded.
+   Until then (or if it fails to load) no runner shows; the scene and UI keep working. */
+export const runner = new THREE.Group();
+scene.add(runner);
+/* race bib pinned to her chest */
+const bibTex = tex(256, 192, (x, w, h) => {
+  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, w, h); x.fillStyle = "#FF6B57"; x.fillRect(0, 0, w, 34);
+  x.fillStyle = "#FFFFFF"; x.font = "800 20px 'Archivo', sans-serif"; x.textAlign = "center"; x.fillText("SEASIDE 10K", w / 2, 24);
+  x.fillStyle = "#1C2230"; x.font = "88px 'Archivo Black', sans-serif"; x.fillText("2026", w / 2, 122);
+  x.font = "800 24px 'Archivo', sans-serif"; x.fillText("PURVASHA", w / 2, 166);
+  x.fillStyle = "#C9C4BC"; [[12, 46], [w - 12, 46], [12, h - 12], [w - 12, h - 12]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 5, 0, TAU); x.fill(); });
+}, false);
 
 export const avatar = { ready: false };
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
@@ -12,10 +25,6 @@ function turnBone(bone, axisWorld, angle) {
   _v.copy(axisWorld).applyQuaternion(_q).normalize();
   bone.quaternion.premultiply(_q2.setFromAxisAngle(_v, angle));
 }
-/* the hand-built runner stays hidden while the GLB loads; it only appears if the GLB fails or takes over 8 s */
-pelvis.visible = false;
-const showFallback = () => { if (!avatar.ready) pelvis.visible = true; };
-const fallbackTimer = setTimeout(showFallback, 8000);
 /* fade the loaded avatar in over ~0.3 s */
 function fadeIn(root) {
   const mats = []; root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => { if (!mats.includes(m)) mats.push(m); }); });
@@ -33,7 +42,6 @@ function fadeIn(root) {
 new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-  model.scale.setScalar(1 / runner.scale.x);
   runner.add(model); runner.updateMatrixWorld(true);
   const bone = (n) => model.getObjectByName(`mixamorig${n}`) || model.getObjectByName(`mixamorig:${n}`);
   const find = (n) => gltf.animations.find((a) => a.name.toLowerCase().includes(n));
@@ -63,11 +71,9 @@ new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => 
     bibMesh.lookAt(bibMesh.position.clone().add(fwd));
     chest.attach(bibMesh);
   }
-  clearTimeout(fallbackTimer);
-  pelvis.visible = false;
   fadeIn(runner);
   Object.assign(avatar, { ready: true, model, mixer, run, walk, idle, runClip, rArm: bone("RightArm"), rFore: bone("RightForeArm"), head: bone("Head") });
-}, undefined, (err) => { clearTimeout(fallbackTimer); showFallback(); console.warn("Avatar not loaded, using the built-in runner.", err); });
+}, undefined, (err) => { console.error("Avatar (runner.glb) failed to load; running without a runner.", err); });
 
 export function driveAvatar(dt, speed, wave, waveT, five) {
   const A = avatar;

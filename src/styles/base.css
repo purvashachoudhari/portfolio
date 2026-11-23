@@ -1,6 +1,11 @@
 :root{--ink:#1C2230;--coral:#FF6B57;--cream:#FFF8EF;--sea:#2F7FA8}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#F7C59F;font-family:'Archivo',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+/* browser bars: sky blue at the top (theme-color + .safe-top), black at the bottom toolbar and in any overscroll (html background);
+   while loading, the page is sky blue on top and black below */
+html{background:linear-gradient(#5677AB,#5677AB) top/100% 50% no-repeat,#000000}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Archivo',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* keeps the status-bar area sky blue over everything (zero height where there's no notch / status bar overlap) */
+.safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#5677AB;z-index:100;pointer-events:none}
 .nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}

@@ -1,5 +1,5 @@
 import { canvas } from "../scene/renderer.js";
-import { run } from "../state.js";
+import { run, ui } from "../state.js";
 import { sheet, openSection } from "../ui/sheet.js";
 import { introActive, skipIntro } from "../runner/camera.js";
 import { finishTyping } from "../ui/hero.js";
@@ -23,7 +23,7 @@ function nudge(metres) {
 /* during the intro fly-in, scroll, swipes and keys only skip it */
 const skipping = (e) => { if (!introActive()) return false; skipIntro(); finishTyping(); if (e.cancelable && e.type !== "keydown") e.preventDefault(); return true; };
 window.addEventListener("wheel", (e) => {
-  if (sheet.open) return;
+  if (sheet.open || ui.page) return;   // a page scrolls itself
   e.preventDefault();
   if (skipping(e)) return;
   const d = e.deltaY * (e.deltaMode === 1 ? 30 : 1);
@@ -34,10 +34,10 @@ canvas.addEventListener("touchstart", (e) => { if (introActive()) { skipIntro();
 canvas.addEventListener("touchmove", (e) => { if (skipping(e) || ty === null) return; e.preventDefault(); const y = e.touches[0].clientY; nudge((ty - y) * TOUCH_METRES_PER_PIXEL); ty = y; }, { passive: false });
 canvas.addEventListener("touchend", () => (ty = null));
 document.addEventListener("keydown", (e) => {
-  if (sheet.open || skipping(e)) return;
+  if (sheet.open || ui.page || skipping(e)) return;
   const k = e.key.toLowerCase();
   if (["w", "s", "arrowup", "arrowdown", "shift"].includes(k)) { held.add(k); if (k.startsWith("arrow")) e.preventDefault(); }
-  if (k === "enter" && run.activeStation && !e.target.closest("button, a")) { e.preventDefault(); openSection(run.activeStation.key); }
+  if (k === "enter" && run.activeStation && !e.target.closest("button, a")) { e.preventDefault(); openSection(run.activeStation.key, document.getElementById("view")); }
 });
 document.addEventListener("keyup", (e) => held.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => held.clear());

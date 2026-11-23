@@ -24,14 +24,7 @@ const VIEW = {
   desktop: { back: 17, side: 5, up: 9, ahead: 7.6 },          // she's centred ~60% down, horizon near the top
   mobile:  { back: 14, side: 4.2, up: 11, ahead: 6.7 }        // portrait (wider vertical FOV): same composition
 };
-/* the true horizon sits this many CSS px below the top of the screen (more sea, less sky); the line you see, where the
-   warm haze turns into blue water, lands ~25px lower on desktop (~55px) and ~17px lower on phones (~40px).
-   The pitch needed is worked out from the field of view and screen height every frame, and the whole rig
-   (camera + look target) is turned about her middle, so she keeps her size and her place on screen. */
-export const HORIZON_PX = { desktop: 29, mobile: 23 };
-const PIVOT_Y = 0.9;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), want = new THREE.Vector3(), look = new THREE.Vector3(), dir = new THREE.Vector3();
-const pivot = new THREE.Vector3(), axis = new THREE.Vector3(), tiltQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 let camReady = false;
 export function resetCamera() { camReady = false; }
 
@@ -69,12 +62,6 @@ export function updateCamera(dt, q, pos) {
   /* aim through her at a ground point past her, so she sits centred */
   dir.set(pos.x - want.x, 0, pos.z - want.z).normalize();
   look.set(pos.x + dir.x * V.ahead, 0, pos.z + dir.z * V.ahead);
-  /* pitch so the horizon (eye level, straight ahead) lands HORIZON_PX from the top: tan(pitch) = (1 - 2·px/H)·tan(fov/2) */
-  const T = mobile ? HORIZON_PX.mobile : HORIZON_PX.desktop;
-  const pitch = Math.atan((1 - (2 * T) / window.innerHeight) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  const pitch0 = Math.atan2(want.y - look.y, Math.hypot(want.x - look.x, want.z - look.z));
-  pivot.set(pos.x, PIVOT_Y, pos.z); axis.crossVectors(dir, UP).normalize(); tiltQ.setFromAxisAngle(axis, -(pitch - pitch0));
-  want.sub(pivot).applyQuaternion(tiltQ).add(pivot); look.sub(pivot).applyQuaternion(tiltQ).add(pivot);
   if (intro) flyIn(dt, mobile);
   else {
     const k = reduce || !camReady ? 1 : 1 - Math.pow(0.88, dt * 60);

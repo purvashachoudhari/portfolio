@@ -10,7 +10,6 @@ export const PATH_IN = -2.25, PATH_OUT = 2.25, PATH_MID = 0;   // the 4.5 m path
 export const WALL = PATH_OUT + 0.8, PARAPET_TOP = 0.8;   // seawall face (sea side) + parapet height
 export const HEDGE = PATH_IN - 0.75;                // hedge along the inner edge of the path
 export const LANE = 0;                              // the runner's line
-export const BLUE_LINE = -0.9;                      // painted race line, on her right
 const C = Math.PI * RC, S2 = STRAIGHT / 2;
 
 /* anticlockwise parameter u: position, direction and outward normal */
