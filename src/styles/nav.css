@@ -1,0 +1,54 @@
+/* ---------- Nav Pill (Figma 1025:59): top right, dark glass, icon-only items ---------- */
+/* same top on the landing and every inner page; between them it only slides sideways (translateX) with the sheet:
+   right-aligned with the LAP / stats pills on the landing (--edge), with the content column on inner pages (--gutter) */
+.nav-pill{position:fixed;z-index:50;top:calc(var(--nav-top) + env(safe-area-inset-top));right:var(--edge);
+  display:flex;gap:5.7px;padding:3.8px;border-radius:999px;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);view-transition-name:nav;
+  transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+html.page-open .nav-pill{transform:translateX(calc(var(--edge) - var(--gutter)))}
+.nav-item{position:relative;z-index:1;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:20px;background:transparent;text-decoration:none;cursor:pointer;transition:background-color .15s}
+.nav-item img{display:block;width:20px;height:20px}
+/* hover = the selected background; the selected item gets it from the gliding highlight instead */
+.nav-item:hover:not([aria-current]),.nav-item:focus-visible:not([aria-current]){background:rgba(255,255,255,.2)}
+.nav-item:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.nav-sel{position:absolute;left:3.8px;top:3.8px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.2);opacity:0;pointer-events:none}
+.nav-pill.has-sel .nav-sel{opacity:1}
+.nav-pill.ready .nav-sel{transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .2s}
+/* tooltip with the name under the item on hover / keyboard focus (not on the selected item) */
+.nav-item::after{content:attr(data-tip);position:absolute;left:50%;top:48px;transform:translate(-50%,-3px);padding:3.8px 7.6px;border-radius:999px;background:rgba(17,17,17,.85);
+  color:#FFFFFF;font:600 10px/normal 'Archivo',sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}
+.nav-item:hover:not([aria-current])::after,.nav-item:focus-visible:not([aria-current])::after{opacity:1;transform:translate(-50%,0)}
+.nav-label{display:none}
+@media (prefers-reduced-motion: reduce){ .nav-pill{transition:none} .nav-pill.ready .nav-sel{transition:opacity .15s} .nav-item,.nav-item::after{transition:none} }
+
+/* ---------- phones (≤ 768px): the nav becomes a full-width bottom tab bar (iOS style) ----------
+   dark frosted glass, thin top border, five equal tabs with a 24px icon and a small label; active = white, others 60%.
+   No Contact tab on phones. Clears the home indicator (safe area). */
+@media (max-width:768px){
+  .nav-pill,html.page-open .nav-pill{top:auto;left:0;right:0;bottom:0;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
+    padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));border:none;border-top:1px solid rgba(255,255,255,.18);border-radius:0;
+    background:rgba(17,17,17,.72);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);transition:opacity .6s ease}
+  .nav-sel,.nav-item[data-key="contact"],.nav-item::after{display:none}
+  .nav-item{width:auto;height:var(--tabbar-h);flex-direction:column;gap:3px;padding:7px 2px 6px;border-radius:10px;opacity:.6;transition:opacity .15s}
+  .nav-item[aria-current]{opacity:1}
+  .nav-item:hover:not([aria-current]),.nav-item:focus-visible:not([aria-current]){background:transparent}
+  .nav-item:focus-visible{outline-offset:-2px}
+  .nav-item img{width:24px;height:24px}
+  .nav-label{display:block;font:600 10px/12px 'Archivo',sans-serif;color:#FFFFFF;white-space:nowrap}
+}
+
+/* ---------- Contact pop-up: small glass card under the nav ---------- */
+.contact{position:fixed;inset:auto;top:calc(var(--nav-top) + env(safe-area-inset-top) + 58px);right:var(--nav-x);margin:0;padding:0;border:none;background:transparent;
+  width:min(300px,calc(100vw - 32px));max-width:none;max-height:none;overflow:visible;color:#FFFFFF}
+.contact::backdrop{background:transparent}
+.contact-card{padding:16px 8px 8px;border-radius:20px;background:rgba(17,17,17,.62);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 18px 50px rgba(10,20,40,.28)}
+.contact-title{margin:0 12px 8px;font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.contact-list{list-style:none;margin:0;padding:0}
+.contact-list a{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:10px 12px;border-radius:12px;color:#FFFFFF;text-decoration:none;transition:background-color .15s}
+.contact-list a:hover,.contact-list a:focus-visible{background:rgba(255,255,255,.14)}
+.contact-list a:focus-visible{outline:2px solid #FFFFFF;outline-offset:-2px}
+.contact-label{font:600 15px/1.2 'Archivo',sans-serif}
+.contact-value{grid-column:1;font:400 12px/1.4 'Archivo',sans-serif;color:rgba(255,255,255,.72);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-arrow{grid-column:2;grid-row:1 / span 2;font-size:16px;opacity:.75}
+@media (prefers-reduced-motion: reduce){ .contact-list a{transition:none} }

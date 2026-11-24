@@ -11,7 +11,15 @@ npm run build    # production build into dist/
 npm run preview  # serve the built site
 ```
 
-Edit copy in `src/content/` (`sections.js` for dialog content, `stations.js` for checkpoint names, colours and lines). The 3D scene lives in `src/scene/`, the avatar in `src/runner/`, and the HUD and dialogs in `src/ui/` and `src/styles/`.
+Edit copy in `src/content/`:
+- `work.js` — the Work page cards (`/work`); `cases/` — case studies (`/work/<slug>`, e.g. `cases/meramonitor.js`)
+- `about.js` — the About page (`/about`)
+- `site.js` — the top ticker, the nav (and resume path), the Contact pop-up links, the AR "Coming soon" page
+- `hero.js`, `stations.js` — the 3D island's hero text and checkpoint gates
+
+Images are light-blue placeholders until you set an `image` path (put files under `public/`). The resume link expects `public/resume.pdf`.
+
+Routes use the History API (`/`, `/work`, `/work/<slug>`, `/about`, `/ar`). The build copies `index.html` to `404.html` so deep links work on GitHub Pages. The 3D island (`src/island.js`, `src/scene/`, `src/runner/`) loads only on `/` or when Island is clicked; inner pages live in `src/ui/` (`shell.js` has the transitions, tuning in `src/motion.js`) and `src/styles/page.css`.
 
 ## Deploy (GitHub Pages + custom domain)
 

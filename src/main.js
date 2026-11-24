@@ -1,124 +1,48 @@
 import "./styles/base.css";
 import "./styles/hud.css";
-import "./styles/dialog.css";
+import "./styles/nav.css";
 import "./styles/page.css";
-/* the dialogs work even if WebGL doesn't */
-import { sheet, openSection } from "./ui/sheet.js";
-import "./ui/workPage.js";
-import { PI } from "./utils.js";
-import { renderer, scene, camera, syncSize } from "./scene/renderer.js";
-import { PAL, applySkyPalette, followRunner } from "./scene/sky.js";
-import { L, LANE, at, lap, faceFwd } from "./scene/course.js";
-import "./scene/environment/promenade.js";
-import { updateSea, setSeaPalette } from "./scene/environment/sea.js";
-import { updateShore } from "./scene/environment/seawall.js";
-import "./scene/environment/park.js";
-import { setLampsNight, updateLampLights } from "./scene/environment/lamps.js";
-import { updateBoatsGulls } from "./scene/environment/boats-gulls.js";
-import { stations } from "./scene/race/stations.js";
-import { setGantriesNight } from "./scene/race/gantries.js";
-import { runner, avatar, driveAvatar } from "./runner/avatar.js";
-import { updateCamera } from "./runner/camera.js";
-import { run, ui } from "./state.js";
-import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
-import { sound, footstep, applause } from "./audio/sound.js";
-import { updatePill, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
-import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
+import { initRouter } from "./router.js";
+import { ui } from "./state.js";
+import { setNav } from "./ui/nav.js";
+import * as shell from "./ui/shell.js";
 
-/* ---------- night run: the seawall lamps make a glowing ring ---------- */
-let night = false;
-function applyPalette(isNight) {
-  const P = isNight ? PAL.night : PAL.day;
-  applySkyPalette(P, isNight); setSeaPalette(P, isNight);
-  renderer.toneMappingExposure = P.exp;
-  setLampsNight(isNight); setGantriesNight(isNight);
-  document.body.style.background = isNight ? "#151A3E" : "";
-}
-/* Sound/Night buttons are out of the UI for now (day mode, sound off). To bring them back, restore the #soundBtn/#nightBtn
-   dock in index.html and its styles, then re-enable:
-   initDock({ onNight: () => { night = !night; applyPalette(night); return night; } }); */
-void initDock;
-
-/* ---------- laps: the lap line is the start line (just after Contact); s never drops below 0, so never below lap 1 ---------- */
-let lapNo = 1;
-function lapDone() {
-  if (sound.on) applause(1.4);
+/* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
+   chunk, loaded only on / or when Island is clicked from a page. */
+let island = null;
+function bootIsland({ fromPage }) {
+  island ??= import("./island.js").then(async (m) => {
+    if (fromPage) m.skipIntroNow();   // arriving from a page: no long fly-in
+    await m.firstFrame;
+    return m;
+  }).catch((e) => { console.error(e); return null; });   // no WebGL: the island's own fallback message shows
+  return island;
 }
 
-/* ---------- the animation loop ---------- */
-let phase = 0, yawOff = 0, idleT = 0, last = performance.now(), lastStepIdx = 0, moveSpeed = 0, pausedMs = 0, drawnW = 0, drawnH = 0;
-function tick(now) {
-  /* a section page is up: the island holds still (its clock too, so it resumes exactly where it was);
-     redrawn only if the window resizes while it still shows, and not at all once the page fully covers it */
-  if (ui.page && revealed) {
-    pausedMs += now - last; last = now; held.clear();
-    if (!ui.covered && (window.innerWidth !== drawnW || window.innerHeight !== drawnH)) { syncSize(); renderer.render(scene, camera); drawnW = window.innerWidth; drawnH = window.innerHeight; }
-    requestAnimationFrame(tick); return;
-  }
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = (now - pausedMs) / 1000;
-  const fwd = held.has("w") || held.has("arrowup"), back = held.has("s") || held.has("arrowdown"), sprint = held.has("shift");
-  if (fwd || back) run.auto = run.target = null;
-  const prevS = run.s; let direct = false;
-  if (sheet.open) { run.v *= 0.85; run.target = null; }
-  else if (run.target !== null) {
-    /* scroll/swipe: ease the visual position (~0.15 s), never overshooting, capped per frame */
-    const d = run.target - run.s, step = Math.sign(d) * Math.min(Math.abs(d), Math.abs(d) * Math.min(1, dt / 0.05), 40 * dt);
-    run.s += step; direct = true;
-    run.v = dt > 0 ? (run.s - prevS) / dt : 0;
-    if (Math.abs(run.target - run.s) < 0.01) { run.s = run.target; run.target = null; run.v = 0; }   // stop dead, no coasting
-  }
-  else if (run.auto !== null) { const d = run.auto - run.s; run.v = Math.max(-11, Math.min(11, d * 1.6)); if (Math.abs(d) < 0.2) { run.auto = null; run.v = 0; } }
-  else if (fwd) run.v += ((sprint ? SPRINT_SPEED : RUN_SPEED) - run.v) * Math.min(1, dt * 2.2);
-  else if (back) run.v += (-BACK_SPEED - run.v) * Math.min(1, dt * 2.2);
-  else run.v *= Math.pow(0.93, dt * 60);
-  run.v = Math.max(-11, Math.min(13, run.v));
-  /* the loop has no end: s keeps counting up across laps (but not back past the start) */
-  if (!direct) run.s = Math.max(0, run.s + run.v * dt);
-  if (run.s <= 0 && run.v < 0) run.v = 0;
-  /* the run cycle follows how fast she's really moving, so she stands still when input stops */
-  moveSpeed += (Math.abs(run.s - prevS) / Math.max(dt, 1e-4) - moveSpeed) * Math.min(1, dt * 18);
-  const { s, v } = run;
-  if (Math.abs(v) > 0.3) hideStartHints();
-  if (v > 0.3) run.raceTime += dt;
+const NAV_KEY = { island: "island", work: "work", case: "work", about: "about", ar: "ar", notfound: null };
+let shown = null, busy = false, queued = null;
 
-  syncSize();   // canvas size matches the screen before the camera is placed
-
-  /* place + pose the runner */
-  const q = at(s), speed = moveSpeed < 0.05 ? 0 : moveSpeed, amp = Math.min(1, speed / 3.5);
-  runner.position.set(q.x + q.ox * LANE, 0, q.z + q.oz * LANE);
-  idleT = speed < 0.25 ? idleT + dt : 0;
-  /* standing at the start line (on load, after the intro, or back at the start) she faces the way to run, towards the next gate */
-  const atStart = Math.min(lap(s), L - lap(s)) < 3;
-  const turnAround = idleT > 1.4 && !sheet.open && !atStart;
-  const wantOff = v < -0.3 ? PI : turnAround ? PI : 0;
-  yawOff += (wantOff - yawOff) * Math.min(1, dt * (turnAround ? 3 : 8));
-  runner.rotation.y = faceFwd(q) + yawOff;
-
-  phase += speed * dt * 2.0;
-  const waving = turnAround && Math.abs(yawOff - PI) < 0.35;
-  if (avatar.ready) driveAvatar(dt, sheet.open ? 0 : speed, waving, 0, 0);
-  if (sound.on && amp > 0.4) { const stepIdx = Math.floor(phase / PI); if (stepIdx !== lastStepIdx) { lastStepIdx = stepIdx; footstep(); } }
-
-  updateCamera(dt, q, runner.position);
-  followRunner(runner.position, camera.position);
-  updateSea(t); updateShore(t);
-  updateBoatsGulls(t, dt);
-  if (night) updateLampLights(runner.position, t);
-
-  /* stations */
-  run.activeStation = null; let best = 30;
-  stations.forEach((st) => { let ahead = lap(st.s - s); if (ahead > L - 4) ahead -= L; if (ahead > -4 && ahead < best) { best = ahead; run.activeStation = st; } });
-
-  updatePill();
-  /* up a lap crossing the lap line forward, down a lap running back across it */
-  const nowLap = Math.floor(s / L) + 1;
-  if (nowLap !== lapNo) { if (nowLap > lapNo) lapDone(); lapNo = nowLap; updateLap(lapNo); }
-  updateHUD(s, speed, run.raceTime);
-
-  renderer.render(scene, camera); drawnW = window.innerWidth; drawnH = window.innerHeight;
-  /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
-  if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); }
-  requestAnimationFrame(tick);
+async function go(to, opts) {
+  if (busy) { queued = [to, opts]; return; }
+  busy = true;
+  try {
+    const from = shown;
+    setNav(NAV_KEY[to.name]);
+    if (opts.initial) {
+      if (to.name === "island") bootIsland({ fromPage: false });
+      else shell.show(to);
+    } else if (to.name === "island") {
+      if (from && from.name !== "island") {
+        ui.covered = false;   // let the island draw (its first frame, or resume) under the sheet before it slides away
+        const m = await bootIsland({ fromPage: true });
+        await shell.leave(() => m?.resume());
+      }
+    } else if (!from || from.name === "island") await shell.enter(to);
+    else if (from.path !== to.path) await shell.swap(from, to, opts);
+    shown = to;
+  } finally { busy = false; }
+  /* the address moved on while animating (fast clicks, Back mid-transition): catch up to the latest */
+  if (queued) { const [t, o] = queued; queued = null; if (t.path !== shown.path) go(t, { ...o, initial: false }); }
 }
-let revealed = false;
-requestAnimationFrame((t) => { last = t; tick(t); });
+
+initRouter(go);

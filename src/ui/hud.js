@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { $, fmt } from "../utils.js";
 import { camera } from "../scene/renderer.js";
 import { L } from "../scene/course.js";
-import { run } from "../state.js";
-import { sheet, openSection } from "./sheet.js";
+import { run, ui } from "../state.js";
+import { openSection } from "./actions.js";
 
 let moved = false;
 export function hideStartHints() { if (moved) return; moved = true; $("start").classList.add("gone"); }
@@ -22,7 +22,7 @@ const pillMinY = (x) => topRects.reduce((m, r) => (x + 80 > r.left && x - 80 < r
 function showPill(on) { if (on !== pillShown) { pillShown = on; pill.classList.toggle("show", on); } }
 export function updatePill() {
   const st = run.activeStation;
-  if (st && !sheet.open) {
+  if (st && !ui.modal) {
     proj.copy(st.board.position).setY(st.anchorY).project(camera);
     if (proj.z < 1 && Math.abs(proj.x) < 1.2) {
       const text = `View ${st.label}`;

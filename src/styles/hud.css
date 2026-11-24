@@ -1,5 +1,5 @@
-/* shared glass surface (race watch, lap counter, section nav): a faint smoky tint so white text and icons stay readable (≥4.5:1 text, ≥3:1 icons) over the bright sky */
-.watch,.lap,.sections{background:rgba(12,24,44,.3);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(20,20,40,.18),inset 0 1px 0 rgba(255,255,255,.25)}
+/* shared glass surface (race watch, lap counter): a faint smoky tint so white text and icons stay readable (≥4.5:1 text, ≥3:1 icons) over the bright sky */
+.watch,.lap{background:rgba(12,24,44,.3);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 30px rgba(20,20,40,.18),inset 0 1px 0 rgba(255,255,255,.25)}
 
 /* race watch: bottom right, glass */
 .watch{box-sizing:border-box;height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35)}
@@ -24,40 +24,19 @@
 .start.gone{opacity:0}
 
 /* bottom row: lap pill + watch, bottom right */
-.bottom{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:1;display:flex;justify-content:flex-end;padding:0 clamp(16px,3vw,40px);pointer-events:none}
+.bottom{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:1;display:flex;justify-content:flex-end;padding:0 var(--edge);pointer-events:none}
 .bottom>*{pointer-events:auto}
 .stats{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 @media (max-width:820px){
-  .bottom{bottom:calc(12px + env(safe-area-inset-bottom));padding:0 12px}
+  .bottom{bottom:calc(12px + env(safe-area-inset-bottom))}
   .watch{gap:14px;padding:0 18px} .watch .v{font-size:15px}
   .lap{height:30px;padding:0 14px} .lap .n{font-size:14px}
 }
 
-/* section nav: one glass pill fixed bottom left (same outer margins as the HUD), above the island and every page;
-   the same glass as the race watch on every page, white icons (≥ 3:1 against the glass on the island and on the Work page) */
-.sections{position:fixed;z-index:45;left:max(clamp(16px,3vw,40px),env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));
-  box-sizing:border-box;height:52px;display:flex;align-items:center;gap:4px;padding:0 6px;border-radius:999px;color:#FFFFFF;transition:opacity .6s ease}
-.sections button{position:relative;width:68px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0;border-radius:22px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer;transition:background-color .15s,border-color .15s}
-.sections svg{width:19px;height:19px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-.sections button:hover,.sections button:focus-visible{background:rgba(255,255,255,.14)}
-.sections button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
-/* selected: the island while you're on it, otherwise the open page / dialog */
-.sections button[aria-pressed="true"]{background:rgba(255,255,255,.14)}   /* same as hover, no border, no tooltip */
-/* tooltip with the section name on hover / keyboard focus */
-.sections button::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translate(-50%,4px);padding:5px 10px;border-radius:999px;background:rgba(12,24,44,.86);color:#FFFFFF;font:700 11px 'Archivo',sans-serif;letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}
-.sections button:hover::after,.sections button:focus-visible::after{opacity:1;transform:translate(-50%,0)}
-/* while a page is open (light background) the same glass, tinted denser so white icons stay ≥ 3:1 (4.2:1; 3.3:1 selected) */
-html:has(.page:not([hidden])) .sections{background:rgba(12,24,44,.55)}
-@media (max-width:820px){ .sections{bottom:calc(12px + env(safe-area-inset-bottom))} }
-/* phones: smaller buttons; centred at the bottom once it no longer fits at the left */
-@media (max-width:560px){ .sections button{width:54px} }
-@media (max-width:400px){ .sections{left:50%;transform:translateX(-50%)} .sections button{width:52px} }
-@media (max-width:360px){ .sections button{width:46px} }
-
 /* top bar: hero text top left, same outer margins as the watch */
-.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:clamp(16px,3vw,40px);padding-top:calc(clamp(16px,3vw,40px) + env(safe-area-inset-top));pointer-events:none}   /* clear of the status bar */
+.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:var(--top-pad);padding-top:calc(var(--nav-top) - var(--hero-shift) + env(safe-area-inset-top));pointer-events:none}   /* hero title top = the nav pill top (--nav-top) */
 /* hero: soft, bold white sky-poster type floating on the scene (no box), same in day and night */
-.hero{transform:translateY(20px);width:fit-content;max-width:min(36em,calc(100vw - 2 * clamp(16px,3vw,40px) - 520px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
+.hero{transform:translateY(var(--hero-shift));width:fit-content;max-width:min(36em,calc(100vw - 2 * clamp(16px,3vw,40px) - 520px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
 .hero-title{margin:0;font:800 clamp(30px,3.6vw,58px)/1.02 'Outfit',system-ui,sans-serif;letter-spacing:-.035em}
 .hero-rule{width:60%;height:1px;margin:clamp(12px,1.2vw,18px) 0;background:linear-gradient(90deg,#FFFFFF,transparent);opacity:0;transition:opacity .5s ease}
 .hero.typed .hero-rule{opacity:1}
@@ -72,21 +51,27 @@ html:has(.page:not([hidden])) .sections{background:rgba(12,24,44,.55)}
 .hero-sub .caret{margin-left:1px}
 @keyframes caretBlink{50%{border-color:transparent}}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* phones: smaller title */
-@media (max-width:820px){
-  .top{flex-direction:column;align-items:stretch;gap:12px}
+/* narrow laptops / tablets: the hero narrows to stay clear of the nav pill on its right */
+@media (min-width:769px) and (max-width:820px){ .hero{max-width:calc(100vw - var(--top-pad) - var(--edge) - 310px)} }
+/* phones: the hero spans the width (the nav is the bottom tab bar), smaller title */
+@media (max-width:768px){
+  .top{flex-direction:column;align-items:stretch;gap:12px;padding-top:calc(var(--top-pad) + env(safe-area-inset-top))}
   .hero{max-width:none}
 }
 @media (max-width:560px){ .hero-title{font-size:24px} .hero-sub{font-size:14px} }
 
 /* intro fly-in: the HUD stays hidden, then fades in as the swoop lands (the hero types itself in meanwhile) */
 .watch,.lap{transition:opacity .6s ease}
-html.intro .sections,html.intro .watch,html.intro .lap,html.intro .start,html.intro .view{opacity:0;pointer-events:none}
-@media (prefers-reduced-motion: reduce){ .start{transition:none} .lap .n.up,.lap .n.down{animation:none} .watch,.lap,.sections{transition:none} .sections button::after{transition:none} .hero-rule{transition:none} .hero .caret{animation:none} .sections button::after{transition:none} }
+html.intro .nav-pill,html.intro .watch,html.intro .lap,html.intro .start,html.intro .view{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){ .start{transition:none} .lap .n.up,.lap .n.down{animation:none} .watch,.lap{transition:none} .hero-rule{transition:none} .hero .caret{animation:none} }
 
 /* "Scroll to start running ↓" chip: hidden on all devices for now (markup and JS kept) */
 .start{display:none}
-/* phones (≤ 768px): no race watch or lap pill — just the section buttons */
-@media (max-width:768px){ .watch,.lap{display:none} }
-/* phones (≤ 768px): hero block 25px lower than on desktop (20px + 25px) */
-@media (max-width:768px){ .hero{transform:translateY(45px)} }
+/* phones (≤ 768px): no LAP pill or race stats at all — just the bottom tab bar.
+   The hero block sits 25px lower than on desktop (--hero-shift 45px instead of 20px, in base.css) */
+@media (max-width:768px){ .bottom{display:none} }
+
+/* an inner page is up (or sliding up): the island blurs and dims under the frosted sheet */
+#gl,.top,.bottom,.view{transition:filter .6s cubic-bezier(.22,1,.36,1)}
+html.page-open #gl,html.page-open .top,html.page-open .bottom,html.page-open .view{filter:blur(14px) brightness(.72)}
+@media (prefers-reduced-motion: reduce){ #gl,.top,.bottom,.view{transition:filter .15s linear} }
