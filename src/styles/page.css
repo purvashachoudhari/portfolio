@@ -28,10 +28,12 @@
 /* the title's one-line frame: clips vertically (page ⇄ page the title rolls up / down inside it), not sideways (island ⇄ page it slides in from the left) */
 .title-frame{flex:1 1 auto;min-width:0;position:relative;overflow-x:visible;overflow-y:clip}
 .title-frame.rolling .page-title{position:absolute;left:0;top:0}
-/* ONE title style for every page (Work, Playground, Resume, About, every case study): the Work title's. A long title
-   wraps to a second line at the same size, never smaller */
+/* ONE title style for every page (Work, Playground, Resume, About, every case study): the display type (base.css) at the
+   Work title's size. A long title wraps to a second line at the same size, never smaller */
 :root{--page-title-size:68px}
-.page-title{width:fit-content;max-width:100%;margin:0;font:400 var(--page-title-size)/normal 'Archivo Black','Archivo',sans-serif;color:#FFFFFF;overflow-wrap:break-word}
+/* (padding: Outfit's descenders hang below its tight 1.02 line; the frame clips vertically, so the title's box makes room for them) */
+.page-title{box-sizing:border-box;width:fit-content;max-width:100%;margin:0;padding-block:.1em;
+  font:var(--display-weight) var(--page-title-size)/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking);color:#FFFFFF;overflow-wrap:break-word}
 /* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow */
 .back-btn{flex:none;box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
   border-radius:50%;color:#FFFFFF;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);transition:background-color .15s}
@@ -62,7 +64,7 @@
 .card{display:flex;flex-direction:column;gap:15.2px;color:inherit;text-decoration:none}
 .card-img{aspect-ratio:580 / 366;border-radius:19px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
 .card-text{display:flex;flex-direction:column;gap:1.9px}
-.card-title{margin:0;font:800 34px/normal 'Archivo',sans-serif;color:var(--navy)}
+.card-title{margin:0;font:var(--display-weight) 34px/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking);color:var(--navy)}
 .card-desc{margin:0;font:400 14px/1.4 'Archivo',sans-serif;color:var(--slate)}
 .card--link:hover .card-img,.card--link:focus-visible .card-img{transform:translateY(-4px);box-shadow:0 14px 30px rgba(14,27,43,.12)}
 .card--link:hover .card-title{color:var(--brand-blue)}
@@ -91,7 +93,7 @@
 .section-head{display:flex;flex-direction:column;gap:5.7px}
 .section-head::after{content:"";height:1px;background:rgba(14,27,43,.9)}
 .eyebrow{margin:0;font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand-blue)}
-.section-title{margin:0;font:600 30px/normal 'Archivo',sans-serif;letter-spacing:-.3px;color:var(--navy)}
+.section-title{margin:0;font:var(--display-weight) 30px/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking);color:var(--navy)}
 .case-text{margin:0;max-width:666.7px;font:400 14px/1.5 'Archivo',sans-serif;color:var(--slate)}
 .case-frame{aspect-ratio:910.5 / 428.6;border:1px dashed rgba(var(--brand-blue-rgb),.4);border-radius:15.2px}
 @media (max-width:1100px){ .case-meta{grid-template-columns:repeat(4,minmax(0,1fr))} .case-about{grid-column:1 / -1} }
@@ -218,6 +220,52 @@
   .cc-fade{width:48px}
 }
 @media (prefers-reduced-motion: reduce){ .cc-cap,.cc-dot,.cc-video{transition:none} }
+
+/* ---------- Playground (Figma 3084:12533; views/playground.js): filter pills + count, then the masonry grid ---------- */
+.page[data-view="playground"]{--head-gap:48px}
+.pg-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;animation:pg-fade .4s ease-out both}
+@keyframes pg-fade{from{opacity:0}}
+.pg-filters{display:flex;flex-wrap:wrap;gap:10px}
+.pg-filter{box-sizing:border-box;height:38px;padding:0 20px;border:1px solid #D5DDE6;border-radius:999px;background:#FFFFFF;color:#0E1B2B;
+  font:500 14px/16px 'Archivo',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.pg-filter:hover{border-color:#0E1B2B}
+.pg-filter[aria-pressed="true"]{background:#0E1B2B;border-color:#0E1B2B;color:#FFFFFF}
+.pg-filter:focus-visible{outline:2px solid var(--brand-blue);outline-offset:2px}
+.pg-count{margin:0;font:400 14px/16px 'Archivo',sans-serif;color:var(--slate)}
+/* the grid: tiles are placed by playground.js (width, height, translate); the ones that stay glide when a filter changes */
+.pg-grid{position:relative;list-style:none;margin:34px 0 0;padding:0;transition:height .4s cubic-bezier(.22,1,.36,1)}
+.pg-cell{position:absolute;left:0;top:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.pg-cell[hidden]{display:none}
+.pg-cell.is-out,.pg-cell.is-entering{opacity:0;pointer-events:none}
+.pg-cell.is-new,.pg-grid.pg-static,.pg-grid.pg-static .pg-cell{transition:none}
+.pg-cell.is-new{transition:opacity .25s ease}
+/* scroll reveal (once): rise 24px, from 98%, 700ms */
+.pg-reveal{height:100%;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.pg-reveal.is-in{opacity:1;transform:none}
+/* the tile: 16px corners; lifts 4px on hover, the media zooms a touch */
+.pg-tile{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--ph);cursor:pointer;
+  text-align:left;color:#FFFFFF;transition:transform .3s ease,box-shadow .3s ease}
+.pg-tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(14,27,43,.14)}
+.pg-tile:focus-visible{outline:2px solid var(--brand-blue);outline-offset:3px}
+.pg-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+.pg-tile:hover .pg-media{transform:scale(1.03)}
+/* no media: the light-blue placeholder with a dashed border inside and a centred label */
+.pg-ph{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px dashed rgba(31,90,142,.4);border-radius:16px;background:#DDE5EE}
+.pg-ph-label{font:500 12px/14px 'Archivo',sans-serif;color:var(--brand-blue)}
+/* the same 96px scrim at the bottom of every tile, and the caption over it */
+.pg-scrim{position:absolute;left:0;right:0;bottom:0;height:96px;background:linear-gradient(to bottom,rgba(14,27,43,0) 0%,rgba(14,27,43,.55) 100%);pointer-events:none}
+.pg-cap{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.pg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/normal 'Archivo',sans-serif;color:#FFFFFF}
+.pg-tag{flex:none;padding:5px 11px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 11px/12px 'Archivo',sans-serif;color:#FFFFFF;white-space:nowrap}
+@media (max-width:768px){ .pg-filter{height:36px;padding:0 16px} .pg-grid{margin-top:24px} }
+/* reduced motion: no movement anywhere; tiles only fade in (200ms); filters swap at once */
+@media (prefers-reduced-motion: reduce){
+  .pg-bar{animation:none}
+  .pg-grid,.pg-cell,.pg-tile,.pg-media{transition:none}
+  .pg-reveal{transform:none;transition:opacity .2s ease}
+  .pg-tile:hover{transform:none} .pg-tile:hover .pg-media{transform:none}
+}
 
 /* ---------- Playground "Coming soon" / not found ---------- */
 .message{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:666.7px}

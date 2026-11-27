@@ -1,4 +1,4 @@
-import { TICKER, PLAYGROUND, NOT_FOUND, SITE_NAME } from "../content/site.js";
+import { TICKER, NOT_FOUND, SITE_NAME } from "../content/site.js";
 import { CASES } from "../content/cases/index.js";
 import { ui } from "../state.js";
 import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
@@ -10,6 +10,7 @@ import caseView from "./views/caseStudy.js";
 import aboutView from "./views/about.js";
 import resumeView from "./views/resume.js";
 import messageView from "./views/message.js";
+import playgroundView from "./views/playground.js";
 
 /* the inner-page shell: a solid sheet over the island. Its sticky header (white announcement bar + blue band holding the page
    title) stays pinned while the content scrolls under it; the nav pill sits in the band (white glass) on laptops.
@@ -61,7 +62,7 @@ const VIEWS = {
   case: (r) => caseView(CASES[r.slug]),
   about: () => aboutView(),
   resume: () => resumeView(),
-  playground: () => messageView(PLAYGROUND),
+  playground: () => playgroundView(),
   notfound: () => messageView(NOT_FOUND, { href: "/work", label: "See my work" })
 };
 /* nav order, for the title roll's direction (a case study sits just after Work) */

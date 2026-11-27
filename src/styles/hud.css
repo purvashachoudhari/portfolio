@@ -90,7 +90,7 @@
 .top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:var(--top-pad);padding-left:var(--frame-left);padding-top:calc(var(--nav-top) - var(--hero-shift) + env(safe-area-inset-top));pointer-events:none}   /* hero title top = the nav pill top (--nav-top) */
 /* hero: soft, bold white sky-poster type floating on the scene (no box), same in day and night */
 .hero{transform:translateY(var(--hero-shift));width:fit-content;max-width:min(36em,calc(100vw - 2 * clamp(16px,3vw,40px) - 520px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
-.hero-title{margin:0;font:800 clamp(30px,3.6vw,58px)/1.02 'Outfit',system-ui,sans-serif;letter-spacing:-.035em}
+.hero-title{margin:0;font:var(--display-weight) clamp(30px,3.6vw,58px)/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking)}
 .hero-rule{width:60%;height:1px;margin:clamp(12px,1.2vw,18px) 0;background:linear-gradient(90deg,#FFFFFF,transparent);opacity:0;transition:opacity .5s ease}
 .hero.typed .hero-rule{opacity:1}
 .hero-sub{margin:0;max-width:32ch;font:400 clamp(14px,1.1vw,18px)/1.5 'Outfit',system-ui,sans-serif;letter-spacing:.01em;color:#FFFFFF;text-shadow:none}   /* no shadow on the small text (it would otherwise inherit the hero's) */

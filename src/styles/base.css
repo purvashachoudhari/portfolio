@@ -7,6 +7,10 @@
   --header-bg:var(--brand-blue);--ticker-text:var(--brand-blue);--ticker-dot:rgba(var(--brand-blue-rgb),.5);--ticker-border:rgba(var(--brand-blue-rgb),.15);   /* swap these to recolour the header */
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
+/* THE display type: the landing hero headline's (Outfit 800, tight tracking and leading). Used by the hero, every page
+   title in the header, the Work card titles and the case study section headings — each keeps its own size. Body text,
+   chips, labels and the ticker stay in Archivo */
+:root{--font-display:'Outfit',system-ui,sans-serif;--display-weight:800;--display-tracking:-.035em;--display-leading:1.02}
 /* landing (island): one right margin shared by the nav pill and the LAP / stats pills */
 :root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
   /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.

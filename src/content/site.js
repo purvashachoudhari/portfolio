@@ -27,8 +27,7 @@ export const CONTACT_LINKS = [
 /* the Contact pop-up */
 export const CONTACT = { title: "Say hello" };
 
-/* /playground (old links to /ar redirect here), until the page is designed */
-export const PLAYGROUND = { title: "Playground", heading: "Coming soon", body: "I'm putting together my AR work: Snapchat Lenses, face effects and games. Check back soon." };
+/* /playground: see content/playground.js */
 
 /* /resume */
 export const RESUME_PAGE = {
