@@ -8,7 +8,6 @@ import { run, ui } from "../state.js";
 import { reduce } from "../motion.js";
 import { esc } from "./html.js";
 import { openSection } from "./actions.js";
-import { WORK } from "../content/work.js";
 
 let moved = false;
 export function hideStartHints() { if (moved) return; moved = true; $("start").classList.add("gone"); }
@@ -49,45 +48,56 @@ const gates = stations.filter((st) => st.style !== "standee").map((st) => {
   return { st, anchor, faces, o: 0 };
 });
 
-/* ---------- the Work standee's data card + "View →" pill: HTML in 3D (CSS3DObject) ----------
-   In the board's plane and turn (an anchor that follows the board's place, turn and avatar scale), its left edge against
-   the board's track-side edge and its top level with the board's top. The CSS3D box is a clip frame starting at that
-   edge, so the card slides out from behind the board. The card is scaled to 1.2 avatar heights wide (measured once it's
-   in the page, and again when fonts load); if the pill's bottom would come down to her head, it all moves up instead.
+/* ---------- each standee's data card + button ("View →", "Play →"…): HTML in 3D (CSS3DObject) ----------
+   Content per station: rows and cta in src/content/stations.js. Only the nearest standee ahead shows its card.
+   In the board's plane and turn (an anchor that follows the board's place, turn and avatar scale), its top level with
+   the board's top. The CSS3D box is a clip frame starting at the board's track-side edge, so the card slides out from
+   behind the board; it stops CARD_GAP clear of that edge. Every card is drawn at one scale (a 560 px card = 1.68 avatar
+   heights), so the type is the same size on every sign; a card with longer rows is a little wider. It's measured once
+   it's in the page (and again when fonts load); if the button's bottom would come down to her head, it all moves up.
    Out as soon as she has started running (moved: her first scroll / key that moves her, see hideStartHints) while the
    standee is ahead of her and on screen; back behind the board once she's passed it; out again if she runs back to it.
    The pill is focusable and clickable only while the card is out. Styles: hud.css (.standee-*) */
 const PASSED = -1;                   // metres: "passed" once the standee is 1 m behind her
 const PAD_R = 40, PAD_B = 40;        // CSS px of room for the shadows, right of and below the card (inside the clip frame)
+const CARD_GAP = 40;                 // CSS px between the board's edge and the card once out (0.12 avatar heights at the card's scale; hud.css --standee-gap)
+const CARD_W = 560;                  // CSS px: a card this wide is ui.width (1.68 avatar heights) in the world
+/* one row, one line: a number + label, a text row (no number), or a link row (href) */
+const row = (r) => {
+  const txt = `<span class="standee-label">${esc(r.label)}</span>`;
+  if (r.href) return `<a class="standee-txt standee-txt--wide standee-link" href="${esc(r.href)}"${r.href.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener"'}>${txt}</a>`;
+  if (r.value == null) return `<span class="standee-txt standee-txt--wide">${txt}</span>`;
+  return `<span class="standee-num">${esc(r.value)}</span><span class="standee-txt">${txt}</span>`;
+};
 const ndc = new THREE.Vector3();
 const standees = stations.filter((st) => st.style === "standee").map((st) => {
   const anchor = new THREE.Group(); cssScene.add(anchor);
   const clip = document.createElement("div"); clip.className = "standee-clip";
   clip.innerHTML = `<div class="standee-slide">
-    <div class="standee-card" role="group" aria-label="${esc(st.label)} highlights">${WORK.stats.map((r, i) => `${i ? '<hr class="standee-div">' : ""}<span class="standee-num">${esc(r.value)}</span><span class="standee-txt"><span class="standee-label">${esc(r.label)}</span><span class="standee-src">${esc(r.source)}</span></span>`).join("")}</div>
-    <button class="standee-pill" type="button" aria-label="View ${esc(st.label)}"><span>View</span><span aria-hidden="true">→</span></button>
+    <div class="standee-card" role="group" aria-label="${esc(st.label)} highlights">${st.rows.map((r, i) => `${i ? '<hr class="standee-div">' : ""}${row(r)}`).join("")}</div>
+    <button class="standee-pill" type="button" aria-label="${esc(st.ctaLabel || `${st.cta} ${st.label}`)}"><span>${esc(st.cta)}</span><span aria-hidden="true">→</span></button>
   </div>`;
   const obj = new CSS3DObject(clip);
   clip.inert = true; clip.style.pointerEvents = "none";        // after CSS3DObject, which sets it to auto; only the pill takes clicks (hud.css)
   anchor.add(obj);
   const btn = clip.querySelector("button");
   btn.addEventListener("click", () => openSection(st.key, btn));
-  return { st, anchor, obj, clip, btn, slide: clip.querySelector(".standee-slide"), card: clip.querySelector(".standee-card"), near: false, laidOut: false };
+  return { st, anchor, obj, clip, btn, slide: clip.querySelector(".standee-slide"), card: clip.querySelector(".standee-card"), near: false, laidOut: -1 };
 });
 /* once the box is in the page (CSS3DRenderer adds it on its first render): scale it so the card is ui.width wide,
    size the clip frame to the card + pill, and place it (CSS3DObject centres the box on its position) */
 function layOut(sd) {
-  const u = sd.st.ui, cw = sd.card.offsetWidth, w = sd.slide.offsetWidth, h = sd.slide.offsetHeight;
-  if (!cw || !h) return;
-  const k = u.width / cw;                                      // board units per CSS px
-  const boxW = w + PAD_R, boxH = h + PAD_B;
+  const u = sd.st.ui, w = sd.slide.offsetWidth, h = sd.slide.offsetHeight;
+  if (!w || !h) return;
+  const k = u.width / CARD_W;                                  // board units per CSS px
+  const boxW = CARD_GAP + w + PAD_R, boxH = h + PAD_B;
   sd.clip.style.width = `${boxW}px`; sd.clip.style.height = `${boxH}px`;
   const top = Math.max(u.top, u.minBottom + h * k);
   sd.obj.scale.setScalar(k);
   sd.obj.position.set(u.edge + (boxW * k) / 2, top - (boxH * k) / 2, u.z);
-  sd.laidOut = true;
+  sd.laidOut = u.v;
 }
-document.fonts?.ready.then(() => standees.forEach((sd) => (sd.laidOut = false)));
+document.fonts?.ready.then(() => standees.forEach((sd) => (sd.laidOut = -1)));
 
 let activeEl = null, lastT = performance.now();
 const camLocal = new THREE.Vector3();
@@ -98,16 +108,21 @@ export function updatePill() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   const phone = window.innerWidth <= 768, base = PX * (phone ? 0.85 : 1);
   activeEl = null;
+  /* which standees could show their card: not yet passed, front to the camera, on screen (once out, a card stays until
+     she passes it, so it doesn't flicker at the screen edge). Of those, only the nearest one ahead does */
+  let pick = null, pickD = Infinity;
   for (const sd of standees) {
-    if (!sd.laidOut && sd.clip.isConnected) layOut(sd);
+    if (sd.laidOut !== sd.st.ui.v && sd.clip.isConnected) layOut(sd);   // again whenever the shared board size changes
     sd.st.board.matrixWorld.decompose(sd.anchor.position, sd.anchor.quaternion, sd.anchor.scale);   // the board's place, turn and avatar scale
     let d = lap(sd.st.s - run.s); if (d > L / 2) d -= L;
     sd.anchor.updateMatrixWorld(); sd.anchor.worldToLocal(camLocal.copy(camera.position));
-    const ahead = d > PASSED && camLocal.z > 0;                  // not yet passed, and the camera sees its front
-    /* to come out it must be on screen; once out it stays until she passes it (no flicker at the screen edge) */
+    const ahead = d > PASSED && camLocal.z > 0;
     let onScreen = sd.near;
-    if (!sd.near && ahead) { ndc.set(0, 2.1, 0).applyMatrix4(sd.st.board.matrixWorld).project(camera);   /* the board's middle (board units: avatar heights) */ onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1.2; }
-    const near = !ui.modal && moved && ahead && onScreen;
+    if (!sd.near && ahead) { ndc.set(0, (1 + sd.st.ui.top) / 2, 0).applyMatrix4(sd.st.board.matrixWorld).project(camera);   /* the board's middle (board units: avatar heights) */ onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1.2; }
+    if (!ui.modal && moved && ahead && onScreen && d < pickD) { pick = sd; pickD = d; }
+  }
+  for (const sd of standees) {
+    const near = sd === pick;
     if (near !== sd.near) { sd.near = near; sd.clip.classList.toggle("near", near); sd.clip.inert = !near; }
     if (near && sd.st === run.activeStation) activeEl = sd.btn;
   }
