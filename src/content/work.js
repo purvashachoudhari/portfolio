@@ -6,6 +6,14 @@
    case:  the slug of a case study in src/content/cases/ (makes the card a link to /work/<slug>); null = no case study yet. */
 export const WORK = {
   title: "Work",
+  /* the rows on the Work standee's side panel on the island, top to bottom: the big number, what it measures,
+     and the project it comes from. Keep labels short: each stays on one line (the panel widens a little if needed) */
+  stats: [
+    { value: "−15%", label: "dead clicks", source: "Mera Monitor" },
+    { value: "94%", label: "faster ordering", source: "Dining at Karnavati" },
+    { value: "20+", label: "minutes engaged", source: "Mera Monitor" },
+    { value: "3.9K", label: "active users", source: "Mera Monitor" }
+  ],
   projects: [
     {
       title: "Mera Monitor",

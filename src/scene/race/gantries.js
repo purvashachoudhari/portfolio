@@ -7,6 +7,8 @@ import { std, PI } from "../../utils.js";
 const H = 3.6;                                        // post height (low, gate-like)
 const metal = std("#2E3238", { roughness: 0.42, metalness: 0.55 });
 const faces = [];
+/* every face that is floodlit at night (the standee adds its own) */
+export const nightFaces = faces;
 const checker = textTex(256, 32, (x) => { for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? "#FFFFFF" : "#1C2230"; x.fillRect(i * 8, j * 8, 8, 8); } });
 
 /* white banner, thick border in the section colour, big bold label */

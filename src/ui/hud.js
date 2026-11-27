@@ -8,6 +8,7 @@ import { run, ui } from "../state.js";
 import { reduce } from "../motion.js";
 import { esc } from "./html.js";
 import { openSection } from "./actions.js";
+import { WORK } from "../content/work.js";
 
 let moved = false;
 export function hideStartHints() { if (moved) return; moved = true; $("start").classList.add("gone"); }
@@ -29,7 +30,7 @@ const FAR = 28, SHOWN = 20;      // |distance| (m): beyond FAR hidden; it fades 
 const NEAR = 13, FULL = 5;       // from NEAR to FULL it eases up from 60% to 100%
 const smooth = (from, to, x) => { const t = Math.min(1, Math.max(0, (from - x) / (from - to))); return t * t * (3 - 2 * t); };
 
-const gates = stations.map((st) => {
+const gates = stations.filter((st) => st.style !== "standee").map((st) => {
   /* an anchor that copies the (static) gate's place and heading; local +z faces the oncoming runner, like the banner */
   const anchor = new THREE.Group();
   anchor.position.copy(st.board.position); anchor.rotation.copy(st.board.rotation);
@@ -48,6 +49,46 @@ const gates = stations.map((st) => {
   return { st, anchor, faces, o: 0 };
 });
 
+/* ---------- the Work standee's data card + "View →" pill: HTML in 3D (CSS3DObject) ----------
+   In the board's plane and turn (an anchor that follows the board's place, turn and avatar scale), its left edge against
+   the board's track-side edge and its top level with the board's top. The CSS3D box is a clip frame starting at that
+   edge, so the card slides out from behind the board. The card is scaled to 1.2 avatar heights wide (measured once it's
+   in the page, and again when fonts load); if the pill's bottom would come down to her head, it all moves up instead.
+   Out as soon as she has started running (moved: her first scroll / key that moves her, see hideStartHints) while the
+   standee is ahead of her and on screen; back behind the board once she's passed it; out again if she runs back to it.
+   The pill is focusable and clickable only while the card is out. Styles: hud.css (.standee-*) */
+const PASSED = -1;                   // metres: "passed" once the standee is 1 m behind her
+const PAD_R = 40, PAD_B = 40;        // CSS px of room for the shadows, right of and below the card (inside the clip frame)
+const ndc = new THREE.Vector3();
+const standees = stations.filter((st) => st.style === "standee").map((st) => {
+  const anchor = new THREE.Group(); cssScene.add(anchor);
+  const clip = document.createElement("div"); clip.className = "standee-clip";
+  clip.innerHTML = `<div class="standee-slide">
+    <div class="standee-card" role="group" aria-label="${esc(st.label)} highlights">${WORK.stats.map((r, i) => `${i ? '<hr class="standee-div">' : ""}<span class="standee-num">${esc(r.value)}</span><span class="standee-txt"><span class="standee-label">${esc(r.label)}</span><span class="standee-src">${esc(r.source)}</span></span>`).join("")}</div>
+    <button class="standee-pill" type="button" aria-label="View ${esc(st.label)}"><span>View</span><span aria-hidden="true">→</span></button>
+  </div>`;
+  const obj = new CSS3DObject(clip);
+  clip.inert = true; clip.style.pointerEvents = "none";        // after CSS3DObject, which sets it to auto; only the pill takes clicks (hud.css)
+  anchor.add(obj);
+  const btn = clip.querySelector("button");
+  btn.addEventListener("click", () => openSection(st.key, btn));
+  return { st, anchor, obj, clip, btn, slide: clip.querySelector(".standee-slide"), card: clip.querySelector(".standee-card"), near: false, laidOut: false };
+});
+/* once the box is in the page (CSS3DRenderer adds it on its first render): scale it so the card is ui.width wide,
+   size the clip frame to the card + pill, and place it (CSS3DObject centres the box on its position) */
+function layOut(sd) {
+  const u = sd.st.ui, cw = sd.card.offsetWidth, w = sd.slide.offsetWidth, h = sd.slide.offsetHeight;
+  if (!cw || !h) return;
+  const k = u.width / cw;                                      // board units per CSS px
+  const boxW = w + PAD_R, boxH = h + PAD_B;
+  sd.clip.style.width = `${boxW}px`; sd.clip.style.height = `${boxH}px`;
+  const top = Math.max(u.top, u.minBottom + h * k);
+  sd.obj.scale.setScalar(k);
+  sd.obj.position.set(u.edge + (boxW * k) / 2, top - (boxH * k) / 2, u.z);
+  sd.laidOut = true;
+}
+document.fonts?.ready.then(() => standees.forEach((sd) => (sd.laidOut = false)));
+
 let activeEl = null, lastT = performance.now();
 const camLocal = new THREE.Vector3();
 /* the pill the Enter key opens from (so the Contact pop-up hands focus back to it) */
@@ -57,6 +98,19 @@ export function updatePill() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   const phone = window.innerWidth <= 768, base = PX * (phone ? 0.85 : 1);
   activeEl = null;
+  for (const sd of standees) {
+    if (!sd.laidOut && sd.clip.isConnected) layOut(sd);
+    sd.st.board.matrixWorld.decompose(sd.anchor.position, sd.anchor.quaternion, sd.anchor.scale);   // the board's place, turn and avatar scale
+    let d = lap(sd.st.s - run.s); if (d > L / 2) d -= L;
+    sd.anchor.updateMatrixWorld(); sd.anchor.worldToLocal(camLocal.copy(camera.position));
+    const ahead = d > PASSED && camLocal.z > 0;                  // not yet passed, and the camera sees its front
+    /* to come out it must be on screen; once out it stays until she passes it (no flicker at the screen edge) */
+    let onScreen = sd.near;
+    if (!sd.near && ahead) { ndc.set(0, 2.1, 0).applyMatrix4(sd.st.board.matrixWorld).project(camera);   /* the board's middle (board units: avatar heights) */ onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1.2; }
+    const near = !ui.modal && moved && ahead && onScreen;
+    if (near !== sd.near) { sd.near = near; sd.clip.classList.toggle("near", near); sd.clip.inert = !near; }
+    if (near && sd.st === run.activeStation) activeEl = sd.btn;
+  }
   for (const g of gates) {
     let d = lap(g.st.s - run.s); if (d > L / 2) d -= L;       // signed distance along the loop: + ahead, − behind
     const ad = Math.abs(d);

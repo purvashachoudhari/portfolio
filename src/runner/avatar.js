@@ -18,6 +18,11 @@ const bibTex = tex(256, 192, (x, w, h) => {
 }, false);
 
 export const avatar = { ready: false };
+/* the runner's standing height in metres, measured from runner.glb's bounding box once it loads
+   (things sized "in avatar heights", like the Work standee, scale with it). 1.7 m if it fails to load. */
+export const AVATAR_FALLBACK_H = 1.7;
+let setHeight;
+export const avatarHeight = new Promise((r) => (setHeight = r));
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
 function turnBone(bone, axisWorld, angle) {
   if (!bone || !angle) return;
@@ -43,6 +48,7 @@ new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => 
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   runner.add(model); runner.updateMatrixWorld(true);
+  { const b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y; setHeight(h > 0.5 && h < 5 ? h : AVATAR_FALLBACK_H); }
   const bone = (n) => model.getObjectByName(`mixamorig${n}`) || model.getObjectByName(`mixamorig:${n}`);
   const find = (n) => gltf.animations.find((a) => a.name.toLowerCase().includes(n));
   const mixer = new THREE.AnimationMixer(model);
@@ -73,7 +79,7 @@ new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => 
   }
   fadeIn(runner);
   Object.assign(avatar, { ready: true, model, mixer, run, walk, idle, runClip, rArm: bone("RightArm"), rFore: bone("RightForeArm"), head: bone("Head") });
-}, undefined, (err) => { console.error("Avatar (runner.glb) failed to load; running without a runner.", err); });
+}, undefined, (err) => { setHeight(AVATAR_FALLBACK_H); console.error("Avatar (runner.glb) failed to load; running without a runner.", err); });
 
 export function driveAvatar(dt, speed, wave, waveT, five) {
   const A = avatar;
