@@ -1,15 +1,15 @@
-import { CONTACT } from "./site.js";
+import { CONTACT_LINKS } from "./site.js";
 
 /* The checkpoints round the island, in course order — edit freely.
-   label:     the station name; the standee's big vertical word is this in capitals
+   label:     the station name; the banner's vertical word is this in capitals
    color:     the station colour (used by a pole banner, if style is "gantry")
    line:      the line shown under the bib
-   style:     "standee" = a sign over the seawall with a data card beside it; "gantry" = a pole banner across the path
+   style:     "standee" = a fabric banner on a pole just outside the seawall, with a data card beside it; "gantry" = a pole banner across the path
    cta:       the card's button text (an arrow is added), and ctaLabel what screen readers announce for it
               (it must start with the visible text)
    rows:      the card's rows, top to bottom, one line each. { value, label } = a big amber number and what it measures;
               leave value out for a text row (the label alone, in white: fold any detail into it);
-              add href to make the row a link. Keep labels short.
+              add href to make the row a link (with external and ariaLabel, as in CONTACT_LINKS). Keep labels short.
    The button opens the station's section (src/ui/actions.js). */
 export const STATIONS = [
   {
@@ -58,8 +58,8 @@ export const STATIONS = [
     key: "contact", km: 10, label: "Contact", color: "#1C2230", style: "standee",
     line: "Open to full-time roles in product design, design engineering and AR/XR.",
     cta: "Say hi", ctaLabel: "Say hi: contact me",
-    /* the same links as the Contact pop-up (src/content/site.js) */
-    rows: CONTACT.links.map((l) => ({ label: `${l.label} · ${l.value}`, href: l.href }))
+    /* the same links as the Contact pop-up (src/content/site.js CONTACT_LINKS): the label and its arrow, one line each */
+    rows: CONTACT_LINKS
   }
 ];
 export const START_LINE = "Product designer, AR/XR designer and design engineer. Currently training for my first 10K.";

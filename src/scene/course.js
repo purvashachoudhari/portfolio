@@ -6,8 +6,8 @@ import { scene } from "./renderer.js";
    Offsets d are measured from the centreline: + is outward (toward the sea), − is into the park. */
 export const STRAIGHT = 40, RC = 18;                // straight length, curve radius of the centreline
 export const L = 2 * STRAIGHT + 2 * Math.PI * RC;   // one lap ≈ 193 m (shown as 10 km)
-export const PATH_IN = -2.8, PATH_OUT = 2.8, PATH_MID = 0;     // the 5.6 m path (was 4.5 m); the hedge, edging, seawall and gates all follow it
-export const WALL = PATH_OUT + 0.8, PARAPET_TOP = 0.8;   // seawall face (sea side) + parapet height
+export const PATH_IN = -2.8, PATH_OUT = 2.8, PATH_MID = 0;     // the 5.6 m path (was 4.5 m); the hedge, edging, lane lines and outer lawn all follow it
+export const WALL = PATH_OUT + 0.8, PARAPET_TOP = 0.8;   // where the old seawall stood (now outer lawn); WALL still sets the lawn's outer edge and the banner poles
 export const HEDGE = PATH_IN - 0.75;                // hedge along the inner edge of the path
 export const LANE = 0;                              // the runner's line
 const C = Math.PI * RC, S2 = STRAIGHT / 2;

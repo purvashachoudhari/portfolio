@@ -5,7 +5,7 @@ import { standee } from "./standee.js";
 
 /* five checkpoints evenly spaced round the loop; Contact is the finish.
    style "gantry": a pole banner across the path, its "View X" pill hung just under the banner (anchorY).
-   style "standee": the Work standee straddling the seawall just past the checkpoint, its side panel and pill (ui) beside it. */
+   style "standee": a pole banner on the lawn just outside the seawall, by the checkpoint, its data card and pill (ui) beside it. */
 export const stations = STATIONS.map((st, i) => {
   const s = (L * (i + 0.5)) / STATIONS.length, q = at(s);
   if (st.style === "standee") {

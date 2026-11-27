@@ -14,7 +14,6 @@ function card(p) {
 
 export default () => ({
   title: WORK.title,
-  size: "lg",
   bg: "#FFFFFF",
   html: `<ul class="work-grid">${WORK.projects.map(card).join("")}</ul>`
 });

@@ -6,7 +6,7 @@ import { L, lap } from "../scene/course.js";
 import { stations } from "../scene/race/stations.js";
 import { run, ui } from "../state.js";
 import { reduce } from "../motion.js";
-import { esc } from "./html.js";
+import { esc, arrowNE } from "./html.js";
 import { openSection } from "./actions.js";
 
 let moved = false;
@@ -50,9 +50,9 @@ const gates = stations.filter((st) => st.style !== "standee").map((st) => {
 
 /* ---------- each standee's data card + button ("View →", "Play →"…): HTML in 3D (CSS3DObject) ----------
    Content per station: rows and cta in src/content/stations.js. Only the nearest standee ahead shows its card.
-   In the board's plane and turn (an anchor that follows the board's place, turn and avatar scale), its top level with
-   the board's top. The CSS3D box is a clip frame starting at the board's track-side edge, so the card slides out from
-   behind the board; it stops CARD_GAP clear of that edge. Every card is drawn at one scale (a 560 px card = 1.68 avatar
+   In the pole banner's base plane and turn (an anchor that follows the banner's place, turn and avatar scale; the card
+   never ripples with the cloth), its top level with the banner's top. The CSS3D box is a clip frame starting at the
+   banner's free edge, so the card slides out from behind it; it stops CARD_GAP clear of that edge. Every card is drawn at one scale (a 560 px card = 1.68 avatar
    heights), so the type is the same size on every sign; a card with longer rows is a little wider. It's measured once
    it's in the page (and again when fonts load); if the button's bottom would come down to her head, it all moves up.
    Out as soon as she has started running (moved: her first scroll / key that moves her, see hideStartHints) while the
@@ -62,10 +62,14 @@ const PASSED = -1;                   // metres: "passed" once the standee is 1 m
 const PAD_R = 40, PAD_B = 40;        // CSS px of room for the shadows, right of and below the card (inside the clip frame)
 const CARD_GAP = 40;                 // CSS px between the board's edge and the card once out (0.12 avatar heights at the card's scale; hud.css --standee-gap)
 const CARD_W = 560;                  // CSS px: a card this wide is ui.width (1.68 avatar heights) in the world
-/* one row, one line: a number + label, a text row (no number), or a link row (href) */
+/* one row, one line: a number + label, a text row (no number), or a link row (href: the whole row is the link, the label
+   then its ↗ arrow; external links open in a new tab) */
 const row = (r) => {
   const txt = `<span class="standee-label">${esc(r.label)}</span>`;
-  if (r.href) return `<a class="standee-txt standee-txt--wide standee-link" href="${esc(r.href)}"${r.href.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener"'}>${txt}</a>`;
+  if (r.href) {
+    const ext = r.external ?? !r.href.startsWith("mailto:");
+    return `<a class="standee-txt standee-txt--wide standee-link" href="${esc(r.href)}"${r.ariaLabel ? ` aria-label="${esc(r.ariaLabel)}"` : ""}${ext ? ' target="_blank" rel="noopener noreferrer"' : ""}>${txt}${arrowNE("standee-arrow")}</a>`;
+  }
   if (r.value == null) return `<span class="standee-txt standee-txt--wide">${txt}</span>`;
   return `<span class="standee-num">${esc(r.value)}</span><span class="standee-txt">${txt}</span>`;
 };
@@ -118,7 +122,7 @@ export function updatePill() {
     sd.anchor.updateMatrixWorld(); sd.anchor.worldToLocal(camLocal.copy(camera.position));
     const ahead = d > PASSED && camLocal.z > 0;
     let onScreen = sd.near;
-    if (!sd.near && ahead) { ndc.set(0, (1 + sd.st.ui.top) / 2, 0).applyMatrix4(sd.st.board.matrixWorld).project(camera);   /* the board's middle (board units: avatar heights) */ onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1.2; }
+    if (!sd.near && ahead) { ndc.set(0, sd.st.ui.mid, 0).applyMatrix4(sd.st.board.matrixWorld).project(camera);   /* the banner's middle (board units: avatar heights) */ onScreen = ndc.z < 1 && Math.abs(ndc.x) < 1 && Math.abs(ndc.y) < 1.2; }
     if (!ui.modal && moved && ahead && onScreen && d < pickD) { pick = sd; pickD = d; }
   }
   for (const sd of standees) {

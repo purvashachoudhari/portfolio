@@ -1,4 +1,8 @@
 /* small helpers for building page markup from the content files */
+
+/* the link arrow ↗ (Material "north_east"), inline so its size and weight match everywhere; sized by the CSS of the
+   class it's given, coloured by currentColor, hidden from screen readers */
+export const arrowNE = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 5v2h6.59L4 18.59 5.41 20 17 8.41V15h2V5z"/></svg>`;
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* an image slot: the picture when there is one, otherwise the light-blue placeholder (with its label, if any).

@@ -1,28 +1,14 @@
 import * as THREE from "three";
 import { scene } from "../renderer.js";
 import { tex, grassTex } from "../textures.js";
-import { arcStrip, arcWall, at, stepAt, L, WALL, PARAPET_TOP, PATH_OUT } from "../course.js";
+import { arcStrip, L, WALL, PATH_OUT } from "../course.js";
 import { rand, std, TAU } from "../../utils.js";
 
-/* weathered grey-beige concrete with rain streaks */
-const concrete = tex(128, 64, (x, w, h) => {
-  x.fillStyle = "#B7AD9A"; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(70,60,50,${0.04 + Math.random() * 0.08})`; x.fillRect(Math.random() * w, 0, 1 + Math.random() * 3, h * (0.3 + Math.random() * 0.7)); }
-  for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(255,250,240,${Math.random() * 0.12})`; x.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
-});
-concrete.repeat.set(1 / 4, 1);
-
-/* low seawall along the outer edge of the path, flat parapet on top (the lip overhangs the sea) */
-const LIP = WALL + 0.25;
-arcWall(PATH_OUT, -0.08, PARAPET_TOP, 0, L, std("#C3B9A6", { roughness: 1 }));
-arcStrip(PATH_OUT, LIP, PARAPET_TOP, 0, L, std("#D3CAB8", { roughness: 1 }), 0.5);
-arcWall(LIP, PARAPET_TOP - 0.18, PARAPET_TOP, 0, L, std("#C8BEAB", { roughness: 1 }), 0.5);
-arcWall(WALL, -2.4, PARAPET_TOP - 0.18, 0, L, std("#FFFFFF", { map: concrete, roughness: 1 }), 0.5);
-
-/* outside the wall: a lawn ring sloping gently down to the sea, a sandy pebble edge, soft foam */
-const LAWN_OUT = WALL + 7, LAWN_TOP = 0.25, LAWN_LOW = -0.85, SEA_Y = -1.1;
-/* the lawn's inner edge tucks 0.3 m under the wall (its face runs down to -2.4 m), so no water shows at the base */
-arcStrip(WALL - 0.3, LAWN_OUT, LAWN_TOP, 0, L, std("#FFFFFF", { map: grassTex(2), roughness: 1 }), 1, LAWN_LOW);
+/* outside the track (no seawall any more: git tag "board-standees" has it): a lawn ring from the track's outer edge,
+   flush with the track (0.04), sloping gently down to its old outer edge (LAWN_OUT, LAWN_LOW), then the sandy pebble
+   edge, soft foam and the sea, all as before */
+const LAWN_OUT = WALL + 7, LAWN_TOP = 0.04, LAWN_LOW = -0.85, SEA_Y = -1.1;
+arcStrip(PATH_OUT, LAWN_OUT, LAWN_TOP, 0, L, std("#FFFFFF", { map: grassTex(2), roughness: 1 }), 1, LAWN_LOW);
 const sand = tex(64, 64, (x, w, h) => {
   x.fillStyle = "#D8C7A3"; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 900; i++) { const v = 150 + Math.random() * 90; x.fillStyle = `rgba(${v},${v * 0.92},${v * 0.8},${0.4 + Math.random() * 0.5})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 1.6, 0, TAU); x.fill(); }

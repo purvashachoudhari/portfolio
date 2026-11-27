@@ -31,7 +31,6 @@ function mount(page) {
 
 export default () => ({
   title: RESUME_PAGE.title,
-  size: "md",
   bg: "#FFFFFF",
   html: `<section class="resume" aria-label="${esc(RESUME_PAGE.title)}" aria-busy="true"><div class="resume-frame resume-frame--loading ph" aria-hidden="true"></div></section>`,
   mount

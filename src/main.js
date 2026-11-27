@@ -20,7 +20,7 @@ function bootIsland({ fromPage }) {
   return island;
 }
 
-const NAV_KEY = { island: "island", work: "work", case: "work", ar: "ar", resume: "resume", about: "about", notfound: null };
+const NAV_KEY = { island: "island", work: "work", case: "work", playground: "playground", resume: "resume", about: "about", notfound: null };
 let shown = null, busy = false, queued = null;
 
 async function go(to, opts) {

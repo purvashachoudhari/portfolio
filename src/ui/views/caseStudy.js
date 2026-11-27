@@ -53,7 +53,6 @@ function mount(page, scroller) {
 
 export default (c) => ({
   title: c.title,
-  size: "md",
   bg: "#FFFFFF",
   html: `<section class="case-intro" aria-label="Overview">
     ${media(c.hero, "case-hero")}

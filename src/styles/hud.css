@@ -29,7 +29,7 @@
 
 /* each standee's data card + button: HTML in 3D (hud.js), in the board's plane. Sizes are CSS px before the
    world scale (hud.js: a 560 px card is 1.68 avatar heights wide; every card uses that same scale). The box is a clip frame whose left edge is the
-   board's edge: the card slides out from behind it and stops --standee-gap clear of it (= CARD_GAP in hud.js).
+   banner's free edge: the card slides out from behind it and stops --standee-gap clear of it (= CARD_GAP in hud.js).
    Contrast: the near-solid glass (17,17,17 at 72%) keeps white text over 4.5:1 even over the brightest sea or track;
    the amber numbers are large bold text (3:1 needed) */
 .standee-clip{--standee-gap:40px;box-sizing:border-box;padding:0 40px 40px var(--standee-gap);overflow:hidden;pointer-events:none}
@@ -52,8 +52,14 @@
 .standee-div{grid-column:1 / -1;width:100%;height:1px;margin:0;border:0;background:rgba(255,255,255,.15)}
 /* a text row (no number) or a link row spans the card: one line in white SemiBold */
 .standee-txt--wide{grid-column:1 / -1}
-.standee-link{color:inherit;text-decoration:none;border-radius:14px;padding:6px 12px;margin:-6px -12px;transition:background-color .15s}
-.standee-link:hover,.standee-link:focus-visible{background:rgba(255,255,255,.12)}
+/* a link row (Contact): the label then the ↗ arrow, the whole row clickable. As in the pop-up, in proportion to the
+   46 px label: the arrow 0.6× its size, a 0.25em gap after the word (6 px at 24 px), white at 80%. Hover: the text
+   brightens, the arrow goes full white and nudges up-right (2 px at 24 px) */
+.standee-link{justify-content:flex-start;gap:.25em;font-size:46px;color:rgba(255,255,255,.86);text-decoration:none;border-radius:14px;padding:6px 12px;margin:-6px -12px;transition:background-color .15s,color .15s}
+.standee-link:hover,.standee-link:focus-visible{background:rgba(255,255,255,.12);color:#FFFFFF}
+.standee-arrow{flex:none;display:block;width:.6em;height:.6em;color:#FFFFFF;opacity:.8;transition:transform .18s ease-out,opacity .15s}
+.standee-link:hover .standee-arrow,.standee-link:focus-visible .standee-arrow{opacity:1;transform:translate(.083em,-.083em)}
+@media (prefers-reduced-motion: reduce){ .standee-link,.standee-arrow{transition:none} }
 .standee-link:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
 .standee-clip.near .standee-link{pointer-events:auto}
 .standee-pill{display:inline-flex;align-items:center;gap:24px;min-height:126px;padding:33px 66px;box-sizing:border-box;border-radius:999px;cursor:pointer;

@@ -25,25 +25,29 @@ burn(OLD.trees);
   for (let i = 0; i < p.count; i++) { const k = 0.86 + rand() * 0.28; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }   // lumpy clumps
   geo.computeVertexNormals();
   const greens = ["#3E6C2B", "#4B7E33", "#355E26", "#5A8B3B", "#44752F"].map((c) => new THREE.Color(c));
-  const clumps = [];                                            // [x, z, height, width, colour]
+  const clumps = [];                                            // [x, z, height, width, colour, random]
+  /* one continuous hedge all the way round. The clumps by each checkpoint (once left out for the old gate posts) draw
+     from their own seeded random, so the shared seed (rand) gets exactly the draws it always did and the layout that
+     follows it (boats, gulls) stays put */
+  let fillSeed = 9091;
+  const fill = () => (fillSeed = (fillSeed * 16807) % 2147483647) / 2147483647;
   for (let s = 0; s < L; s += stepAt(s, HEDGE, 0.55)) {
-    if (stations.some((st) => Math.abs(st.s - s) < 0.8)) continue;   // leave room for the gate posts
-    const q = at(s), d = HEDGE + (rand() - 0.5) * 0.15;
-    clumps.push([q.x + q.ox * d, q.z + q.oz * d, 0.32 + rand() * 0.06, 0.5 + rand() * 0.1, greens[(clumps.length >> 2) % 2]]);
+    const r = stations.some((st) => Math.abs(st.s - s) < 0.8) ? fill : rand;
+    const q = at(s), d = HEDGE + (r() - 0.5) * 0.15;
+    clumps.push([q.x + q.ox * d, q.z + q.oz * d, 0.32 + r() * 0.06, 0.5 + r() * 0.1, greens[(clumps.length >> 2) % 2], r]);
   }
   burn(OLD.clusters);
   const m = new THREE.InstancedMesh(geo, std("#FFFFFF", { roughness: 0.95 }), clumps.length);
   const spots = [];                                             // [x, groundY, z, rotY, height] for the bush model
-  clumps.forEach(([x, z, sy, sw, col], i) => {
-    const rot = rand() * TAU;
-    dummy.position.set(x, sy * 0.8, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(sw, sy, sw * (0.85 + rand() * 0.3)); dummy.updateMatrix();
+  clumps.forEach(([x, z, sy, sw, col, r], i) => {
+    const rot = r() * TAU;
+    dummy.position.set(x, sy * 0.8, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(sw, sy, sw * (0.85 + r() * 0.3)); dummy.updateMatrix();
     m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, col);
   });
   burn(OLD.rest);
-  /* the model hedge: one continuous row, bushes 0.45 m apart (each ~1.2 m long, so they overlap),
-     long side along the path ±10°, scale ±10%, kept clear of each gate and its checkered strip */
+  /* the model hedge: one continuous row all the way round, bushes 0.45 m apart (each ~1.2 m long, so they overlap),
+     long side along the path ±10°, scale ±10% (its own seeded jitter, bushes.js) */
   for (let s = 0; s < L; s += stepAt(s, HEDGE, 0.45)) {
-    if (stations.some((st) => Math.abs(st.s - s) < 1.1)) continue;
     const q = at(s), d = HEDGE + (jitter() - 0.5) * 0.08;
     spots.push([q.x + q.ox * d, 0.03, q.z + q.oz * d, alongX(q) + (jitter() - 0.5) * 0.35, 0.7, 0.1]);
   }

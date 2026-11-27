@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { scene } from "../scene/renderer.js";
 import { tex } from "../scene/textures.js";
 import { smooth, TAU } from "../utils.js";
+import { contactShadow } from "./contactShadow.js";
 
 /* the runner is the Meshy avatar only: this group is placed and turned each frame, and the GLB is added to it once loaded.
    Until then (or if it fails to load) no runner shows; the scene and UI keep working. */
@@ -48,7 +49,9 @@ new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => 
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   runner.add(model); runner.updateMatrixWorld(true);
-  { const b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y; setHeight(h > 0.5 && h < 5 ? h : AVATAR_FALLBACK_H); }
+  { const b = new THREE.Box3().setFromObject(model), h = b.max.y - b.min.y, av = h > 0.5 && h < 5 ? h : AVATAR_FALLBACK_H;
+    setHeight(av);
+    runner.add(contactShadow(av)); }   // a soft dark ellipse under her (contactShadow.js); it fades in with her
   const bone = (n) => model.getObjectByName(`mixamorig${n}`) || model.getObjectByName(`mixamorig:${n}`);
   const find = (n) => gltf.animations.find((a) => a.name.toLowerCase().includes(n));
   const mixer = new THREE.AnimationMixer(model);

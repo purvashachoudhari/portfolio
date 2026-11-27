@@ -1,6 +1,6 @@
-import { CONTACT } from "../content/site.js";
+import { CONTACT, CONTACT_LINKS } from "../content/site.js";
 import { ui } from "../state.js";
-import { esc } from "./html.js";
+import { esc, arrowNE } from "./html.js";
 import { reduce } from "../motion.js";
 
 /* the Contact pop-up: a small glass card under the nav. Esc or a click outside closes it; Tab stays inside it;
@@ -8,15 +8,28 @@ import { reduce } from "../motion.js";
 const dlg = document.getElementById("contact");
 dlg.innerHTML = `<div class="contact-card">
   <p class="contact-title" id="contactTitle">${esc(CONTACT.title)}</p>
-  <ul class="contact-list">${CONTACT.links.map((l) => `<li><a href="${esc(l.href)}"${l.href.startsWith("mailto:") ? "" : ` target="_blank" rel="noopener"`}><span class="contact-label">${esc(l.label)}</span><span class="contact-value">${esc(l.value)}</span><span class="contact-arrow" aria-hidden="true">↗</span></a></li>`).join("")}</ul>
+  <ul class="contact-list">${CONTACT_LINKS.map((l) => `<li><a href="${esc(l.href)}" aria-label="${esc(l.ariaLabel)}"${l.external ? ` target="_blank" rel="noopener noreferrer"` : ""}><span class="contact-label">${esc(l.label)}</span>${arrowNE("contact-arrow")}</a></li>`).join("")}</ul>
 </div>`;
 dlg.setAttribute("aria-labelledby", "contactTitle");
+
+/* on desktop it opens GAP px under the nav pill, its right edge on the pill's (measured, so it follows the pill wherever
+   it sits: the landing, or centred in an inner page's blue band), and at least GAP px inside the viewport. On phones the
+   nav is the bottom tab bar, so the CSS places it at the top instead */
+const nav = document.getElementById("nav"), GAP = 8, desktop = window.matchMedia("(min-width:769px)");
+function place() {
+  if (!desktop.matches || !nav) { dlg.style.top = dlg.style.right = ""; return; }
+  const r = nav.getBoundingClientRect(), w = window.innerWidth;
+  dlg.style.top = `${Math.max(GAP, r.bottom + GAP)}px`;
+  dlg.style.right = `${Math.min(Math.max(GAP, w - r.right), Math.max(GAP, w - GAP - dlg.offsetWidth))}px`;
+}
+window.addEventListener("resize", () => { if (dlg.open) place(); });
 
 let opener = null;
 export function openContact(from) {
   if (dlg.open) return;
   opener = from || document.activeElement;
   dlg.showModal(); ui.modal = true;
+  place();
   opener?.setAttribute?.("aria-expanded", "true");
   dlg.querySelector("a")?.focus();
   if (!reduce) dlg.animate([{ opacity: 0, transform: "translateY(-6px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 180, easing: "cubic-bezier(.22,1,.36,1)" });

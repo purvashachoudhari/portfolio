@@ -41,3 +41,17 @@ export const ABOUT = {
     photos: Array.from({ length: 9 }, () => ({ image: null, label: "Photo", alt: "" }))
   }
 };
+
+/* the phone-stack carousel, just below the intro (src/ui/carousel.js). In this order, starting on the first.
+   type "image": src = the picture; alt = what it shows. type "video": src = an H.264 MP4 (muted, so no audio needed),
+   poster = a still from it (shown on the side cards and before it plays); label = what it shows (read out instead of alt).
+   Files live in public/assets/about-me/. Images stay 5 s; videos play to their end (10 s at most), then the next slide. */
+const AM = "/assets/about-me";
+/* Keep titles under ~30 characters and notes under ~70 so they stay on one line. */
+export const CAROUSEL = [
+  { type: "image", src: `${AM}/image-1.jpg`, title: "Hi, I'm Purvasha", note: "Product designer and community builder, always up for a challenge.", alt: "Hi, I'm Purvasha" },
+  { type: "video", src: `${AM}/video-1.mp4`, poster: `${AM}/video-1.jpg`, title: "Training for my 10K", note: "A little further every week, one lap at a time.", label: "Training for my 10K" },
+  { type: "video", src: `${AM}/video-2.mp4`, poster: `${AM}/video-2.jpg`, title: "Out in nature", note: "Hikes and fresh air are where my best ideas show up.", label: "Out in nature" },
+  { type: "video", src: `${AM}/video-3.mp4`, poster: `${AM}/video-3.jpg`, title: "Building with community", note: "Workshops, hackathons, and lots of people to learn from.", label: "Building with community" },
+  { type: "video", src: `${AM}/video-4.mp4`, poster: `${AM}/video-4.jpg`, title: "Making things by hand", note: "Gifts, notes and small projects for the people I love.", label: "Making things by hand" }
+];

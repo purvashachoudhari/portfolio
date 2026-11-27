@@ -6,7 +6,7 @@
 .shell a:focus-visible{outline:2px solid var(--brand-blue);outline-offset:4px}
 
 /* the sticky header: ticker + band, one unit; a shadow under it once the page has scrolled */
-.shell-head{position:sticky;top:0;z-index:20;transition:box-shadow .2s ease}
+.shell-head{position:sticky;top:0;z-index:50;transition:box-shadow .2s ease}
 .shell-head.scrolled{box-shadow:0 6px 18px rgba(0,0,0,.18)}
 
 /* ---------- Announcement Bar (inverted): white, blue text, seamless slow marquee, pauses on hover ---------- */
@@ -21,20 +21,29 @@
 
 /* ---------- blue band: full width under the ticker; the title vertically centred at the landing's left margin (--frame-left),
    the nav pill (fixed, nav.css) centred at the right margin. The content starts below the header, in the 1200px column ---------- */
-.band{height:var(--band-h);display:flex;align-items:center;background:var(--header-bg);padding:0 calc(var(--frame-right) + 310px) 0 var(--frame-left)}   /* right: clear of the nav pill */
+.band{box-sizing:border-box;min-height:var(--band-h);display:flex;align-items:center;background:var(--header-bg);padding:12px calc(var(--frame-right) + 310px) 12px var(--frame-left)}   /* right: clear of the nav pill. Grows if a long title wraps */
+/* the title, and on case studies the back button left of it (shell.js), 16 px apart, centred on each other */
+.title-row{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:16px}
 .page{box-sizing:content-box;max-width:1200px;margin:0 auto;padding:var(--head-gap,53px) var(--margin) 120px}
 /* the title's one-line frame: clips vertically (page ⇄ page the title rolls up / down inside it), not sideways (island ⇄ page it slides in from the left) */
-.title-frame{position:relative;overflow-x:visible;overflow-y:clip}
+.title-frame{flex:1 1 auto;min-width:0;position:relative;overflow-x:visible;overflow-y:clip}
 .title-frame.rolling .page-title{position:absolute;left:0;top:0}
-.page-title{width:fit-content;margin:0;font:400 46px/normal 'Archivo Black','Archivo',sans-serif;color:#FFFFFF;white-space:nowrap}
-.page-title--lg{font-size:68px}
+/* ONE title style for every page (Work, Playground, Resume, About, every case study): the Work title's. A long title
+   wraps to a second line at the same size, never smaller */
+:root{--page-title-size:68px}
+.page-title{width:fit-content;max-width:100%;margin:0;font:400 var(--page-title-size)/normal 'Archivo Black','Archivo',sans-serif;color:#FFFFFF;overflow-wrap:break-word}
+/* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow */
+.back-btn{flex:none;box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
+  border-radius:50%;color:#FFFFFF;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);transition:background-color .15s}
+.back-btn svg{flex:none;display:block}
+.back-btn:hover,.back-btn:focus-visible{background:rgba(70,70,70,.6)}
+.back-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 .page[data-view="work"]{--head-gap:38px}
-.page[data-view="about"]{--head-gap:60px}
 @media (max-width:768px){
   /* no top nav on phones (it's the bottom tab bar): the 64px band holds the title only; the page clears the tab bar and the home indicator */
-  .band{padding-right:var(--frame-left)}
+  .band{padding:0 var(--frame-left)}   /* the 64px band: it only grows if a title wraps */
   .page{padding-top:32px;padding-bottom:calc(64px + var(--tabbar-h) + env(safe-area-inset-bottom))}
-  .page-title{font-size:38px} .page-title--lg{font-size:52px}
+  :root{--page-title-size:52px}   /* the Work title's phone size, for every page */
 }
 
 /* placeholder image slot: light blue, rounded, optional centred label */
@@ -96,8 +105,12 @@
 }
 @media (max-width:560px){ .case-meta{grid-template-columns:repeat(2,minmax(0,1fr))} .case-frame{aspect-ratio:4 / 3} .section-title{font-size:24px} }
 
-/* ---------- About (Figma 1044:179) ---------- */
-.page[data-view="about"] .page-content{display:flex;flex-direction:column;gap:120px}
+/* ---------- About (Figma 1044:179) ----------
+   The page is now just the carousel (below), centred in the room under the sticky header (and above the tab bar on phones).
+   The intro / interests / events rules below are kept for when those sections come back */
+.page[data-view="about"]{--about-pad:clamp(16px,3.5vh,40px);padding-top:var(--about-pad);padding-bottom:var(--about-pad)}
+.page[data-view="about"] .page-content{display:flex;flex-direction:column;justify-content:center;
+  min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - 2 * var(--about-pad))}
 .about-intro{display:flex;align-items:center;gap:80px}
 .about-text{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:24px}
 .about-heading{margin:0;font:600 40px/1.2 'Archivo',sans-serif;color:var(--navy)}
@@ -129,7 +142,6 @@
   .events-photos{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media (max-width:760px){
-  .page[data-view="about"] .page-content{gap:72px}
   .about-intro{flex-direction:column;align-items:stretch} .about-portrait{width:100%;max-width:420px}
   .about-heading{font-size:32px} .about-text p{font-size:16px}
   .events-stats{flex-direction:column} .events-heading{font-size:26px}
@@ -141,7 +153,73 @@
   .quote-stat{font-size:60px} .quote-text{font-size:21px}
 }
 
-/* ---------- AR "Coming soon" / not found ---------- */
+/* ---------- About: the phone-stack carousel (carousel.js; Figma 3070:11603) ----------
+   sizes come from carousel.js as --cc-pw / --cc-ph / --cc-bezel / --cc-r (290×600 on laptops, 240×500 on phones).
+   The stage runs the full width of the window, and fades into the page background at both ends */
+/* its own stacking context (z-index 0), so nothing in it can paint over the header (z-index 50), which it scrolls under.
+   Clipped sideways only (the cards and edge fades stop at the window's edges); up and down the shadows are free to fade
+   out: the caption starts 32 px under the phone and sits on top of the shadows' tails (z-index above the stage) */
+.cc{position:relative;z-index:0;isolation:isolate;overflow-x:clip;overflow-y:visible;display:flex;flex-direction:column;align-items:center;
+  margin-inline:calc(50% - 50vw)}
+.cc-stage{--cc-top:24px;--cc-below:32px;position:relative;align-self:stretch;height:calc(var(--cc-top) + var(--cc-ph,600px) + var(--cc-below));overflow-x:clip;overflow-y:visible;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;cursor:grab}
+.cc-stage.is-dragging{cursor:grabbing}
+.cc-cards{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,600px) / 2);width:0;height:0}
+.cc-card{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;border-radius:18px;background:var(--ph);
+  box-shadow:0 20px 40px -18px rgba(13,20,38,.22);cursor:pointer;will-change:transform,width,height}
+.cc-card img,.cc-slide img,.cc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+/* the phone: dark navy, 6 px bezel, a faint highlight round the edge, the dynamic island on top */
+.cc-phone{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,600px) / 2);z-index:200;box-sizing:border-box;width:var(--cc-pw,290px);height:var(--cc-ph,600px);
+  transform:translate(-50%,-50%);border-radius:var(--cc-r,50px);background:#171C2B;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 1px rgba(255,255,255,.22),0 30px 60px -20px rgba(13,20,38,.35)}
+.cc-stage:focus-visible .cc-phone{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 30px 60px -20px rgba(13,20,38,.35)}
+/* the screen: radius = the phone's minus the bezel (50 − 6 = 44 px), clipping everything in it; translateZ + isolation + the
+   mask make Safari clip a playing <video> to the curve too. The slides and their media carry the same radius as well */
+.cc-screen{position:absolute;inset:var(--cc-bezel,6px);overflow:hidden;border-radius:calc(var(--cc-r,50px) - var(--cc-bezel,6px));background:#0B0F1A;
+  isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
+.cc-slide{position:absolute;inset:0;overflow:hidden;border-radius:inherit;will-change:transform}
+.cc-slide img,.cc-video{border-radius:inherit}
+.cc-video{opacity:0;transition:opacity .3s ease}
+.cc-video.is-on{opacity:1}
+.cc-island{position:absolute;top:calc(var(--cc-bezel,6px) + 9px);left:50%;z-index:2;width:30%;height:24px;transform:translateX(-50%);border-radius:999px;background:#05070C}
+/* the buttons on the phone: dark glass, like the nav pill */
+.cc-play,.cc-toggle{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;cursor:pointer;color:#FFFFFF;
+  border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(17,17,17,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background-color .15s}
+.cc-play:hover,.cc-toggle:hover{background:rgba(17,17,17,.68)}
+.cc-play:focus-visible,.cc-toggle:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.cc-play[hidden],.cc-toggle[hidden]{display:none}
+.cc-play{left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%)}
+.cc-play svg{width:30px;height:30px}
+.cc-toggle{right:calc(var(--cc-bezel,6px) + 12px);bottom:calc(var(--cc-bezel,6px) + 12px);width:36px;height:36px}
+.cc-toggle svg{width:18px;height:18px}
+.cc-fade{position:absolute;top:0;bottom:0;z-index:300;width:260px;pointer-events:none}
+.cc-fade--l{left:0;background:linear-gradient(to right,var(--page-bg,#F4F7FB),transparent)}
+.cc-fade--r{right:0;background:linear-gradient(to left,var(--page-bg,#F4F7FB),transparent)}
+/* caption: the slide's title and note, one line each, crossfading. A fixed height (34 + 8 + 27 px), so nothing below
+   moves when the slide changes; up to 900 px wide, ellipsis if a line is ever too long */
+.cc-caption{position:relative;z-index:400;display:grid;grid-template-columns:minmax(0,1fr);box-sizing:border-box;width:100%;max-width:900px;height:69px;padding-inline:16px;text-align:center}
+.cc-cap{grid-area:1 / 1;min-width:0;transition:opacity .3s ease}
+.cc-title,.cc-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-cap.is-in,.cc-cap.is-out{opacity:0}
+.cc-title{margin:0 0 8px;font:600 26px/1.3 'Archivo',sans-serif;color:#0E1B2B}
+.cc-note{margin:0;font:400 18px/1.5 'Archivo',sans-serif;color:#4A5565}
+.cc-dots{position:relative;z-index:400;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.cc-dot{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:999px;background:var(--brand-blue);opacity:.25;cursor:pointer;
+  transition:width .3s ease,opacity .3s ease}
+.cc-dot::after{content:"";position:absolute;inset:-8px -4px}   /* a bigger target to tap */
+.cc-dot[aria-current]{width:22px;opacity:1}
+.cc-dot:hover{opacity:.5}
+.cc-dot[aria-current]:hover{opacity:1}
+.cc-dot:focus-visible{outline:2px solid var(--brand-blue);outline-offset:3px}
+@media (max-width:768px){
+  .cc-stage{--cc-top:16px}
+  .page[data-view="about"]{padding-bottom:calc(var(--about-pad) + var(--tabbar-h) + env(safe-area-inset-bottom))}
+  .page[data-view="about"] .page-content{min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - 2 * var(--about-pad) - var(--tabbar-h) - env(safe-area-inset-bottom))}
+  .cc-fade{width:48px}
+}
+@media (prefers-reduced-motion: reduce){ .cc-cap,.cc-dot,.cc-video{transition:none} }
+
+/* ---------- Playground "Coming soon" / not found ---------- */
 .message{display:flex;flex-direction:column;align-items:flex-start;gap:12px;max-width:666.7px}
 .message-heading{margin:0;font:600 30px/normal 'Archivo',sans-serif;letter-spacing:-.3px;color:var(--navy)}
 .message-body{margin:0 0 8px;font:400 16px/1.5 'Archivo',sans-serif;color:var(--slate)}

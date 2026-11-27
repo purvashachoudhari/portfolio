@@ -1,8 +1,9 @@
-import { TICKER, AR, NOT_FOUND, SITE_NAME } from "../content/site.js";
+import { TICKER, PLAYGROUND, NOT_FOUND, SITE_NAME } from "../content/site.js";
 import { CASES } from "../content/cases/index.js";
 import { ui } from "../state.js";
 import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
 import { esc } from "./html.js";
+import { navigate } from "../router.js";
 import { closeStory } from "./story.js";
 import workView from "./views/work.js";
 import caseView from "./views/caseStudy.js";
@@ -17,14 +18,17 @@ import messageView from "./views/message.js";
                      the page title slides in from the left and the nav from the right. Covered: the island's loop pauses (ui.covered)
      leave(resume)   page → island: the exact reverse; resume() restarts the island loop before the sheet drops
      swap(from, to)  page → page: the title rolls in its one-line frame (up when moving right in the nav, down when moving left),
-                     the content crossfades; the nav stays put (only its highlight glides). Work card ⇄ case cover morphs
+                     the content crossfades; the nav stays put (only its highlight glides). Work card ⇄ case cover morphs.
+                     Into / out of a case study, its round back button grows in / shrinks away left of the title
      show(route)     direct load of a page: no animation
    prefers-reduced-motion: every one of these is a 150ms fade. */
 const html = document.documentElement;
 const shell = document.getElementById("shell");
-shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-frame"></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
+shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-row"><div class="title-frame"></div></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
 const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelector(".page");
-const head = shell.querySelector(".shell-head"), frame = head.querySelector(".title-frame");
+const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
+/* the header's real height (a long case title can wrap to two lines and make the band taller): sticky offsets use it */
+new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
 /* a shadow under the header once the page has scrolled */
 const shade = () => head.classList.toggle("scrolled", scroller.scrollTop > 0);
 scroller.addEventListener("scroll", shade, { passive: true });
@@ -57,11 +61,11 @@ const VIEWS = {
   case: (r) => caseView(CASES[r.slug]),
   about: () => aboutView(),
   resume: () => resumeView(),
-  ar: () => messageView(AR),
+  playground: () => messageView(PLAYGROUND),
   notfound: () => messageView(NOT_FOUND, { href: "/work", label: "See my work" })
 };
 /* nav order, for the title roll's direction (a case study sits just after Work) */
-const ORDER = { work: 1, case: 1.5, ar: 2, resume: 3, about: 4, notfound: 5 };
+const ORDER = { work: 1, case: 1.5, playground: 2, resume: 3, about: 4, notfound: 5 };
 
 let cleanup = null;
 /* the page's content (the title is set separately, so it can roll) */
@@ -77,12 +81,39 @@ function render(route) {
 }
 function titleEl(v) {
   const h = document.createElement("h1");
-  h.className = `page-title page-title--${v.size}`; h.tabIndex = -1; h.textContent = v.title;
+  h.className = "page-title"; h.tabIndex = -1; h.textContent = v.title;   // one size and style on every page (page.css)
   return h;
 }
 const setTitle = (v) => frame.replaceChildren(titleEl(v));
 const pageTitle = () => frame.querySelector(".page-title");
 const focusTitle = () => pageTitle()?.focus({ preventScroll: true });
+
+/* ---------- case studies: the round back button left of the title, back to Work ----------
+   Back to Work = the browser's Back when Work is the page before (so Back / Forward stay in step), otherwise a new step to
+   /work. Either way the title rolls back to "Work". Esc does the same, unless a pop-up is open */
+const back = document.createElement("button");
+back.type = "button"; back.className = "back-btn"; back.setAttribute("aria-label", "Back to Work");
+back.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>`;
+function backToWork() {
+  if (ui.page !== "case") return;
+  if (history.state?.prev === "/work") history.back(); else navigate("/work");
+}
+back.addEventListener("click", backToWork);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented || ui.modal || shell.hidden || shell.inert) return;
+  if (ui.page === "case") { e.preventDefault(); backToWork(); }
+});
+/* show / hide it for a route; animated: it grows from nothing (so the title glides right to make room) or shrinks away */
+const BACK_W = 48, ROW_GAP = 16;
+function setBack(route, animate) {
+  const want = route?.name === "case", has = back.isConnected;
+  if (want === has) return null;
+  if (want) row.prepend(back);
+  if (!animate) { if (!want) back.remove(); return null; }
+  const shut = { width: "0px", marginRight: `${-ROW_GAP}px`, opacity: 0 }, open = { width: `${BACK_W}px`, marginRight: "0px", opacity: 1 };
+  const a = back.animate(want ? [shut, open] : [open, shut], { duration: T.roll, easing: EASE_OUT, fill: "forwards" });
+  return finished(a).then(() => { a.cancel(); if (!want) back.remove(); });
+}
 
 /* the island's own elements go inert while a page is up (and the page while the island is) */
 const islandEls = () => document.querySelectorAll("#gl, .gate-layer, .top, .start, .bottom, #nogl");
@@ -163,14 +194,14 @@ async function pillsIn() {
 
 /* ---------- island ⇄ page ---------- */
 export function show(route) {
-  const v = render(route); setTitle(v); shownPath = route.path;
+  const v = render(route); setTitle(v); setBack(route, false); shownPath = route.path;
   shell.hidden = false; shell.inert = false;
   ui.page = route.name; ui.covered = true;
   pageMode(true); navOnBand(true); hudOff(true); relayout(); shade();
 }
 
 export async function enter(route, onNavHidden) {
-  const v = render(route); setTitle(v); shownPath = route.path;
+  const v = render(route); setTitle(v); setBack(route, false); shownPath = route.path;
   ui.page = route.name; ui.covered = false;
 
   if (reduce) {
@@ -187,7 +218,7 @@ export async function enter(route, onNavHidden) {
     pageMode(true);
     shell.hidden = false; shell.inert = true; relayout();
     scroller.scrollTop = 0; shade();
-    const title = pageTitle(), off = offPair(title);
+    const title = row, off = offPair(title);   // the title (and a case study's back button) slide in together
     park(title, off.left); if (navSlides()) park(nav, off.right);
     const sheet = play(shell, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: T.sheet, easing: EASE_OUT });
     /* 3. near the top, the page title slides in from the left and the nav from the right */
@@ -205,7 +236,7 @@ export async function enter(route, onNavHidden) {
 export async function leave(resumeIsland, onNavHidden) {
   remember(); shownPath = null;
   shell.inert = true;
-  const title = pageTitle();
+  const title = row;
   if (reduce) {
     ui.covered = false; resumeIsland?.();
     onNavHidden?.(); pageMode(false); navOnBand(false);
@@ -229,8 +260,8 @@ export async function leave(resumeIsland, onNavHidden) {
     /* the landing title slides in from the left exactly as the nav does from the right: one call, same moment */
     await Promise.all([slidePair(hero, null, EASE_OUT), pillsIn()]);
   }
-  unpark(hero); unpark(nav);
-  cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren();
+  unpark(hero); unpark(nav); unpark(row);
+  cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null, false);
   ui.page = null;
 }
 
@@ -286,10 +317,10 @@ export async function swap(from, to, { pop = false } = {}) {
 
   if (reduce) {
     const half = { duration: T.reduced / 2 };
-    await Promise.all([frame, page].map((el) => finished(play(el, [{ opacity: 1 }, { opacity: 0 }], half))));
-    const v = render(to); setTitle(v); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
-    await Promise.all([frame, page].map((el) => { el.getAnimations().forEach((a) => a.cancel()); return finished(play(el, [{ opacity: 0 }, { opacity: 1 }], half)); }));
-    [frame, page].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    await Promise.all([row, page].map((el) => finished(play(el, [{ opacity: 1 }, { opacity: 0 }], half))));
+    const v = render(to); setTitle(v); setBack(to, false); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
+    await Promise.all([row, page].map((el) => { el.getAnimations().forEach((a) => a.cancel()); return finished(play(el, [{ opacity: 0 }, { opacity: 1 }], half)); }));
+    [row, page].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
     return focusTitle();
   }
 
@@ -311,6 +342,7 @@ export async function swap(from, to, { pop = false } = {}) {
   const opts = { duration: T.swap, easing: "ease" };
   const jobs = [
     roll(v, ORDER[to.name] >= ORDER[from.name] ? 1 : -1),
+    setBack(to, true),
     finished(play(ghost, [{ opacity: 1 }, { opacity: 0 }], opts)),
     ...fadeIn.map((el) => finished(play(el, [{ opacity: 0 }, { opacity: 1 }], opts)))
   ];

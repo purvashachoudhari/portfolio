@@ -13,7 +13,7 @@ nav.innerHTML = `<span class="nav-sel" aria-hidden="true"></span>` + NAV.map((n)
 const items = [...nav.querySelectorAll(".nav-item")], sel = nav.querySelector(".nav-sel");
 nav.querySelector('[data-key="contact"]').addEventListener("click", (e) => openContact(e.currentTarget));
 
-/* key: island / work / ar / resume / about, or null for none (not-found page) */
+/* key: island / work / playground / resume / about, or null for none (not-found page) */
 export function setNav(key) {
   const i = items.findIndex((b) => b.dataset.key === key);
   items.forEach((b, j) => (j === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));

@@ -9,24 +9,26 @@ export const RESUME = "/resume.pdf";   // put the file at public/resume.pdf; the
 export const NAV = [
   { key: "island", label: "Island", href: "/", icon: "/icons/island.svg" },
   { key: "work", label: "Work", href: "/work", icon: "/icons/work.svg" },
-  { key: "ar", label: "Playground", href: "/ar", icon: "/icons/ar.svg" },
+  { key: "playground", label: "Playground", href: "/playground", icon: "/icons/ar.svg" },
   { key: "resume", label: "Resume", href: "/resume", icon: "/icons/resume.svg" },
   { key: "about", label: "About", href: "/about", icon: "/icons/about.svg" },
   { key: "contact", label: "Contact", icon: "/icons/contact.svg" }
 ];
 
+/* the contact links, in order: the one list behind both the Contact pop-up (src/ui/contact.js) and the CONTACT banner's
+   card (src/content/stations.js). Only the label shows, never the address, followed by the ↗ arrow (an inline SVG,
+   src/ui/html.js arrowNE). external: opens in a new tab; otherwise (mailto) the mail app. ariaLabel: what screen
+   readers announce (it starts with the visible label) */
+export const CONTACT_LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/purvashachoudhari/", external: true, ariaLabel: "LinkedIn profile (opens in new tab)" },
+  { label: "Instagram", href: "INSTAGRAM_URL", external: true, ariaLabel: "Instagram profile (opens in new tab)" },
+  { label: "Email", href: "mailto:YOUR_EMAIL", external: false, ariaLabel: "Email Purvasha" }
+];
 /* the Contact pop-up */
-export const CONTACT = {
-  title: "Say hello",
-  links: [
-    { label: "Email", value: "[YOUR EMAIL]", href: "mailto:YOUR_EMAIL" },
-    { label: "LinkedIn", value: "[linkedin.com/in/YOUR-PROFILE]", href: "https://www.linkedin.com/in/YOUR-PROFILE" },
-    { label: "Medium", value: "[medium.com/@YOU]", href: "https://medium.com/@YOU" }
-  ]
-};
+export const CONTACT = { title: "Say hello" };
 
-/* /ar, until the AR page is designed */
-export const AR = { title: "AR", heading: "Coming soon", body: "I'm putting together my AR work: Snapchat Lenses, face effects and games. Check back soon." };
+/* /playground (old links to /ar redirect here), until the page is designed */
+export const PLAYGROUND = { title: "Playground", heading: "Coming soon", body: "I'm putting together my AR work: Snapchat Lenses, face effects and games. Check back soon." };
 
 /* /resume */
 export const RESUME_PAGE = {
