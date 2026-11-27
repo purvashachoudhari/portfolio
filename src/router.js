@@ -1,6 +1,6 @@
 import { CASES } from "./content/cases/index.js";
 
-/* History API routes:  /  /work  /work/<slug>  /about  /ar  (anything else = not found).
+/* History API routes:  /  /work  /work/<slug>  /about  /ar  /resume  (anything else = not found).
    On GitHub Pages, deep links load through 404.html (a copy of index.html made at build time; see vite.config.js). */
 export function match(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -8,6 +8,7 @@ export function match(pathname) {
   if (path === "/work") return { name: "work", path };
   if (path === "/about") return { name: "about", path };
   if (path === "/ar") return { name: "ar", path };
+  if (path === "/resume") return { name: "resume", path };
   const m = path.match(/^\/work\/([\w-]+)$/);
   if (m && CASES[m[1]]) return { name: "case", path, slug: m[1] };
   return { name: "notfound", path };

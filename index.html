@@ -12,7 +12,7 @@
    show it straight away, with no intro, and leave the 3D scene unloaded until Island is clicked. */
 (function(){var h=document.documentElement,p=location.pathname.replace(/\/+$/,"")||"/";
 if(p==="/"){setTimeout(function(){h.classList.remove("is-loading")},3000);var l=document.createElement("link");l.rel="preload";l.href="/assets/runner.glb";l.as="fetch";l.crossOrigin="anonymous";document.head.appendChild(l);}
-else{h.classList.remove("is-loading","intro");h.classList.add("page-open");}})();
+else{h.classList.remove("is-loading","intro");h.classList.add("page-open","hud-off");}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,6 @@ else{h.classList.remove("is-loading","intro");h.classList.add("page-open");}})()
   </div>
 </header>
 
-<button class="view" id="view" type="button" hidden><span id="viewLabel">View Work</span><kbd aria-hidden="true">↵</kbd></button>
 <div class="start" id="start">Scroll to start running ↓</div>
 
 <div class="bottom">
@@ -44,6 +43,12 @@ else{h.classList.remove("is-loading","intro");h.classList.add("page-open");}})()
   </div>
 </div>
 
+<!-- landing only: the story button bottom left and its pop-up (src/ui/story.js, copy in src/content/story.js) -->
+<button class="story-btn" id="storyBtn" type="button" aria-label="Why a running track?" aria-expanded="false" aria-controls="story">
+  <svg class="story-ico story-ico--info" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+  <svg class="story-ico story-ico--close" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+</button>
+<div class="story" id="story" role="dialog" aria-labelledby="storyTitle" tabindex="-1" hidden></div>
 
 <!-- inner pages (src/ui/shell.js), the top-right nav (src/ui/nav.js) and the Contact pop-up (src/ui/contact.js) -->
 <div class="shell" id="shell" hidden></div>

@@ -6,6 +6,7 @@ import { initRouter } from "./router.js";
 import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";
 import * as shell from "./ui/shell.js";
+import "./ui/story.js";
 
 /* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
    chunk, loaded only on / or when Island is clicked from a page. */
@@ -19,7 +20,7 @@ function bootIsland({ fromPage }) {
   return island;
 }
 
-const NAV_KEY = { island: "island", work: "work", case: "work", about: "about", ar: "ar", notfound: null };
+const NAV_KEY = { island: "island", work: "work", case: "work", ar: "ar", resume: "resume", about: "about", notfound: null };
 let shown = null, busy = false, queued = null;
 
 async function go(to, opts) {
@@ -27,18 +28,19 @@ async function go(to, opts) {
   busy = true;
   try {
     const from = shown;
-    setNav(NAV_KEY[to.name]);
+    const select = () => setNav(NAV_KEY[to.name]);
     if (opts.initial) {
+      select();
       if (to.name === "island") bootIsland({ fromPage: false });
       else shell.show(to);
     } else if (to.name === "island") {
       if (from && from.name !== "island") {
-        ui.covered = false;   // let the island draw (its first frame, or resume) under the sheet before it slides away
+        ui.covered = false;   // let the island draw (its first frame, or resume) under the sheet before it drops away
         const m = await bootIsland({ fromPage: true });
-        await shell.leave(() => m?.resume());
-      }
-    } else if (!from || from.name === "island") await shell.enter(to);
-    else if (from.path !== to.path) await shell.swap(from, to, opts);
+        await shell.leave(() => m?.resume(), select);
+      } else select();
+    } else if (!from || from.name === "island") await shell.enter(to, select);   // the selection moves while the nav is off screen
+    else if (from.path !== to.path) { select(); await shell.swap(from, to, opts); }   // the nav stays put; its highlight glides
     shown = to;
   } finally { busy = false; }
   /* the address moved on while animating (fast clicks, Back mid-transition): catch up to the latest */

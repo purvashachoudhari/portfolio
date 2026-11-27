@@ -1,19 +1,24 @@
 :root{--ink:#1C2230;--coral:#FF6B57;--cream:#FFF8EF;--sea:#2F7FA8;
   /* inner pages (Figma "New Portfolio"): 1200px content column, 120px side margins at 1440 */
-  --blue:#2E78B5;--navy:#0E1B2B;--slate:#4A5565;--ph:#DDE5EE;
+  --brand-blue:#1F5A8E;--brand-blue-rgb:31,90,142;   /* the one brand blue; use rgba(var(--brand-blue-rgb),a) for see-through tints */
+  --navy:#0E1B2B;--slate:#4A5565;--ph:#DDE5EE;
   --margin:clamp(16px,8.333vw,120px);--gutter:max(var(--margin),calc((100vw - 1200px) / 2));
-  /* --nav-top: the nav pill's top on every page, landing included (inner pages: 20px below the 34px ticker);
-     the page titles and the landing hero title start at the same line */
-  --ticker-h:34px;--nav-top:54px}
+  /* inner pages' sticky header: the 34px ticker + the blue band holding the title (and, on laptops, the nav pill) */
+  --header-bg:var(--brand-blue);--ticker-text:var(--brand-blue);--ticker-dot:rgba(var(--brand-blue-rgb),.5);--ticker-border:rgba(var(--brand-blue-rgb),.15);   /* swap these to recolour the header */
+  --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
+  --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
 /* landing (island): one right margin shared by the nav pill and the LAP / stats pills */
 :root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
-  /* the nav's right edge: --edge on the landing, the content column (--gutter) on inner pages; the Contact pop-up follows it */
-  --nav-x:var(--gutter);
+  /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.
+     (Only the page content sits in the centered 1200px column.)
+       --nav-top      the landing: the nav pill's top = the hero title's top (inner pages centre both in the blue band instead)
+       --frame-left   the title's left edge (the landing hero's left margin)
+       --frame-right  the nav pill's right edge (= the LAP / stats pills' right edge) */
+  --nav-top:54px;--frame-left:var(--top-pad);--frame-right:var(--edge);
   /* phones: the bottom tab bar's height (without the safe area) */
   --tabbar-h:53px}
-html:not(.page-open){--nav-x:var(--edge)}
 @media (max-width:820px){ :root{--edge:12px} }
-@media (max-width:768px){ :root{--hero-shift:45px} }
+@media (max-width:768px){ :root{--hero-shift:45px;--band-h:64px} }
 *{box-sizing:border-box}
 /* browser bars: sky blue at the top (theme-color + .safe-top), black at the bottom toolbar and in any overscroll (html background);
    while loading, the page is sky blue on top and black below */
@@ -23,5 +28,5 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:'Archivo',system-ui,s
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* keeps the status-bar area sky blue over everything (zero height where there's no notch / status bar overlap) */
 .safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#5677AB;z-index:100;pointer-events:none}
-html.page-open .safe-top{background:var(--blue)}   /* inner pages: the status bar area matches the ticker */
+html.page-open .safe-top{background:#FFFFFF}   /* inner pages: the status bar area matches the white ticker */
 .nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}

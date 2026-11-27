@@ -1,7 +1,8 @@
 /* Work page (/work) — edit freely.
    Each project is a card: image, chips, title and a short description.
-   image: null shows the light-blue placeholder; set a path to use a picture instead (e.g. "/work/meramonitor.jpg",
-          put the file in public/work/). Cards are 580 × 366 on desktop, so roughly 16:10 works best.
+   image: null shows the light-blue placeholder; set a path to use a picture instead (e.g. "/assets/mm-banner.png",
+          put the file in public/assets/). Cards are 580 × 366 on desktop, so roughly 16:10 works best; the picture is cropped to fill.
+   alt:   a short description of the picture. width / height: the file's pixel size (stops the layout jumping while it loads).
    case:  the slug of a case study in src/content/cases/ (makes the card a link to /work/<slug>); null = no case study yet. */
 export const WORK = {
   title: "Work",
@@ -10,14 +11,14 @@ export const WORK = {
       title: "Mera Monitor",
       summary: "A time-tracking platform designed to help organizations effectively monitor productivity.",
       chips: ["A 15% reduction in dead clicks", "B2B SaaS"],
-      image: null,
+      image: "/assets/mm-banner.png", alt: "Mera Monitor dashboard redesign", width: 1080, height: 595,
       case: "meramonitor"
     },
     {
       title: "Dining at Karnavati",
       summary: "How UI and UX can enhance the MTO (made-to-order) Campus dining service.",
       chips: ["Order time was improved by 94%", "Product Design"],
-      image: null,
+      image: "/assets/dining-banner.webp", alt: "Karnavati campus dining ordering app", width: 1600, height: 881,
       case: null
     },
     {

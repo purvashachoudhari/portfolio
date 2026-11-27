@@ -16,7 +16,7 @@ import { updateCamera, skipIntro } from "./runner/camera.js";
 import { run, ui } from "./state.js";
 import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
 import { sound, footstep, applause } from "./audio/sound.js";
-import { updatePill, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
+import { updatePill, renderPills, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
 import { finishTyping } from "./ui/hero.js";
 import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
 
@@ -107,6 +107,7 @@ function tick(now) {
   updateHUD(s, speed, run.raceTime);
 
   renderer.render(scene, camera);
+  renderPills();   // the gate pills (HTML in 3D), same camera
   /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
   if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); resolveFirst(); }
   requestAnimationFrame(tick);

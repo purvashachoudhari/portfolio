@@ -23,7 +23,9 @@ function mount(page, scroller) {
   const spy = () => {
     raf = 0;
     if (performance.now() < lockUntil) return;   // a click's smooth scroll is still running: keep the clicked item
-    const top = scroller.getBoundingClientRect().top, line = top + scroller.clientHeight * SPY_LINE;
+    /* measured below the sticky page header (ticker + band), which covers the top of the scroller */
+    const headH = scroller.querySelector(".shell-head")?.offsetHeight || 0;
+    const top = scroller.getBoundingClientRect().top + headH, line = top + (scroller.clientHeight - headH) * SPY_LINE;
     let i = 0;
     sections.forEach((s, j) => { if (s.getBoundingClientRect().top <= line) i = j; });
     if (scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) i = sections.length - 1;   // the last one can't reach the line

@@ -1,42 +1,95 @@
 import * as THREE from "three";
-import { $, fmt } from "../utils.js";
-import { camera } from "../scene/renderer.js";
-import { L } from "../scene/course.js";
+import { CSS3DRenderer, CSS3DObject } from "three/addons/renderers/CSS3DRenderer.js";
+import { $, fmt, PI } from "../utils.js";
+import { camera, canvas } from "../scene/renderer.js";
+import { L, lap } from "../scene/course.js";
+import { stations } from "../scene/race/stations.js";
 import { run, ui } from "../state.js";
+import { reduce } from "../motion.js";
+import { esc } from "./html.js";
 import { openSection } from "./actions.js";
 
 let moved = false;
 export function hideStartHints() { if (moved) return; moved = true; $("start").classList.add("gone"); }
 
-/* "View X ↵" pill, pinned to the active station */
-/* positioned with a transform only, and the DOM is touched only when something changes,
-   so showing the pill or switching station never costs a layout pass mid-run */
-const pill = $("view"), pillLabel = $("viewLabel"), proj = new THREE.Vector3();
-let pillShown = false, pillText = "", pillPos = "";
-/* the pill never rides up under the hero text: below it whenever it's horizontally in line
-   (their boxes are measured on load, resize and font load, not per frame) */
-const topEls = [document.querySelector(".hero")]; let topRects = [];
-const measureTop = () => { topRects = topEls.map((el) => el.getBoundingClientRect()); };
-measureTop(); window.addEventListener("resize", measureTop); document.fonts?.ready.then(measureTop);
-const pillMinY = (x) => topRects.reduce((m, r) => (x + 80 > r.left && x - 80 < r.right ? Math.max(m, Math.round(r.bottom + 12)) : m), 140);
-function showPill(on) { if (on !== pillShown) { pillShown = on; pill.classList.toggle("show", on); } }
+/* ---------- gate pills ("View Work →" etc.): real HTML buttons hung in 3D under each banner (CSS3DRenderer) ----------
+   Each gate gets two faces, front and back like its banner, in the banner's plane, centred under it with a small gap
+   (they're narrower than the banner, so never reach the posts, and float well clear of the path).
+   They grow in with the runner's distance along the path to that gate: hidden far away, fading in at 60% size,
+   easing up to full size close by, and back down again as she runs on (reduced motion: no scaling, fade only).
+   Only the facing face of the nearest gate (run.activeStation) can be clicked or focused; the rest are inert. */
+const css = new CSS3DRenderer();
+css.domElement.className = "gate-layer";
+canvas.after(css.domElement);
+const cssScene = new THREE.Scene();
+
+const PX = 0.34 / 84;            // world metres per CSS px: the 84px-tall pill (drawn at 2x for crispness) is 0.34 m tall
+const H_PX = 84, GAP = 0.14;     // pill height (CSS px) and the gap under the banner (m)
+const FAR = 28, SHOWN = 20;      // |distance| (m): beyond FAR hidden; it fades in from FAR to SHOWN, at 60% size
+const NEAR = 13, FULL = 5;       // from NEAR to FULL it eases up from 60% to 100%
+const smooth = (from, to, x) => { const t = Math.min(1, Math.max(0, (from - x) / (from - to))); return t * t * (3 - 2 * t); };
+
+const gates = stations.map((st) => {
+  /* an anchor that copies the (static) gate's place and heading; local +z faces the oncoming runner, like the banner */
+  const anchor = new THREE.Group();
+  anchor.position.copy(st.board.position); anchor.rotation.copy(st.board.rotation);
+  cssScene.add(anchor);
+  const faces = [1, -1].map((side) => {
+    const el = document.createElement("button");
+    el.type = "button"; el.className = "gate-pill"; el.setAttribute("aria-label", `View ${st.label}`);
+    el.innerHTML = `<span>View ${esc(st.label)}</span><span class="gate-arrow" aria-hidden="true">→</span>`;
+    el.addEventListener("click", () => openSection(st.key, el));
+    const obj = new CSS3DObject(el);
+    obj.position.z = side * 0.01; if (side < 0) obj.rotation.y = PI;
+    obj.visible = false; el.inert = true; el.style.pointerEvents = "none";
+    anchor.add(obj);
+    return { el, obj, live: false, op: "" };
+  });
+  return { st, anchor, faces, o: 0 };
+});
+
+let activeEl = null, lastT = performance.now();
+const camLocal = new THREE.Vector3();
+/* the pill the Enter key opens from (so the Contact pop-up hands focus back to it) */
+export const activePill = () => activeEl;
+
 export function updatePill() {
-  const st = run.activeStation;
-  if (st && !ui.modal) {
-    proj.copy(st.board.position).setY(st.anchorY).project(camera);
-    if (proj.z < 1 && Math.abs(proj.x) < 1.2) {
-      const text = `View ${st.label}`;
-      if (text !== pillText) { pillText = text; pillLabel.textContent = text; }
-      const x = Math.round(Math.min(window.innerWidth - 90, Math.max(90, ((proj.x + 1) / 2) * window.innerWidth)));
-      /* the pill sits just under the banner */
-      const y = Math.round(Math.max(pillMinY(x), ((1 - proj.y) / 2) * window.innerHeight + (st.below ? 8 : 0)));
-      const pos = `translate3d(${x}px,${y}px,0) translate(-50%,${st.below ? "0" : "-100%"})`;
-      if (pos !== pillPos) { pillPos = pos; pill.style.transform = pos; }
-      showPill(true);
-    } else showPill(false);
-  } else showPill(false);
+  const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  const phone = window.innerWidth <= 768, base = PX * (phone ? 0.85 : 1);
+  activeEl = null;
+  for (const g of gates) {
+    let d = lap(g.st.s - run.s); if (d > L / 2) d -= L;       // signed distance along the loop: + ahead, − behind
+    const ad = Math.abs(d);
+    const want = ui.modal ? 0 : smooth(FAR, SHOWN, ad);
+    g.o += (want - g.o) * Math.min(1, dt * 10);               // eased, so the Contact pop-up opening / closing never pops it
+    if (Math.abs(g.o - want) < 0.002) g.o = want;
+    const k = reduce ? 1 : 0.6 + 0.4 * smooth(NEAR, FULL, ad);
+    const scale = base * k;
+    /* the top edge stays put just under the banner while it grows */
+    const y = g.st.anchorY - GAP - (H_PX * scale) / 2;
+    /* which face the camera sees */
+    g.anchor.worldToLocal(camLocal.copy(camera.position));
+    const front = camLocal.z >= 0;
+    const live = g.st === run.activeStation && g.o > 0.5;
+    g.faces.forEach((f, i) => {
+      const facing = (i === 0) === front, on = facing && g.o > 0.005;
+      f.obj.visible = on;
+      if (!on) { if (f.live) { f.live = false; f.el.inert = true; f.el.style.pointerEvents = "none"; } return; }
+      f.obj.position.y = y; f.obj.scale.setScalar(scale);
+      const op = g.o.toFixed(3);
+      if (op !== f.op) { f.op = op; f.el.style.opacity = op; }
+      const canUse = live && facing;
+      if (canUse !== f.live) { f.live = canUse; f.el.inert = !canUse; f.el.style.pointerEvents = canUse ? "auto" : "none"; }
+      if (canUse) activeEl = f.el;
+    });
+  }
 }
-pill.addEventListener("click", () => run.activeStation && openSection(run.activeStation.key, pill));
+/* drawn right after the WebGL frame, with the same camera */
+export function renderPills() {
+  const w = window.innerWidth, h = window.innerHeight, sz = css.getSize();
+  if (sz.width !== w || sz.height !== h) css.setSize(w, h);
+  css.render(cssScene, camera);
+}
 
 /* lap counter: two-digit number, a quick flip up (next lap) or down (back a lap) */
 const lapNum = $("lapNum"); let shownLap = 1;

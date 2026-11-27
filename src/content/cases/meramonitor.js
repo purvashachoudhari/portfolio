@@ -1,5 +1,5 @@
 /* Case study: Mera Monitor (/work/meramonitor) — edit freely.
-   hero:     the big cover image; null shows the light-blue placeholder.
+   hero:     the big cover image; null shows the light-blue placeholder. eager: true = load it straight away (it's at the top).
    about:    the short "About" paragraph under the cover.
    meta:     the columns next to it; value is a list of lines.
    sections: the Situation / Task / Action / Result blocks. menu = the label in the sticky left menu,
@@ -11,7 +11,7 @@ const lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do e
 export default {
   slug: "meramonitor",
   title: "Mera Monitor",
-  hero: { image: null, alt: "" },
+  hero: { image: "/assets/mm-banner.png", alt: "Mera Monitor dashboard redesign", width: 1080, height: 595, eager: true },
   about: "A time-tracking platform designed to help organizations effectively monitor productivity.",
   meta: [
     { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics"] },

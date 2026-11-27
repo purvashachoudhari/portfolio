@@ -5,9 +5,12 @@ export const EASE_IN = "cubic-bezier(.64,0,.78,0)";   // the mirror of EASE_OUT,
 
 /* ---------- tuning (ms) ---------- */
 export const T = {
-  sheet: 600,        // island ⇄ page: the frosted sheet slides up / back down
-  swap: 250,         // page ⇄ page: content crossfade + rise
-  rise: 8,           // px the new page's content rises
+  slide: 300,        // island ⇄ page: titles slide out left / in from the left, the nav pill out right / in from the right
+  pills: 300,        // island ⇄ page: the lap + metrics pills slide out to their nearest screen edge / back in
+  sheet: 600,        // island ⇄ page: the white sheet rises / drops
+  landAt: 0.9,       // island → page: the page title and nav slide in once the sheet is this far up (and the reverse on the way down)
+  roll: 400,         // page ⇄ page: the title rolls up / down in its one-line frame
+  swap: 250,         // page ⇄ page: the content crossfade
   shared: 450,       // work card image → case-study cover
   reduced: 150,      // every transition with prefers-reduced-motion (fades only)
   tickerSpeed: 32    // px per second, announcement bar
