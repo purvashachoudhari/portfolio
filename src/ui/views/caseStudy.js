@@ -30,7 +30,7 @@ const KINDS = {
   image: (b) => media(b.image, "cs-img cs-img--wide"),
   action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem, "warn")}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${why(b.why, L)}</div>`,
-  results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`${label(r.tag, r.tone)}<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
+  results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
   cards: (b) => `<div class="cs-row">${b.items.map((i) => card(`${label(i.label)}<p class="cs-text">${esc(i.text)}</p>`)).join("")}</div>`
 };
 
@@ -42,7 +42,7 @@ const block = (b, L) => {
 };
 
 const section = (s, L) => `<section class="cs-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
-  <header class="cs-head"><p class="cs-lap">${esc(s.lap)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></header>
+  <header class="cs-head"><p class="cs-lap">${esc(s.menu)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></header>
   ${s.blocks.map((b) => block(b, L)).join("")}
 </section>`;
 
@@ -118,12 +118,11 @@ function playChat(page, scroller) {
 }
 
 function mount(page, scroller) {
-  /* the page behind a case study takes its theme's background (--c-bg) */
-  const root = page.querySelector("[data-case]");
-  const bg = root && getComputedStyle(root).getPropertyValue("--c-bg").trim();
-  if (bg) scroller.parentElement.style.setProperty("--page-bg", bg);
+  /* the header (outside the page content) takes the case's theme too: page.css recolours the band and ticker */
+  const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
+  if (theme) shell.dataset.case = theme;
   const stops = [spyMenu(page, scroller), playChat(page, scroller)];
-  return () => stops.forEach((f) => f());
+  return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 
 export default (c) => {

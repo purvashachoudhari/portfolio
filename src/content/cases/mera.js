@@ -2,11 +2,13 @@
    Everything the page says lives here; src/ui/views/caseStudy.js only renders it, so other case studies can reuse it.
 
    theme:    the case's colour set; page.css defines it on [data-case="<theme>"] (accent, tint, ink, body, background).
+             The header band and ticker take the accent while the case is open.
    hero:     the cover image (it morphs from the Work card). about: the title + paragraph under it. meta: the four columns.
    chat:     the "said no one ever" text thread: messages pop in one by one (from "them" = left, white; "me" = right,
              accent), then typing dots stay on, then the caption.
    glance:   the three "at a glance" cards. numbers: the key numbers row.
-   sections: Situation / Task / Action / Result. menu = the side-menu label, lap = the small caps label, heading = the title.
+   sections: Situation / Task / Action / Result. menu = the side-menu label, also shown in caps above the heading;
+             heading = the title.
              blocks run 72 px apart; attach: true puts a block 20 px under the heading instead. Every block can carry a
              title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
@@ -15,9 +17,9 @@
              tasks    { items: [{ num, title, goal, whyFirst }] }
              image    { image }                           one wide picture
              action   { num, title, image, problem, solution }   screenshot + problem / solution / why in a row
-             results  { items: [{ tag, tone, value, text }] }    tone: good | learned | open
+             results  { items: [{ value, text }] }       a big number and what it means
              cards    { items: [{ label, text }] }        plain labelled cards side by side
-   Images: public/assets/cases/mera/ (webp, 2× the size they show at). action-01/02/03 are placeholders for now (all the
+   Images: public/assets/cases/mera/ (the cover is the Work banner, in public/assets/banners/; webp, 2× the size they show at). action-01/02/03 are placeholders for now (all the
    same picture): replace the files to swap them in. */
 const IMG = "/assets/cases/mera";
 
@@ -25,7 +27,8 @@ export default {
   slug: "meramonitor",
   theme: "mera",
   title: "Mera Monitor",
-  hero: { image: `${IMG}/hero.webp`, alt: "Mera Monitor's redesigned dashboard on a laptop", width: 2400, height: 1324, eager: true },
+  /* the same banner as its Work card (src/content/work.js), so the card ⇄ cover morph shows one picture */
+  hero: { image: "/assets/banners/mm-banner.webp", alt: "Mera Monitor dashboard on a laptop", width: 2400, height: 1350, eager: true },
   about: {
     title: "Improving onboarding and user activation",
     text: "A B2B time-tracking platform. I redesigned onboarding, first-run guidance and the dashboard to turn sign-ups into active users."
@@ -49,7 +52,7 @@ export default {
   glance: [
     { label: "The problem", text: "64% of new users churned within 48 hours. Managers signed up, but never finished setup or found what mattered on the dashboard." },
     { label: "What I did", text: "Reworked three moments: a step-by-step onboarding flow, contextual tool tips for first-time users, and a dashboard that leads with the KPIs that matter." },
-    { label: "The impact", text: "Active users grew from 248 to 3.9K and average engagement rose from a few minutes to 20+ minutes." }
+    { label: "The outcome", text: "Active users grew from 248 to 3.9K and average engagement rose from a few minutes to 20+ minutes." }
   ],
   numbers: [
     { value: "64%", label: "churn in the first 48h (before)" },
@@ -60,7 +63,7 @@ export default {
 
   sections: [
     {
-      id: "situation", menu: "Situation", lap: "Lap 1 · Situation", heading: "Low activation after sign-up",
+      id: "situation", menu: "Situation", heading: "Low activation after sign-up",
       blocks: [
         { kind: "lead", attach: true,
           text: "Mera Monitor is a B2B SaaS platform for employee monitoring and productivity tracking. The core features were strong, but data showed a steep drop-off between sign-up and the first meaningful use, so most new accounts never became active.",
@@ -79,7 +82,7 @@ export default {
       ]
     },
     {
-      id: "task", menu: "Task", lap: "Lap 2 · Task", heading: "Areas of improvement",
+      id: "task", menu: "Task", heading: "Areas of improvement",
       blocks: [
         { kind: "tasks", lead: "I mapped each problem to the business goal it was blocking.",
           items: [
@@ -95,7 +98,7 @@ export default {
       ]
     },
     {
-      id: "action", menu: "Action", lap: "Lap 3 · Action", heading: "Design solutions",
+      id: "action", menu: "Action", heading: "Design solutions",
       blocks: [
         { kind: "action", attach: true, num: "01", title: "Onboarding flow",
           image: { image: `${IMG}/action-01.webp`, alt: "The redesigned onboarding flow", width: 1822, height: 1176 },
@@ -115,14 +118,14 @@ export default {
       ]
     },
     {
-      id: "result", menu: "Result", lap: "Lap 4 · Result", heading: "Impact",
+      id: "result", menu: "Result", heading: "Outcome",
       blocks: [
         { kind: "results", attach: true,
           items: [
-            { tag: "Improved", tone: "good", value: "248 → 3.9K", text: "Active users grew, confirming a scalable UX foundation." },
-            { tag: "Improved", tone: "good", value: "20+ min", text: "Average engagement rose from a few minutes, a sign of real product value." },
-            { tag: "Learned", tone: "learned", value: "77K", text: "Scroll events confirmed the old dashboard's information overload." },
-            { tag: "Still open", tone: "open", value: "Downloads", text: "Users still weren't installing the app right away, and not everyone added members." }
+            { value: "248 → 3.9K", text: "Active users grew, confirming a scalable UX foundation." },
+            { value: "20+ min", text: "Average engagement rose from a few minutes, a sign of real product value." },
+            { value: "77K", text: "Scroll events confirmed the old dashboard's information overload." },
+            { value: "Downloads", text: "Users still weren't installing the app right away, and not everyone added members." }
           ],
           why: "Removing friction at each first-run moment meant more sign-ups became real users, and a clearer dashboard gave them a reason to stay longer. The download gap shows the job isn't finished: the next lap starts there." },
         { kind: "cards", title: "Learnings and next steps",

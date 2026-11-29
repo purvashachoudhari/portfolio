@@ -75,10 +75,15 @@
 /* ---------- Case study (Figma "Case Study — Mera Monitor", 3133:12546) ----------
    One template for every case study (views/caseStudy.js). Each case brings its own colours on [data-case="<theme>"]:
    case studies don't use the site blue, and every rule below uses only these variables.
-   --c-acc accent · --c-tint soft cards · --c-ink headings / text · --c-body secondary text · --c-bg the page behind it;
-   plus the few fixed tones the Figma uses for tags: --c-card (white cards), --c-muted, --c-note, --c-warn, --c-good */
-[data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FAF9FE;
-  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-warn:#B4542D;--c-good:#2F7D4F}
+   --c-acc accent · --c-tint soft cards · --c-ink headings / text · --c-body secondary text · --c-bg the sticky pill row on phones (white, like every page);
+   plus the few fixed tones the Figma uses for labels: --c-card (white cards), --c-muted, --c-note, --c-warn */
+[data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
+  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-warn:#B4542D}
+/* while a case is open the shell carries its data-case too (caseStudy.js), so the header band and the ticker use the accent
+   instead of the site blue; every other page keeps the blue */
+.shell[data-case]{--header-bg:var(--c-acc);--ticker-text:var(--c-acc);--ticker-dot:color-mix(in srgb,var(--c-acc) 50%,transparent);
+  --ticker-border:color-mix(in srgb,var(--c-acc) 15%,transparent)}
+.band{transition:background-color .3s ease}
 .page[data-view="case"]{padding-top:72px;padding-bottom:200px}
 .cs{display:flex;flex-direction:column;gap:120px;color:var(--c-ink);font-family:'Archivo',sans-serif}
 .cs p,.cs h2,.cs h3,.cs h4,.cs dl,.cs dd{margin:0}
@@ -131,7 +136,7 @@
 .cs-card--outline{padding:24px;border:1px solid var(--c-tint);border-radius:20px;background:var(--c-card)}
 .cs-label{font:600 14px/normal 'Archivo',sans-serif;color:var(--c-acc)}
 .cs-label--muted{color:var(--c-muted)} .cs-label--note{color:var(--c-note)}
-.cs-label--warn,.cs-label--open{color:var(--c-warn)} .cs-label--good{color:var(--c-good)}
+.cs-label--warn{color:var(--c-warn)}
 .cs-text{font:400 17px/1.5 'Archivo',sans-serif;color:var(--c-ink)}
 .cs-text--body{font-size:16px;color:var(--c-body)}
 .cs-text--md{font-size:16px}
