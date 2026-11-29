@@ -1,6 +1,0 @@
-/* CoverVideo (CoverVideo.js): the video fills the cover (.case-hero sets the size and radius) and the screen sits where
-   the Figma frame puts it (3203:35331, a 1200 × 660 cover: 25 px in, 21 px down, 512.6 px wide), so it scales with the
-   cover at every width */
-.cover-video{position:relative;overflow:hidden}
-.cover-video-media{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.cover-video-screen{position:absolute;left:calc(25 / 1200 * 100%);top:calc(21 / 660 * 100%);width:calc(512.609 / 1200 * 100%)}

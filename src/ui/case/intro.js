@@ -1,11 +1,11 @@
 import { esc, media } from "../html.js";
 import { lines, label } from "./parts.js";
-import { coverVideo } from "../../components/case/CoverVideo.js";
+import { etcCover } from "../../components/case/EtcCover.js";
 
 /* CaseIntro: the cover (the Work card's banner, so the card ⇄ cover morph shows one picture, or a video cover when
-   hero.video is set), then the about + meta columns */
+   hero.video is set: the ETC cover), then the about + meta columns */
 export const caseIntro = (c) => `<section class="cs-intro" aria-label="Overview">
-    ${c.hero.video ? coverVideo(c.hero) : media(c.hero, "case-hero")}
+    ${c.hero.video ? etcCover(c.hero, "hero") : media(c.hero, "case-hero")}
     <div class="cs-meta">
       <div class="cs-about"><h2>${esc(c.about.title)}</h2><p>${esc(c.about.text)}</p></div>
       ${c.meta.map((m) => `<div class="cs-meta-item"><h3>${esc(m.label)}</h3><p>${lines(m.value)}</p></div>`).join("")}

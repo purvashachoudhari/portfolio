@@ -26,8 +26,7 @@ export const WORK = {
       title: "ColorSource PAR",
       summary: "Redesigning the onboard display of ETC's LED stage-lighting fixture for a 1.5-inch screen and three buttons.",
       chips: ["Sole designer", "Embedded UI"],
-      image: null,
-      case: "etc", tag: "Coming soon"
+      case: "etc", tag: "Coming soon"   // the card shows the case's video cover
     },
     {
       title: "Dezy Workspace",

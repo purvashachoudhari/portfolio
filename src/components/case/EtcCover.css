@@ -1,0 +1,12 @@
+/* EtcCover (EtcCover.js). The size and radius come from where it is used (.case-hero on the case page, .card-img on the
+   Work card). The video fills it, the poster lies over the video until it plays (and fades back in 200 ms), and the
+   screen sits where the Figma frame puts it (3203:35331, a 1200 × 660 cover: 25 px in, 21 px down, 512.6 px wide), so it
+   keeps that place and scales at every size */
+.etc-cover{position:relative;overflow:hidden}
+.etc-cover-video,.etc-cover-poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.etc-cover-poster{transition:opacity .2s ease}
+.etc-cover.is-playing .etc-cover-poster{opacity:0}
+.etc-cover-screen{position:absolute;left:calc(25 / 1200 * 100%);top:calc(21 / 660 * 100%);width:calc(512.609 / 1200 * 100%)}
+/* the Work card lifts on hover like the others, without the drop shadow */
+.card--link:hover .card-img.etc-cover,.card--link:focus-visible .card-img.etc-cover{box-shadow:none}
+@media (prefers-reduced-motion:reduce){ .etc-cover-poster{transition:none} }
