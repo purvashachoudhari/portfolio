@@ -72,40 +72,157 @@
 .card--link:focus-visible .card-img{outline:2px solid var(--brand-blue);outline-offset:4px}
 @media (max-width:820px){ .work-grid{grid-template-columns:1fr;gap:40px} .card-title{font-size:28px} }
 
-/* ---------- Case study (Figma 1034:200) ---------- */
-.case-intro{display:flex;flex-direction:column;gap:30.5px}
-.case-hero{aspect-ratio:1200 / 660;border-radius:19px}
-.case-meta{display:grid;grid-template-columns:340px repeat(4,minmax(0,1fr));gap:24px 40px}
-.case-about-title{margin:0 0 7.6px;font:600 17px/normal 'Archivo',sans-serif;color:var(--navy)}
-.case-about p{margin:0;font:400 14px/1.5 'Archivo',sans-serif;color:var(--slate)}
-.meta-label{margin:0 0 5.7px;font:600 12px/normal 'Archivo',sans-serif;color:var(--navy)}
-.meta-value{margin:0;font:400 12px/1.5 'Archivo',sans-serif;color:var(--slate)}
-.case-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:80px;margin-top:80px;align-items:start}
-/* Case Side Menu (Figma 1034:183): sticky, level with the nav; the current section is highlighted (scroll-spy) */
-.case-menu{position:sticky;top:calc(var(--head-h) + 20px);display:flex;flex-direction:column;gap:3.8px}
-.case-menu a{display:flex;align-items:center;height:30.5px;padding-left:11.3px;border-left:2px solid transparent;border-radius:5.7px;
-  font:400 14px/normal 'Archivo',sans-serif;color:var(--slate);text-decoration:none;transition:background-color .2s,color .2s,border-color .2s}
-.case-menu a:hover{color:var(--navy)}
-.case-menu a[aria-current]{background:rgba(var(--brand-blue-rgb),.08);border-left-color:var(--brand-blue);color:var(--brand-blue);font-weight:600}
-.case-content{display:flex;flex-direction:column;gap:95.2px}
-.case-section{display:flex;flex-direction:column;gap:22.9px;scroll-margin-top:calc(var(--head-h) + 20px)}
-/* Section Header (Figma 1034:193) */
-.section-head{display:flex;flex-direction:column;gap:5.7px}
-.section-head::after{content:"";height:1px;background:rgba(14,27,43,.9)}
-.eyebrow{margin:0;font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand-blue)}
-.section-title{margin:0;font:var(--display-weight) 30px/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking);color:var(--navy)}
-.case-text{margin:0;max-width:666.7px;font:400 14px/1.5 'Archivo',sans-serif;color:var(--slate)}
-.case-frame{aspect-ratio:910.5 / 428.6;border:1px dashed rgba(var(--brand-blue-rgb),.4);border-radius:15.2px}
-@media (max-width:1100px){ .case-meta{grid-template-columns:repeat(4,minmax(0,1fr))} .case-about{grid-column:1 / -1} }
+/* ---------- Case study (Figma "Case Study — Mera Monitor", 3133:12546) ----------
+   One template for every case study (views/caseStudy.js). Each case brings its own colours on [data-case="<theme>"]:
+   case studies don't use the site blue, and every rule below uses only these variables.
+   --c-acc accent · --c-tint soft cards · --c-ink headings / text · --c-body secondary text · --c-bg the page behind it;
+   plus the few fixed tones the Figma uses for tags: --c-card (white cards), --c-muted, --c-note, --c-warn, --c-good */
+[data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FAF9FE;
+  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-warn:#B4542D;--c-good:#2F7D4F}
+.page[data-view="case"]{padding-top:72px;padding-bottom:200px}
+.cs{display:flex;flex-direction:column;gap:120px;color:var(--c-ink);font-family:'Archivo',sans-serif}
+.cs p,.cs h2,.cs h3,.cs h4,.cs dl,.cs dd{margin:0}
+
+/* Case Intro: the cover, then the about + four meta columns */
+.cs-intro{display:flex;flex-direction:column;gap:30.5px}
+.case-hero{aspect-ratio:1200 / 660;border-radius:19px;background:var(--c-tint)}
+.cs-meta{display:grid;grid-template-columns:340px repeat(4,minmax(0,1fr));gap:24px 40px}
+.cs-about h2{margin-bottom:7.6px;font:600 17px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-about p{font:400 14px/1.5 'Archivo',sans-serif;color:var(--c-body)}
+.cs-meta-item h3{margin-bottom:5.7px;font:600 12px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-meta-item p{font:400 12px/1.5 'Archivo',sans-serif;color:var(--c-body)}
+
+/* the "said no one ever" chat banner: 640 wide, centred; bubbles left (them, white) and right (me, accent).
+   Armed (JS, motion allowed): every bubble, the tail dots and the caption wait; a row shows its typing dots (.is-typing),
+   then its bubble pops in (.is-in); .is-done shows the tail dots and the caption */
+.cs-chat{box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding:36px 40px;display:flex;flex-direction:column;gap:10px;
+  border-radius:28px;background:var(--c-tint)}
+/* each row stacks its typing dots and bubble in one cell, so the banner keeps its final size while it plays */
+.cs-msg{display:grid;justify-items:start;align-items:end}
+.cs-msg > *{grid-area:1 / 1}
+.cs-msg--me{justify-items:end}
+.cs-bubble{max-width:100%;box-sizing:border-box;padding:14px 20px;border-radius:22px 22px 22px 6px;background:var(--c-card);
+  box-shadow:0 4px 12px color-mix(in srgb,var(--c-acc) 10%,transparent);font:600 24px/1.3 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-msg--me .cs-bubble{border-radius:22px 22px 6px 22px;background:var(--c-acc);color:var(--c-card);font-size:20px}
+/* typing dots (Figma "Typing dots"): a 63 × 31 pill of the accent at 15%, three 7 px dots at 40 / 60 / 80% */
+.cs-typing{display:none;align-items:center;justify-content:center;gap:5px;width:63px;height:31px;border-radius:999px;
+  background:color-mix(in srgb,var(--c-acc) 15%,transparent)}
+.cs-typing i{width:7px;height:7px;border-radius:50%;background:var(--c-acc);opacity:.4}
+.cs-typing i:nth-child(2){opacity:.6} .cs-typing i:nth-child(3){opacity:.8}
+.cs-msg--tail .cs-typing{display:flex}
+.cs-chat-caption{align-self:flex-end;font:italic 400 12px/normal 'Archivo',sans-serif;color:var(--c-body)}
+.cs-chat.is-armed .cs-msg:not(.is-in) .cs-bubble{visibility:hidden}
+.cs-chat.is-armed .cs-msg.is-typing .cs-typing{display:flex;animation:cs-pop .25s ease-out both}
+.cs-chat.is-armed .cs-msg.is-in .cs-bubble{animation:cs-pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.cs-chat.is-armed .cs-msg--them .cs-bubble{transform-origin:0 100%}
+.cs-chat.is-armed .cs-msg--me .cs-bubble{transform-origin:100% 100%}
+.cs-chat.is-armed:not(.is-done) .cs-msg--tail{visibility:hidden}
+.cs-chat.is-armed .cs-chat-caption{opacity:0;transition:opacity .4s ease .5s}
+.cs-chat.is-done .cs-chat-caption{opacity:1}
+.cs-chat.is-armed.is-done .cs-msg--tail .cs-typing{animation:cs-pop .25s ease-out both}
+.cs-chat.is-armed .cs-typing i{animation:cs-bounce 1s ease-in-out infinite}
+.cs-chat.is-armed .cs-typing i:nth-child(2){animation-delay:.15s}
+.cs-chat.is-armed .cs-typing i:nth-child(3){animation-delay:.3s}
+@keyframes cs-pop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cs-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* cards: soft (tint) by default, outlined white for "at a glance"; a label, then text */
+.cs-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px;border-radius:12px;background:var(--c-tint)}
+.cs-card--outline{padding:24px;border:1px solid var(--c-tint);border-radius:20px;background:var(--c-card)}
+.cs-label{font:600 14px/normal 'Archivo',sans-serif;color:var(--c-acc)}
+.cs-label--muted{color:var(--c-muted)} .cs-label--note{color:var(--c-note)}
+.cs-label--warn,.cs-label--open{color:var(--c-warn)} .cs-label--good{color:var(--c-good)}
+.cs-text{font:400 17px/1.5 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-text--body{font-size:16px;color:var(--c-body)}
+.cs-text--md{font-size:16px}
+.cs-text--small{font-size:15px}
+.cs-row{display:flex;gap:16px;align-items:stretch}
+.cs-row > *{flex:1 1 0}
+.cs-grid{display:grid;gap:20px}
+.cs-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* at a glance + key numbers */
+.cs-glance{display:flex;flex-direction:column;gap:20px}
+.cs-glance .cs-row{gap:20px}
+.cs-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cs-number{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:22px;border-radius:12px;background:var(--c-tint)}
+.cs-number dd{font:400 28px/normal 'Archivo Black',sans-serif;color:var(--c-acc)}
+.cs-number dt{font:500 14px/normal 'Archivo',sans-serif;color:var(--c-body)}
+
+/* body: the sticky side menu (Figma Case Side Menu) beside the content */
+.cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:80px;align-items:start}
+.cs-menu{position:sticky;top:calc(var(--head-h) + 20px);display:flex;flex-direction:column;gap:3.8px}
+.cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:11.3px;border-left:2px solid transparent;border-radius:5.7px;
+  font:400 14px/normal 'Archivo',sans-serif;color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
+.cs-menu a:hover{background:color-mix(in srgb,var(--c-ink) 4%,transparent)}
+.cs-menu a[aria-current]{background:color-mix(in srgb,var(--c-ink) 6%,transparent);border-left-color:var(--c-ink);font-weight:600}
+.cs-menu a:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
+
+/* sections: 140 apart; blocks 72 apart inside (an attached block sits 20 under the heading); a block's why note 24 below it */
+.cs-content{min-width:0;display:flex;flex-direction:column;gap:140px}
+.cs-section{display:flex;flex-direction:column;gap:72px;scroll-margin-top:calc(var(--head-h) + 20px)}
+.cs-head{display:flex;flex-direction:column;gap:5.7px}
+.cs-head::after{content:"";height:1px;background:color-mix(in srgb,var(--c-ink) 90%,transparent)}
+.cs-lap{font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--c-ink)}
+.cs-title{font:600 30px/normal 'Archivo',sans-serif;letter-spacing:-.3px;color:var(--c-ink);outline:none}
+.cs-block{display:flex;flex-direction:column;gap:24px}
+.cs-block.is-attached{margin-top:-52px}   /* 72 − 52 = 20 under the heading */
+.cs-group{display:flex;flex-direction:column;gap:28px}
+.cs-group--lead{gap:24px}
+.cs-group-title{font:600 24px/1.25 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-lead{font:400 18px/1.6 'Archivo',sans-serif;color:var(--c-body)}
+.cs-lead-row{display:flex;gap:32px;align-items:flex-start}
+.cs-lead-row .cs-lead{flex:1 1 0;min-width:0}
+.cs-source{padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 10%,transparent);font:500 12px/normal 'Archivo',sans-serif;color:var(--c-acc)}
+.cs-num{font:400 22px/normal 'Archivo Black',sans-serif;color:var(--c-acc)}
+.cs-card-title{font:600 19px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-result{font:400 34px/normal 'Archivo Black',sans-serif;color:var(--c-ink)}
+
+/* images: bordered in the tint, rounded */
+.cs-img{box-sizing:border-box;border:1px solid var(--c-tint);background:var(--c-tint)}
+.cs-img img{border-radius:inherit}
+.cs-img--side{flex:none;width:380px;height:322px;border-radius:18px}
+.cs-screens{display:flex;gap:12px}
+.cs-img--small{flex:1 1 0;min-width:0;height:170px;border-radius:14px}
+.cs-img--wide{aspect-ratio:910.5 / 661;border-radius:20px}
+.cs-img--screen{aspect-ratio:910.5 / 588;border-radius:20px}
+
+/* an action: number + title, the screenshot, then problem / what I designed / why in a row of three */
+.cs-block--action .cs-group{gap:28px}
+.cs-action-title{display:flex;align-items:center;gap:12px;font:600 24px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-action-title .cs-num{font-size:20px}
+.cs-row--action{gap:14px}
+.cs-row--action .cs-why{display:flex;align-items:flex-end}
+
+/* the why note (Figma "Why note", style B): a white speech bubble, accent outline, the "why?" sticker, then the reason */
+.cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 18px;
+  border:1px solid color-mix(in srgb,var(--c-acc) 25%,transparent);border-radius:20px 20px 20px 6px;background:var(--c-card)}
+.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:italic 600 15px/normal 'Archivo',sans-serif;color:var(--c-card)}
+.cs-why-bubble p{font:400 18px/1.5 'Archivo',sans-serif;color:var(--c-ink)}
+
+@media (max-width:1100px){ .cs-meta{grid-template-columns:repeat(4,minmax(0,1fr))} .cs-about{grid-column:1 / -1} }
+/* below 900: one column, 16 px sides, sections 72 apart; the side menu becomes a sticky row of pills on top of the body */
 @media (max-width:900px){
-  .case-body{grid-template-columns:1fr;gap:32px;margin-top:56px}
-  /* the menu becomes a row of tabs that scrolls sideways */
-  .case-menu{position:static;flex-direction:row;overflow-x:auto;gap:4px}
-  .case-menu a{flex:none;padding:0 12px;border-left:none;border-bottom:2px solid transparent;border-radius:5.7px 5.7px 0 0}
-  .case-menu a[aria-current]{border-bottom-color:var(--brand-blue)}
-  .case-content{gap:64px}
+  .page[data-view="case"]{padding-inline:16px}
+  .cs{gap:72px}
+  .cs-body{grid-template-columns:minmax(0,1fr);gap:32px}
+  .cs-menu{top:var(--head-h);z-index:5;flex-direction:row;gap:8px;margin-inline:-16px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;
+    background:var(--c-bg)}
+  .cs-menu::-webkit-scrollbar{display:none}
+  .cs-menu a{flex:none;height:36px;padding:0 16px;border:1px solid color-mix(in srgb,var(--c-ink) 15%,transparent);border-radius:999px}
+  .cs-menu a[aria-current]{border-color:var(--c-ink)}
+  .cs-section{scroll-margin-top:calc(var(--head-h) + 64px)}
+  .cs-content{gap:72px}
+  .cs-row,.cs-lead-row,.cs-screens{flex-direction:column}
+  .cs-row > *{flex:none}
+  .cs-grid--2{grid-template-columns:minmax(0,1fr)}
+  .cs-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-img--side{width:100%;height:auto;aspect-ratio:380 / 322}
+  .cs-img--small{flex:none;height:auto;aspect-ratio:295 / 170}
+  .cs-chat{padding:28px 20px;border-radius:24px}
+  .cs-bubble{font-size:20px} .cs-msg--me .cs-bubble{font-size:17px}
 }
-@media (max-width:560px){ .case-meta{grid-template-columns:repeat(2,minmax(0,1fr))} .case-frame{aspect-ratio:4 / 3} .section-title{font-size:24px} }
+@media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} .cs-title{font-size:24px} .cs-result{font-size:28px} }
 
 /* ---------- About (Figma 1044:179) ----------
    The page is now just the carousel (below), centred in the room under the sticky header (and above the tab bar on phones).
@@ -292,6 +409,6 @@
 .page-ghost>.page{position:absolute;box-sizing:border-box;max-width:none;margin:0;padding:0}
 @media (prefers-reduced-motion: reduce){
   .shell,.shell-head{transition:none}
-  .card-img,.case-menu a,.chip--link,.btn{transition:none}
+  .card-img,.cs-menu a,.chip--link,.btn{transition:none}
   .card--link:hover .card-img,.card--link:focus-visible .card-img{transform:none}
 }

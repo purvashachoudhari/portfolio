@@ -1,0 +1,138 @@
+/* Case study: Mera Monitor (/work/meramonitor), from Figma "Case Study — Mera Monitor (v3 · with the why)" (3133:12546).
+   Everything the page says lives here; src/ui/views/caseStudy.js only renders it, so other case studies can reuse it.
+
+   theme:    the case's colour set; page.css defines it on [data-case="<theme>"] (accent, tint, ink, body, background).
+   hero:     the cover image (it morphs from the Work card). about: the title + paragraph under it. meta: the four columns.
+   chat:     the "said no one ever" text thread: messages pop in one by one (from "them" = left, white; "me" = right,
+             accent), then typing dots stay on, then the caption.
+   glance:   the three "at a glance" cards. numbers: the key numbers row.
+   sections: Situation / Task / Action / Result. menu = the side-menu label, lap = the small caps label, heading = the title.
+             blocks run 72 px apart; attach: true puts a block 20 px under the heading instead. Every block can carry a
+             title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
+     kinds:  lead     { text, image }                     paragraph with an image on the right
+             insights { items: [{ text, source }] }       2-column cards with a source pill
+             screens  { images: [...] }                   a row of small screenshots
+             tasks    { items: [{ num, title, goal, whyFirst }] }
+             image    { image }                           one wide picture
+             action   { num, title, image, problem, solution }   screenshot + problem / solution / why in a row
+             results  { items: [{ tag, tone, value, text }] }    tone: good | learned | open
+             cards    { items: [{ label, text }] }        plain labelled cards side by side
+   Images: public/assets/cases/mera/ (webp, 2× the size they show at). action-01/02/03 are placeholders for now (all the
+   same picture): replace the files to swap them in. */
+const IMG = "/assets/cases/mera";
+
+export default {
+  slug: "meramonitor",
+  theme: "mera",
+  title: "Mera Monitor",
+  hero: { image: `${IMG}/hero.webp`, alt: "Mera Monitor's redesigned dashboard on a laptop", width: 2400, height: 1324, eager: true },
+  about: {
+    title: "Improving onboarding and user activation",
+    text: "A B2B time-tracking platform. I redesigned onboarding, first-run guidance and the dashboard to turn sign-ups into active users."
+  },
+  meta: [
+    { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics", "Amplitude"] },
+    { label: "Timeline", value: ["6 weeks"] },
+    { label: "Team", value: ["Product owner, project manager, growth lead, design intern, 2 developers"] },
+    { label: "Role", value: ["UX research & audit", "Data-driven prioritisation", "Interaction design"] }
+  ],
+
+  chat: {
+    label: "A text exchange: “I love complicated, unorganized dashboards.” Reply: “…said no one, ever.”",
+    messages: [
+      { from: "them", text: "I love complicated, unorganized dashboards" },
+      { from: "me", text: "…said no one, ever." }
+    ],
+    caption: "Read · the reason this project exists"
+  },
+
+  glance: [
+    { label: "The problem", text: "64% of new users churned within 48 hours. Managers signed up, but never finished setup or found what mattered on the dashboard." },
+    { label: "What I did", text: "Reworked three moments: a step-by-step onboarding flow, contextual tool tips for first-time users, and a dashboard that leads with the KPIs that matter." },
+    { label: "The impact", text: "Active users grew from 248 to 3.9K and average engagement rose from a few minutes to 20+ minutes." }
+  ],
+  numbers: [
+    { value: "64%", label: "churn in the first 48h (before)" },
+    { value: "248 → 3.9K", label: "active users" },
+    { value: "20+ min", label: "average engagement" },
+    { value: "−15%", label: "dead clicks" }
+  ],
+
+  sections: [
+    {
+      id: "situation", menu: "Situation", lap: "Lap 1 · Situation", heading: "Low activation after sign-up",
+      blocks: [
+        { kind: "lead", attach: true,
+          text: "Mera Monitor is a B2B SaaS platform for employee monitoring and productivity tracking. The core features were strong, but data showed a steep drop-off between sign-up and the first meaningful use, so most new accounts never became active.",
+          image: { image: `${IMG}/situation.webp`, alt: "A manager working at a laptop", width: 966, height: 644 } },
+        { kind: "insights", title: "Research insights",
+          items: [
+            { text: "64% of new users churned within 48 hours, and few completed key setup tasks like inviting employees or installing the tracker.", source: "Google Analytics" },
+            { text: "Session recordings showed new users scrolling aimlessly, unable to find the key actions or their next step.", source: "Microsoft Clarity" },
+            { text: "Managers' core question went unanswered: “What is the most important thing I need to know or do right now?”", source: "User interviews" },
+            { text: "After signing up on the website, many users never downloaded the desktop app, so tracking never started.", source: "Microsoft Clarity" }
+          ],
+          why: "Analytics showed where users dropped off; session recordings and interviews showed why. Pairing the numbers with real behaviour stopped me from redesigning based on opinion." },
+        { kind: "screens", title: "Existing interface",
+          images: [1, 2, 3].map((n) => ({ image: `${IMG}/existing-0${n}.webp`, alt: `The old Mera Monitor interface, screen ${n}` })),
+          why: "The features weren't missing. Managers just couldn't find their way to value in the first session, so the fix was the first-run experience, not more features." }
+      ]
+    },
+    {
+      id: "task", menu: "Task", lap: "Lap 2 · Task", heading: "Areas of improvement",
+      blocks: [
+        { kind: "tasks", lead: "I mapped each problem to the business goal it was blocking.",
+          items: [
+            { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
+              whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },
+            { num: "02", title: "Tool tips", goal: "Lower cognitive load and shorten time-to-value by teaching managers the core features.",
+              whyFirst: "Lost first-time managers were leaving within minutes; small in-context help is cheap to build and fast to test." },
+            { num: "03", title: "Dashboard hierarchy", goal: "Make KPIs faster to scan so managers can decide and act sooner.",
+              whyFirst: "It's where managers spend every day after setup, so clarity here keeps them coming back." }
+          ],
+          why: "They map to the three moments a new manager goes through: setting up, getting oriented, and using the product daily. Fixing all three removes the drop-off at each step." },
+        { kind: "image", image: { image: `${IMG}/user-flow.webp`, alt: "The new user flow, from sign-up to the dashboard", width: 1822, height: 1322 } }
+      ]
+    },
+    {
+      id: "action", menu: "Action", lap: "Lap 3 · Action", heading: "Design solutions",
+      blocks: [
+        { kind: "action", attach: true, num: "01", title: "Onboarding flow",
+          image: { image: `${IMG}/action-01.webp`, alt: "The redesigned onboarding flow", width: 1822, height: 1176 },
+          problem: "High drop-off during setup (sign-up and adding members), caused by complexity and a lack of trust.",
+          solution: "Broke setup into clear sequential steps (progressive disclosure). After sign-up, a loading screen with a progress indicator shows the system is working (visibility of system status), so users don't give up before the dashboard.",
+          why: "Showing one step at a time lowers effort and builds trust, and the progress screen reassures users the system is working, so they don't abandon setup at the last moment." },
+        { kind: "action", num: "02", title: "Tool tips",
+          image: { image: `${IMG}/action-02.webp`, alt: "Contextual tool tips on the dashboard", width: 1822, height: 1176 },
+          problem: "New managers felt lost on a full dashboard and left right away (low time-to-value).",
+          solution: "Contextual tool tips across the platform act as a quick guide to the main areas, for an easy start.",
+          why: "Help that appears in context, right when it's needed, teaches faster than a manual and gets managers to their first useful insight sooner." },
+        { kind: "action", num: "03", title: "Dashboard redesign",
+          image: { image: `${IMG}/action-03.webp`, alt: "The redesigned dashboard", width: 1822, height: 1176 },
+          problem: "The dashboard was visually overwhelming, so managers struggled to pull out key information quickly.",
+          solution: "A new design-system look, with the visual hierarchy rebuilt so the most important KPIs come first.",
+          why: "Managers scan for a few numbers. Putting the most important KPIs first cuts the time to a decision and reduces the aimless scrolling we saw in recordings." }
+      ]
+    },
+    {
+      id: "result", menu: "Result", lap: "Lap 4 · Result", heading: "Impact",
+      blocks: [
+        { kind: "results", attach: true,
+          items: [
+            { tag: "Improved", tone: "good", value: "248 → 3.9K", text: "Active users grew, confirming a scalable UX foundation." },
+            { tag: "Improved", tone: "good", value: "20+ min", text: "Average engagement rose from a few minutes, a sign of real product value." },
+            { tag: "Learned", tone: "learned", value: "77K", text: "Scroll events confirmed the old dashboard's information overload." },
+            { tag: "Still open", tone: "open", value: "Downloads", text: "Users still weren't installing the app right away, and not everyone added members." }
+          ],
+          why: "Removing friction at each first-run moment meant more sign-ups became real users, and a clearer dashboard gave them a reason to stay longer. The download gap shows the job isn't finished: the next lap starts there." },
+        { kind: "cards", title: "Learnings and next steps",
+          items: [
+            { label: "What I learned", text: "Back design decisions with data, shifting the conversation from personal preference to measurable user behaviour." },
+            { label: "Next lap", text: "A future sprint will improve onboarding for the employees managers add, so they can start using the app easily." }
+          ] }
+      ]
+    }
+  ],
+
+  labels: { why: "why?", goal: "Business goal", whyFirst: "Why first", problem: "Problem", solution: "What I designed", menu: "Case study sections", glance: "At a glance" }
+};
