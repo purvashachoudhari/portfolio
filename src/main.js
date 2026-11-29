@@ -2,6 +2,7 @@ import "./styles/base.css";
 import "./styles/hud.css";
 import "./styles/nav.css";
 import "./styles/page.css";
+import "./styles/cases/dining.css";
 import { initRouter } from "./router.js";
 import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";

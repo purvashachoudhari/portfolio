@@ -1,0 +1,51 @@
+import { esc, media } from "../html.js";
+import { label, card, fig, slot, whyNote } from "./parts.js";
+import { caseTabs } from "./tabs.js";
+import { phones, renderPanel } from "./panels.js";
+
+/* a block's content, by kind (each case file lists the kinds it uses) */
+const KINDS = {
+  lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
+  insights: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((i) => card(`<p class="cs-text">${esc(i.text)}</p><span class="cs-source">${esc(i.source)}</span>`)).join("")}</div>`,
+  screens: (b) => `<div class="cs-screens">${b.images.map((m) => media(m, "cs-img cs-img--small")).join("")}</div>`,
+  tasks: (b, L) => `<div class="cs-row">${b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
+    `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)).join("")}</div>`,
+  image: (b) => media(b.image, "cs-img cs-img--wide"),
+  action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
+    <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${whyNote(b.why, L)}</div>`,
+  results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
+  /* size: "lg" = the bigger cards (18 px title and text, 24 px padding) */
+  cards: (b) => { const lg = b.size === "lg";
+    return `<div class="cs-row${lg ? " cs-row--lg" : ""}">${b.items.map((i) => card(`${label(i.label, lg ? "lg" : "")}<p class="cs-text">${esc(i.text)}</p>`, lg ? "lg" : "")).join("")}</div>`; },
+  text: (b) => `<p class="cs-lead">${esc(b.text)}</p>`,
+  counts: (b) => `<div class="cs-counts-fig">${fig(b.image)}<ul class="cs-counts">${b.items.map((i) =>
+    `<li><span class="cs-count-label">${esc(i.label)}</span><span class="cs-count-value">${esc(i.value)}</span></li>`).join("")}</ul></div>`,
+  rings: (b) => `${fig(b.image)}<ul class="cs-rings">${b.items.map((r) =>
+    `<li><p class="cs-ring" style="--v:${+r.value}">${+r.value}%</p><p class="cs-ring-text">${esc(r.before)}<strong>${esc(r.bold)}</strong>${esc(r.after)}</p></li>`).join("")}</ul>`,
+  figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
+  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<div class="cs-priorities-text">${b.intro ? `<p>${esc(b.intro)}</p>` : ""}` +
+    `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`,
+  testing: (b, L) => `${fig(b.image)}<ul class="cs-testing">${b.items.map((i) => { const t = i.type === "friction" ? "friction" : "improvement";
+    return `<li class="cs-test cs-test--${t}"><p>${esc(i.text)}</p><span class="cs-test-tag">${esc(L[t])}</span></li>`; }).join("")}</ul>`,
+  phones: (b) => phones(b.screens),
+  tabs: (b, L) => caseTabs(b, renderPanel(L))
+};
+
+/* kinds that draw their own title and why note from the block's data (an action's numbered "01 Onboarding flow" heading,
+   its why inside the problem / solution row). block() must not add the plain group heading or a second why for them,
+   or every case study shows the title twice */
+const OWN_TITLE = new Set(["action"]);
+
+/* a block: [group: title, lead, content] then its why note. tight: true puts the content 24 px under the title instead of 28 */
+const block = (b, L) => {
+  const own = OWN_TITLE.has(b.kind);
+  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}${b.tight ? " cs-group--tight" : ""}">${b.title && !own ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
+    `${b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : ""}${KINDS[b.kind](b, L)}</div>`;
+  return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${own ? "" : whyNote(b.why, L)}</div>`;
+};
+
+/* a section: its label (the menu name) and heading, then its blocks */
+export const caseSection = (s, L) => `<section class="cs-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
+  <header class="cs-head"><p class="cs-lap">${esc(s.menu)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></header>
+  ${s.blocks.map((b) => block(b, L)).join("")}
+</section>`;

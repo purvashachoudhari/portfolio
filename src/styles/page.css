@@ -80,11 +80,7 @@
    --c-shadow (the accent chat bubble's shadow) */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
   --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08)}
-/* Dining at Karnavati: the app's own greens. --c-lime: the research rings. Its cover meta runs in
-   five equal columns, and its side photo is 350 × 324 (Figma 3165:13339) */
-[data-case="dining"]{--c-acc:#4E7A00;--c-tint:#F2FBDC;--c-ink:#232323;--c-body:#55554F;--c-bg:#FFFFFF;--c-lime:#C5ED70;
-  --c-card:#FFFFFF;
-  --cs-meta-cols:repeat(5,minmax(0,1fr));--cs-side-w:350px;--cs-side-h:324px;--cs-side-ratio:350 / 324;--cs-side-r:16px}
+/* the other cases' themes live in src/styles/cases/<case>.css */
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
 /* the template's spacing, from the Figma frame. Every case study shares it; change it here, not on single elements */
@@ -280,7 +276,7 @@
 .cs-test p{align-self:stretch;font:400 16px/normal 'Archivo',sans-serif;color:var(--c-ink)}
 .cs-test-tag{padding:0 8px;font:700 10px/normal 'Archivo',sans-serif;color:var(--c-acc)}
 .cs-test--improvement{background:var(--c-tint)}
-.cs-test--friction{border:1px solid color-mix(in srgb,var(--c-body) 18%,transparent);background:var(--c-card)}
+.cs-test--friction{border:1px solid var(--c-line,color-mix(in srgb,var(--c-body) 18%,transparent));background:var(--c-card)}
 .cs-test--friction .cs-test-tag{color:var(--c-body)}
 
 /* tabs: a pill bar (the selected pill in the accent), then the selected panel. Panels cross-fade (caseStudy.js initTabs) */
@@ -290,7 +286,9 @@
 .cs-tablist::-webkit-scrollbar{display:none}
 .cs-tab{flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
   font:600 14px/normal 'Archivo',sans-serif;color:var(--c-ink);transition:background-color .2s,color .2s}
-.cs-tab:hover:not([aria-selected="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
+.cs-tab:hover:not([aria-selected="true"]):not([aria-disabled="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
+/* a tab whose panel isn't built yet: muted, not clickable (caseTabs / initTabs skip it) */
+.cs-tab[aria-disabled="true"]{cursor:default;color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
 .cs-tab[aria-selected="true"]{background:var(--c-acc);color:var(--c-card)}
 .cs-tab:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
 .cs-tabpanels{position:relative}
@@ -300,6 +298,94 @@
 .cs-tabpanel.is-leaving{position:absolute;top:0;left:0;right:0;opacity:0;pointer-events:none}
 .cs-tabpanel:focus-visible{outline:2px solid var(--c-acc);outline-offset:4px}
 @media (prefers-reduced-motion: reduce){ .cs-tabpanel,.cs-tab{transition:none} }
+
+/* phones: screens in a row, the phone frame part of each image (no extra frame, radius or shadow), a title and a line */
+.cs-phones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cs-phones li{display:flex;flex-direction:column;gap:10px}
+.cs-phones .cs-img--fig{border-radius:0}
+.cs-phone-title{font:600 14px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-phone-text{font:400 12px/normal 'Archivo',sans-serif;color:var(--c-body)}
+
+/* palette (a "swatches" tab panel): key colours, a neutral bar and a gradient strip; the colours themselves come from the
+   case file as --sw / --g1 / --g2 */
+.cs-palette{box-sizing:border-box;display:flex;flex-direction:column;gap:28px;min-height:440px;padding:40px;
+  border:1px solid var(--c-line,var(--c-tint));border-radius:20px;background:color-mix(in srgb,var(--c-tint) 40%,var(--c-card))}
+.cs-palette-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px}
+.cs-palette-key li{display:flex;flex-direction:column;gap:8px}
+.cs-palette-dot{width:84px;height:84px;border-radius:50%;background:var(--sw)}
+.cs-palette-name,.cs-palette-label{font:600 14px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-palette-hex{font:500 12px/normal 'Archivo',sans-serif;color:var(--c-body)}
+.cs-palette-role{font:400 12px/normal 'Archivo',sans-serif;color:var(--c-body)}
+.cs-palette-neutrals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;
+  border:1px solid var(--c-line,var(--c-tint));border-radius:12px}
+.cs-palette-neutrals li{box-sizing:border-box;display:flex;align-items:flex-end;height:64px;padding:0 0 8px 10px;background:var(--sw);
+  font:500 11px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-palette-neutrals li.is-dark{color:var(--c-card)}
+.cs-palette-gradient{height:28px;border-radius:8px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+
+/* the opener (src/ui/case/opener.js): two app cards. Static (also reduced motion): side by side with the beat between,
+   as in Figma. Live (.is-live): one card at a time in one spot, flipping on the Y axis from the first to the second */
+.cs-opener{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cs-opener-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:28px}
+.cs-opener-faces{display:contents}
+.cs-date--first{order:1} .cs-opener-later{order:2} .cs-date--second{order:3}
+.cs-opener-typing,.cs-opener-burst,.cs-opener-replay{display:none}
+.cs-date{box-sizing:border-box;width:270px;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid var(--c-line,var(--c-tint));border-radius:28px;background:var(--c-card)}
+.cs-date-avatars{display:flex;justify-content:center;padding:28px 0;
+  background:linear-gradient(color-mix(in srgb,var(--c-lime) 55%,var(--c-card)),var(--c-tint))}
+.cs-date--second .cs-date-avatars{background:color-mix(in srgb,var(--c-body) 10%,var(--c-card))}
+.cs-date-avatar{box-sizing:border-box;width:84px;height:84px;display:grid;place-items:center;border:4px solid var(--c-card);border-radius:50%;
+  background:var(--c-card);font:400 40px/1 'Archivo',sans-serif}
+.cs-date-avatar + .cs-date-avatar{margin-left:-18px}
+.cs-date-avatar--food{background:color-mix(in srgb,var(--c-orange,var(--c-lime)) 12%,var(--c-card))}
+.cs-date--second .cs-date-avatar--food{background:color-mix(in srgb,var(--c-body) 10%,var(--c-card));opacity:.5}
+.cs-date-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 22px 22px;text-align:center}
+.cs-date-title{font:600 22px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-date--second .cs-date-title{color:color-mix(in srgb,var(--c-body) 70%,var(--c-card))}
+.cs-date-emoji{display:inline-block}
+.cs-date-text{font:400 13px/normal 'Archivo',sans-serif;color:var(--c-body)}
+.cs-date-buttons{align-self:stretch;display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.cs-date-btn{box-sizing:border-box;display:block;padding:12px;border-radius:12px;text-align:center;font:600 14px/normal 'Archivo',sans-serif;color:var(--c-ink)}
+.cs-date-btn--dark{background:var(--c-ink);color:var(--c-card)}
+.cs-date-btn--outline{padding:11px;border:1px solid var(--c-line,var(--c-tint))}
+.cs-date-btn--lime{background:var(--c-lime)}
+.cs-opener-later{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;font:500 14px/normal 'Archivo',sans-serif;color:var(--c-body)}
+.cs-opener-arrow{font:400 22px/1 'Archivo',sans-serif}
+
+.cs-opener.is-live .cs-opener-stage{display:grid;justify-items:center;gap:12px;perspective:1200px;cursor:pointer}
+.cs-opener.is-live .cs-opener-faces{display:grid;grid-row:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
+.cs-opener.is-reset .cs-opener-faces{transition:none}
+.cs-opener.is-live .cs-date{grid-area:1 / 1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cs-opener.is-live .cs-date--second{transform:rotateY(180deg)}
+.cs-opener.is-live:not(.is-in) .cs-opener-faces{opacity:0}
+.cs-opener.is-live .cs-opener-typing{grid-row:2;display:flex;align-items:center;justify-content:center;gap:4px;width:56px;height:28px;
+  border-radius:99px;background:var(--c-tint);opacity:0;transition:opacity .2s}
+.cs-opener-typing i{width:6px;height:6px;border-radius:50%;background:var(--c-body);animation:cs-bounce 1s ease-in-out infinite}
+.cs-opener-typing i:nth-child(2){animation-delay:.15s} .cs-opener-typing i:nth-child(3){animation-delay:.3s}
+.cs-opener.is-live .cs-opener-later{grid-row:3;opacity:0;transition:opacity .3s}
+.cs-opener.is-live .cs-opener-arrow{display:none}
+.cs-opener.is-typing .cs-opener-typing,.cs-opener.is-typing .cs-opener-later,.cs-opener.is-flipped .cs-opener-later{opacity:1}
+.cs-opener.is-in .cs-date--first{animation:cs-spring .6s cubic-bezier(.34,1.56,.64,1) both}
+.cs-opener.is-flipped .cs-opener-faces{transform:rotateY(180deg)}
+.cs-opener.is-flipped .cs-date--second .cs-date-avatar--food{animation:cs-leave .5s ease-out .55s both}
+.cs-opener.is-flipped .cs-date--second .cs-date-emoji{animation:cs-drop .5s cubic-bezier(.34,1.56,.64,1) .8s both}
+.cs-opener.is-flipped .cs-date-btn--lime{animation:cs-wiggle .5s ease-in-out 1.2s both}
+.cs-opener.is-live .cs-opener-burst{display:block;position:absolute;top:70px;left:50%;width:0;height:0;pointer-events:none;z-index:2}
+.cs-burst-bit,.cs-burst-heart{position:absolute;font-style:normal;animation:cs-burst 1s ease-out var(--delay) both}
+.cs-burst-bit{width:8px;height:12px;border-radius:2px;background:var(--c-lime)}
+.cs-burst-bit--acc{background:var(--c-acc)}
+.cs-burst-heart{font:400 18px/1 'Archivo',sans-serif}
+.cs-opener.is-live .cs-opener-replay{display:inline-flex;padding:6px 12px;border:1px solid var(--c-line,var(--c-tint));border-radius:99px;
+  background:var(--c-card);cursor:pointer;font:500 12px/normal 'Archivo',sans-serif;color:var(--c-body);opacity:0;transition:opacity .3s}
+.cs-opener.is-done .cs-opener-replay,.cs-opener-replay:focus-visible{opacity:1}
+.cs-opener-replay:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
+@keyframes cs-spring{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}80%{transform:scale(.98)}100%{opacity:1;transform:none}}
+@keyframes cs-leave{from{opacity:1;transform:translateX(-12px)}to{opacity:.5;transform:none}}
+@keyframes cs-drop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
+@keyframes cs-wiggle{0%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@keyframes cs-burst{from{opacity:1;transform:translate(-50%,-50%) scale(.4)}
+  to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}}
 
 @media (max-width:1100px){ .cs-meta{grid-template-columns:repeat(4,minmax(0,1fr))} .cs-about{grid-column:1 / -1} }
 /* below 900: one column, 16 px sides, sections 72 apart; the side menu becomes a sticky row of pills on top of the body */
@@ -327,6 +413,11 @@
   .cs-priorities-text p + ul{margin-top:24px}
   .cs-testing{grid-template-columns:minmax(0,1fr);gap:16px}
   .cs-test{min-height:0}
+  .cs-phones{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  .cs-palette{min-height:0;padding:20px}
+  .cs-palette-neutrals{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cs-opener-stage{flex-direction:column;gap:16px}
+  .cs-opener-arrow{transform:rotate(90deg)}
 }
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} .cs-title{font-size:24px} .cs-result{font-size:28px} }
 
