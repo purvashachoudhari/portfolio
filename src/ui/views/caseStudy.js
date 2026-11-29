@@ -29,7 +29,7 @@ const KINDS = {
     `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)).join("")}</div>`,
   image: (b) => media(b.image, "cs-img cs-img--wide"),
   action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
-    <div class="cs-row cs-row--action">${card(`${label(L.problem, "warn")}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${why(b.why, L)}</div>`,
+    <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${why(b.why, L)}</div>`,
   results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
   cards: (b) => `<div class="cs-row">${b.items.map((i) => card(`${label(i.label)}<p class="cs-text">${esc(i.text)}</p>`)).join("")}</div>`
 };

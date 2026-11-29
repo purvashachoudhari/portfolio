@@ -9,7 +9,8 @@
    glance:   the three "at a glance" cards. numbers: the key numbers row.
    sections: Situation / Task / Action / Result. menu = the side-menu label, also shown in caps above the heading;
              heading = the title.
-             blocks run 72 px apart; attach: true puts a block 20 px under the heading instead. Every block can carry a
+             blocks run 72 px apart; attach: true puts a block 20 px under the item before it (the heading, or the
+             block above) instead. Every block can carry a
              title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
              insights { items: [{ text, source }] }       2-column cards with a source pill
@@ -84,7 +85,7 @@ export default {
     {
       id: "task", menu: "Task", heading: "Areas of improvement",
       blocks: [
-        { kind: "tasks", lead: "I mapped each problem to the business goal it was blocking.",
+        { kind: "tasks", attach: true, lead: "I mapped each problem to the business goal it was blocking.",
           items: [
             { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
               whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },
@@ -94,7 +95,7 @@ export default {
               whyFirst: "It's where managers spend every day after setup, so clarity here keeps them coming back." }
           ],
           why: "They map to the three moments a new manager goes through: setting up, getting oriented, and using the product daily. Fixing all three removes the drop-off at each step." },
-        { kind: "image", image: { image: `${IMG}/user-flow.webp`, alt: "The new user flow, from sign-up to the dashboard", width: 1822, height: 1322 } }
+        { kind: "image", attach: true, image: { image: `${IMG}/user-flow.webp`, alt: "The new user flow, from sign-up to the dashboard", width: 1822, height: 1322 } }
       ]
     },
     {
