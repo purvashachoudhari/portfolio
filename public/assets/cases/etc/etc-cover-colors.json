@@ -1,0 +1,18 @@
+{
+  "note": "Light colour over the 13.36 s cover video. t = seconds, h = hue 0-360, s = saturation 0-100. Interpolate between keyframes (hue along the shortest path). Measured from the light spill in the video; the green section is set to what the eye sees (the orange wall and camera white balance make it read yellow-green in raw pixels).",
+  "duration": 13.36,
+  "keyframes": [
+    { "t": 0.0,  "h": 27, "s": 67 },
+    { "t": 1.0,  "h": 20, "s": 75 },
+    { "t": 3.0,  "h": 21, "s": 78 },
+    { "t": 4.5,  "h": 25, "s": 66 },
+    { "t": 5.5,  "h": 17, "s": 70 },
+    { "t": 6.5,  "h": 1,  "s": 80 },
+    { "t": 7.2,  "h": 10, "s": 70 },
+    { "t": 8.3,  "h": 95, "s": 60 },
+    { "t": 9.2,  "h": 45, "s": 65 },
+    { "t": 10.5, "h": 32, "s": 62 },
+    { "t": 12.0, "h": 29, "s": 46 },
+    { "t": 13.36,"h": 28, "s": 37 }
+  ]
+}

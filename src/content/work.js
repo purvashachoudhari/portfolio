@@ -3,7 +3,8 @@
    image: null shows the light-blue placeholder; set a path to use a picture instead (e.g. "/assets/mm-banner.png",
           put the file in public/assets/). Cards are 580 × 366 on desktop, so roughly 16:10 works best; the picture is cropped to fill.
    alt:   a short description of the picture. width / height: the file's pixel size (stops the layout jumping while it loads).
-   case:  the slug of a case study in src/content/cases/ (makes the card a link to /work/<slug>); null = no case study yet. */
+   case:  the slug of a case study in src/content/cases/ (makes the card a link to /work/<slug>); null = no case study yet.
+   tag:   an optional small tag before the chips, e.g. "Coming soon" for a case study that only shows its cover. */
 export const WORK = {
   title: "Work",
   projects: [
@@ -22,11 +23,11 @@ export const WORK = {
       case: "dining"
     },
     {
-      title: "Friends of Figma Community App",
-      summary: "An app that helps the Friends of Figma community discover events and connect with each other.",
-      chips: ["Community", "Mobile App"],
+      title: "ColorSource PAR",
+      summary: "Redesigning the onboard display of ETC's LED stage-lighting fixture for a 1.5-inch screen and three buttons.",
+      chips: ["Sole designer", "Embedded UI"],
       image: null,
-      case: null
+      case: "etc", tag: "Coming soon"
     },
     {
       title: "Dezy Workspace",
