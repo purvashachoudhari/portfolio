@@ -18,8 +18,8 @@ export const WORK = {
       title: "Dining at Karnavati",
       summary: "How UI and UX can enhance the MTO (made-to-order) Campus dining service.",
       chips: ["Order time was improved by 94%", "Product Design"],
-      image: "/assets/dining-banner.webp", alt: "Karnavati campus dining ordering app", width: 1600, height: 881,
-      case: null
+      image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", width: 2400, height: 1350,
+      case: "dining"
     },
     {
       title: "Friends of Figma Community App",

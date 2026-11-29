@@ -93,7 +93,7 @@
 .hero-title{margin:0;font:var(--display-weight) clamp(30px,3.6vw,58px)/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking)}
 .hero-rule{width:60%;height:1px;margin:clamp(12px,1.2vw,18px) 0;background:linear-gradient(90deg,#FFFFFF,transparent);opacity:0;transition:opacity .5s ease}
 .hero.typed .hero-rule{opacity:1}
-.hero-sub{margin:0;max-width:32ch;font:400 clamp(14px,1.1vw,18px)/1.5 'Outfit',system-ui,sans-serif;letter-spacing:.01em;color:#FFFFFF;text-shadow:none}   /* no shadow on the small text (it would otherwise inherit the hero's) */
+.hero-sub{margin:0;max-width:32ch;font:400 clamp(14px,1.1vw,18px)/1.5 var(--font-text);letter-spacing:.01em;color:#FFFFFF;text-shadow:none}   /* no shadow on the small text (it would otherwise inherit the hero's) */
 /* rotating subheading: always exactly one line tall, so the layout never jumps as phrases type and delete */
 .hero-sub.rotating{height:1.5em;white-space:nowrap}
 /* typewriter: characters are laid out from the start and switched on one by one; thin blinking caret */

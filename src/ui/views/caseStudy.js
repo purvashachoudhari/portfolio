@@ -12,6 +12,12 @@ const lines = (v) => v.map(esc).join("<br>");
 const why = (text, L) => (text ? `<aside class="cs-why"><div class="cs-why-bubble"><span class="cs-sticker">${esc(L.why)}</span><p>${esc(text)}</p></div></aside>` : "");
 const label = (text, mod = "") => `<p class="cs-label${mod ? ` cs-label--${mod}` : ""}">${esc(text)}</p>`;
 const card = (inner, mod = "") => `<div class="cs-card${mod ? ` cs-card--${mod}` : ""}">${inner}</div>`;
+/* a picture at the column's width, scaled down with its own proportions (width / height = the file's pixels) */
+const ratio = (m) => (m.width && m.height ? `style="aspect-ratio:${+m.width} / ${+m.height}"` : "");
+const fig = (m) => media(m, "cs-img cs-img--fig", ratio(m));
+/* an image slot for a file that may not be there yet: shows the label in a dashed box until the image loads (initSlots) */
+const slot = (m) => `<div class="ph cs-img cs-img--fig cs-img--slot" ${ratio(m)}><span class="cs-slot-label">${esc(m.label)}</span>` +
+  `<img src="${esc(m.image)}" alt="${esc(m.alt)}" loading="lazy" decoding="async"></div>`;
 
 /* the "said no one ever" thread: each message a row with its typing dots and bubble; then dots that stay; then the caption */
 const chat = (c) => `<section class="cs-chat" aria-label="${esc(c.label)}">
@@ -31,7 +37,27 @@ const KINDS = {
   action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${why(b.why, L)}</div>`,
   results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
-  cards: (b) => `<div class="cs-row">${b.items.map((i) => card(`${label(i.label)}<p class="cs-text">${esc(i.text)}</p>`)).join("")}</div>`
+  /* size: "lg" = the bigger cards (18 px title and text, 24 px padding) */
+  cards: (b) => { const lg = b.size === "lg";
+    return `<div class="cs-row${lg ? " cs-row--lg" : ""}">${b.items.map((i) => card(`${label(i.label, lg ? "lg" : "")}<p class="cs-text">${esc(i.text)}</p>`, lg ? "lg" : "")).join("")}</div>`; },
+  text: (b) => `<p class="cs-lead">${esc(b.text)}</p>`,
+  counts: (b) => `<div class="cs-counts-fig">${fig(b.image)}<ul class="cs-counts">${b.items.map((i) =>
+    `<li><span class="cs-count-label">${esc(i.label)}</span><span class="cs-count-value">${esc(i.value)}</span></li>`).join("")}</ul></div>`,
+  rings: (b) => `${fig(b.image)}<ul class="cs-rings">${b.items.map((r) =>
+    `<li><p class="cs-ring" style="--v:${+r.value}">${+r.value}%</p><p class="cs-ring-text">${esc(r.before)}<strong>${esc(r.bold)}</strong>${esc(r.after)}</p></li>`).join("")}</ul>`,
+  figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
+  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<div class="cs-priorities-text"><p>${esc(b.intro)}</p>` +
+    `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`,
+  testing: (b, L) => `${fig(b.image)}<ul class="cs-testing">${b.items.map((i) => { const t = i.type === "friction" ? "friction" : "improvement";
+    return `<li class="cs-test cs-test--${t}"><p>${esc(i.text)}</p><span class="cs-test-tag">${esc(L[t])}</span></li>`; }).join("")}</ul>`,
+  /* ARIA tabs: one tab per item, each panel its screens + its why note. Behaviour: initTabs() */
+  tabs: (b, L) => { const id = `cs-tabs-${esc(b.id || "screens")}`;
+    return `<div class="cs-tabs" data-tabs>
+    <div class="cs-tablist" role="tablist" aria-label="${esc(b.title || L.tabs)}">${b.items.map((t, i) =>
+      `<button type="button" class="cs-tab" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(t.label)}</button>`).join("")}</div>
+    <div class="cs-tabpanels">${b.items.map((t, i) =>
+      `<div class="cs-tabpanel" role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" tabindex="0"${i ? " hidden" : ""}>${fig(t.image)}${why(t.why, L)}</div>`).join("")}</div>
+  </div>`; }
 };
 
 /* kinds that draw their own title and why note from the block's data (an action's numbered "01 Onboarding flow" heading,
@@ -39,10 +65,10 @@ const KINDS = {
    or every case study shows the title twice */
 const OWN_TITLE = new Set(["action"]);
 
-/* a block: [group: title, lead, content] then its why note */
+/* a block: [group: title, lead, content] then its why note. tight: true puts the content 24 px under the title instead of 28 */
 const block = (b, L) => {
   const own = OWN_TITLE.has(b.kind);
-  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}">${b.title && !own ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
+  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}${b.tight ? " cs-group--tight" : ""}">${b.title && !own ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
     `${b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : ""}${KINDS[b.kind](b, L)}</div>`;
   return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${own ? "" : why(b.why, L)}</div>`;
 };
@@ -123,11 +149,62 @@ function playChat(page, scroller) {
   return () => { io.disconnect(); timers.forEach(clearTimeout); };
 }
 
+/* tabs (the "tabs" kind): click or arrow keys / Home / End switch the panel (roving tabindex, automatic activation).
+   Panels cross-fade: the old one lifts out of the flow and fades out while the new one fades in (200 ms, page.css);
+   reduced motion swaps them at once */
+const FADE_MS = 200;
+function initTabs(page) {
+  const stops = [];
+  for (const root of page.querySelectorAll("[data-tabs]")) {
+    const list = root.querySelector('[role="tablist"]');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map((t) => root.querySelector(`#${CSS.escape(t.getAttribute("aria-controls"))}`));
+    const timers = new Map();
+    let cur = 0;
+    const select = (i, focus) => {
+      if (focus) tabs[i].focus();
+      if (i === cur) return;
+      const from = panels[cur], to = panels[i];
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; });
+      clearTimeout(timers.get(to)); to.classList.remove("is-leaving");
+      if (reduce) { from.hidden = true; to.hidden = false; }
+      else {
+        clearTimeout(timers.get(from));
+        from.classList.add("is-leaving");
+        to.hidden = false; to.classList.add("is-entering"); void to.offsetWidth; to.classList.remove("is-entering");
+        timers.set(from, setTimeout(() => { from.hidden = true; from.classList.remove("is-leaving"); }, FADE_MS));
+      }
+      list.scrollTo?.({ left: tabs[i].offsetLeft - 6, behavior: reduce ? "auto" : "smooth" });   // phones: the bar scrolls sideways
+      cur = i;
+    };
+    const onClick = (e) => { const t = e.target.closest('[role="tab"]'); if (t) select(tabs.indexOf(t), false); };
+    const onKey = (e) => {
+      const n = tabs.length, i = { ArrowRight: (cur + 1) % n, ArrowLeft: (cur - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+      if (i === undefined) return;
+      e.preventDefault(); select(i, true);
+    };
+    list.addEventListener("click", onClick);
+    list.addEventListener("keydown", onKey);
+    stops.push(() => { list.removeEventListener("click", onClick); list.removeEventListener("keydown", onKey); timers.forEach(clearTimeout); });
+  }
+  return () => stops.forEach((f) => f());
+}
+
+/* image slots: the label shows until the file loads; a file that isn't there is dropped, leaving the labelled box */
+function initSlots(page) {
+  for (const img of page.querySelectorAll(".cs-img--slot img")) {
+    const box = img.parentElement, ok = () => box.classList.add("is-filled"), missing = () => img.remove();
+    if (img.complete) (img.naturalWidth ? ok : missing)();
+    else { img.addEventListener("load", ok, { once: true }); img.addEventListener("error", missing, { once: true }); }
+  }
+}
+
 function mount(page, scroller) {
   /* the header (outside the page content) takes the case's theme too: page.css recolours the band and ticker */
   const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
   if (theme) shell.dataset.case = theme;
-  const stops = [spyMenu(page, scroller), playChat(page, scroller)];
+  initSlots(page);
+  const stops = [spyMenu(page, scroller), playChat(page, scroller), initTabs(page)];
   return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 
@@ -135,7 +212,7 @@ export default (c) => {
   const L = c.labels;
   return {
     title: c.title,
-    bg: "#FFFFFF",
+    bg: c.bg || "#FFFFFF",   // the page colour behind the content: the case's --c-bg (the case file repeats it as bg)
     html: `<div class="cs" data-case="${esc(c.theme)}">
   <section class="cs-intro" aria-label="Overview">
     ${media(c.hero, "case-hero")}
@@ -144,7 +221,7 @@ export default (c) => {
       ${c.meta.map((m) => `<div class="cs-meta-item"><h3>${esc(m.label)}</h3><p>${lines(m.value)}</p></div>`).join("")}
     </div>
   </section>
-  ${chat(c.chat)}
+  ${c.chat ? chat(c.chat) : ""}
   <section class="cs-glance" aria-label="${esc(L.glance)}">
     <div class="cs-row">${c.glance.map((g) => `<div class="cs-card cs-card--outline">${label(g.label)}<p class="cs-text">${esc(g.text)}</p></div>`).join("")}</div>
     <dl class="cs-numbers">${c.numbers.map((n) => `<div class="cs-number"><dt>${esc(n.label)}</dt><dd>${esc(n.value)}</dd></div>`).join("")}</dl>

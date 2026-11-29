@@ -77,7 +77,7 @@ function step(now) {
   if (nTitle >= title.length) return finish();
   requestAnimationFrame(step);
 }
-/* start typing once the title font is in (max ~1.2 s), so the half-typed title never reflows when Outfit swaps in */
-const fontReady = document.fonts ? Promise.race([document.fonts.load("800 1em Outfit"), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
+/* start typing once the title font is in (max ~1.2 s), so the half-typed title never reflows when Archivo Black swaps in */
+const fontReady = document.fonts ? Promise.race([document.fonts.load("1em 'Archivo Black'"), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
 if (reduce) finish();
 else fontReady.then(() => { if (!done) requestAnimationFrame(step); });   // starts with the intro fly-in
