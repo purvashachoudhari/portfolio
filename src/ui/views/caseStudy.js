@@ -34,11 +34,17 @@ const KINDS = {
   cards: (b) => `<div class="cs-row">${b.items.map((i) => card(`${label(i.label)}<p class="cs-text">${esc(i.text)}</p>`)).join("")}</div>`
 };
 
-/* a block: [group: title, lead, content] then its why note (actions carry theirs inside the row) */
+/* kinds that draw their own title and why note from the block's data (an action's numbered "01 Onboarding flow" heading,
+   its why inside the problem / solution row). block() must not add the plain group heading or a second why for them,
+   or every case study shows the title twice */
+const OWN_TITLE = new Set(["action"]);
+
+/* a block: [group: title, lead, content] then its why note */
 const block = (b, L) => {
-  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}">${b.title ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
+  const own = OWN_TITLE.has(b.kind);
+  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}">${b.title && !own ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
     `${b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : ""}${KINDS[b.kind](b, L)}</div>`;
-  return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${b.kind === "action" ? "" : why(b.why, L)}</div>`;
+  return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${own ? "" : why(b.why, L)}</div>`;
 };
 
 const section = (s, L) => `<section class="cs-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
