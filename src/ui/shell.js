@@ -37,7 +37,7 @@ let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
 const phone = window.matchMedia("(max-width:768px)");   // the nav is the bottom tab bar there: it doesn't slide
 const themeMeta = document.querySelector('meta[name="theme-color"]');
-const ISLAND_THEME = themeMeta.content, PAGE_THEME = "#FFFFFF";   // inner pages: the status bar matches the white ticker
+const ISLAND_THEME = themeMeta.content, PAGE_THEME = "#111111";   // inner pages: the status bar matches the ticker (--ticker-bg)
 
 /* ---------- ticker: enough copies of the track to fill the bar, scrolled by exactly one track width = seamless ---------- */
 const tickerMove = shell.querySelector(".ticker-move");

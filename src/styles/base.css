@@ -3,8 +3,11 @@
   --brand-blue:#1F5A8E;--brand-blue-rgb:31,90,142;   /* the one brand blue; use rgba(var(--brand-blue-rgb),a) for see-through tints */
   --navy:#0E1B2B;--slate:#4A5565;--ph:#DDE5EE;
   --margin:clamp(16px,8.333vw,120px);--gutter:max(var(--margin),calc((100vw - 1200px) / 2));
-  /* inner pages' sticky header: the 34px ticker + the blue band holding the title (and, on laptops, the nav pill) */
-  --header-bg:var(--brand-blue);--ticker-text:var(--brand-blue);--ticker-dot:rgba(var(--brand-blue-rgb),.5);--ticker-border:rgba(var(--brand-blue-rgb),.15);   /* swap these to recolour the header */
+  /* inner pages' sticky header: the 34px ticker + the black band holding the title (and, on laptops, the nav pill) */
+  --nav-strip:#000000;   /* the band under the ticker (title + nav) on every inner page, case studies included */
+  --header-bg:var(--nav-strip);   /* swap these to recolour the header */
+  /* the ticker: black and white on every page, case studies included (it doesn't follow any accent) */
+  --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
 /* THE site font set, and the only fonts anywhere (index.html loads just these two):
@@ -36,5 +39,5 @@ button,input,textarea,select{font-family:inherit}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 /* keeps the status-bar area sky blue over everything (zero height where there's no notch / status bar overlap) */
 .safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#5677AB;z-index:100;pointer-events:none}
-html.page-open .safe-top{background:#FFFFFF}   /* inner pages: the status bar area matches the white ticker */
+html.page-open .safe-top{background:var(--ticker-bg)}   /* inner pages: the status bar area matches the ticker */
 .nogl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}

@@ -46,7 +46,7 @@ const KINDS = {
   rings: (b) => `${fig(b.image)}<ul class="cs-rings">${b.items.map((r) =>
     `<li><p class="cs-ring" style="--v:${+r.value}">${+r.value}%</p><p class="cs-ring-text">${esc(r.before)}<strong>${esc(r.bold)}</strong>${esc(r.after)}</p></li>`).join("")}</ul>`,
   figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
-  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<div class="cs-priorities-text"><p>${esc(b.intro)}</p>` +
+  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<div class="cs-priorities-text">${b.intro ? `<p>${esc(b.intro)}</p>` : ""}` +
     `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`,
   testing: (b, L) => `${fig(b.image)}<ul class="cs-testing">${b.items.map((i) => { const t = i.type === "friction" ? "friction" : "improvement";
     return `<li class="cs-test cs-test--${t}"><p>${esc(i.text)}</p><span class="cs-test-tag">${esc(L[t])}</span></li>`; }).join("")}</ul>`,

@@ -2,7 +2,7 @@
    Everything the page says lives here; src/ui/views/caseStudy.js only renders it (the same template as Mera Monitor:
    see src/content/cases/mera.js for the fields every case shares).
 
-   theme: "dining" — page.css [data-case="dining"]: the app's greens. bg repeats its --c-bg (the page colour).
+   theme: "dining" — page.css [data-case="dining"]: the app's greens. bg repeats its --c-bg (the page colour: white, like every page).
    No chat banner: the At a glance cards follow the cover directly.
    Kinds used here beyond Mera's:
      text       { text }                                   a lead paragraph on its own
@@ -10,7 +10,7 @@
      rings      { image, items: [{ value, before, bold, after }] }   a photo, then percentage rings over their meaning
      figures    { images: [...] }                          pictures / diagrams at the column's width, one under another;
                                                             an image with slot: true shows its label until the file exists
-     priorities { image, intro, items: [...] }             the priority diagram beside an intro and bullet points
+     priorities { image, intro?, items: [...] }            the priority diagram beside bullet points (and an optional intro)
      testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
      tabs       { items: [{ label, image, why }] }         ARIA tabs, each panel a picture and its own why note
      cards      size: "lg"                                 the bigger labelled cards
@@ -22,7 +22,7 @@ const IMG = "/assets/cases/dining";
 export default {
   slug: "dining",
   theme: "dining",
-  bg: "#FBFDF5",
+  bg: "#FFFFFF",
   title: "Dining at Karnavati",
   /* the same banner as its Work card (src/content/work.js), so the card ⇄ cover morph shows one picture */
   hero: { image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", width: 2400, height: 1350, eager: true },
@@ -83,10 +83,9 @@ export default {
     {
       id: "task", menu: "Task", heading: "Fitting dining into the university app",
       blocks: [
-        { kind: "text", attach: true, text: "We had three weeks to add campus dining to the university app without making the app harder to use." },
+        { kind: "text", attach: true, text: "We added a campus dining section to the existing university app." },
         { kind: "priorities", attach: true, tight: true, title: "Feature prioritisation",
           image: { image: `${IMG}/priorities.webp`, alt: "Feature priorities in rings: pre-ordering, tokens and food availability at the centre; pickup time, notifications and cooking instructions next; favourites, bestsellers, past orders, student ID payment and academia integration outside", width: 813, height: 768 },
-          intro: "We added a campus dining section to the existing university app.",
           items: [
             "Pre-ordering, so students skip the queue",
             "A token number for every order, so pickup is quick and clear",
