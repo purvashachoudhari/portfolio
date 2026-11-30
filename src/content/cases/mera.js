@@ -23,8 +23,8 @@
                                                            insight cards with bullets; arrival / pinAt as insights), then
                                                            the carried-over chips (src/components/case/CompetitorAnalysis.js)
              screens  { images: [...] }                   screenshots sliding sideways in a loop (Marquee.js)
-             tasks    { arrival, pin, pinAt, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival and
-                                                           pinAt as insights; pin: "section" pins the section heading
+             tasks    { arrival, pin, pinAt, items: [{ title: [line 1, line 2], goal, whyFirst }] }   the insight cards,
+                                                           goal and whyFirst under their Chips; arrival and pinAt as insights; pin: "section" pins the section heading
                                                            and the block's subheading with the cards
              image    { image }                           one wide picture
              action   { title, lead, media, problem, solution }   its subheading, the screen recording (or image), then problem / solution / why
@@ -95,12 +95,12 @@ export default {
               "Pause timer asks for a reason for the break",
               "Idle-time and timer alerts keep people focused",
               "Screenshots, recordings and live view in one place"] },
-            { source: "Competitor", title: ["Hubstaff"], points: [
+            { source: "Competitor", title: ["Hubstaff", "software"], points: [
               "Employees land on only the projects they're on",
               "Me and Team tabs avoid dashboard mix-ups",
               "Roles and projects are set in the invite itself",
               "Date picker and filters on every report"] },
-            { source: "Audit", title: ["Our", "V1"], points: [
+            { source: "Audit", title: ["Our V1", "designs"], points: [
               "One colour meant many things (green = present, active and productive)",
               "Vague headings and no date on the dashboard",
               "Several primary buttons on one screen",
@@ -119,11 +119,11 @@ export default {
       blocks: [
         { kind: "tasks", attach: true, arrival: "sequential", pin: "section", pinAt: "top", title: "Three main things", lead: "I mapped each problem to the business goal it was blocking.",
           items: [
-            { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
+            { title: ["Onboarding", "flow"], goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
               whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },
-            { num: "02", title: "Tool tips", goal: "Lower cognitive load and shorten time-to-value by teaching managers the core features.",
+            { title: ["Tool", "tips"], goal: "Lower cognitive load and shorten time-to-value by teaching managers the core features.",
               whyFirst: "Lost first-time managers were leaving within minutes; small in-context help is cheap to build and fast to test." },
-            { num: "03", title: "Dashboard hierarchy", goal: "Make KPIs faster to scan so managers can decide and act sooner.",
+            { title: ["Dashboard", "hierarchy"], goal: "Make KPIs faster to scan so managers can decide and act sooner.",
               whyFirst: "It's where managers spend every day after setup, so clarity here keeps them coming back." }
           ],
           why: "They map to the three moments a new manager goes through: setting up, getting oriented, and using the product daily. Fixing all three removes the drop-off at each step." },

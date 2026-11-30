@@ -78,10 +78,9 @@
    One template for every case study (views/caseStudy.js). Each case brings its own colours on [data-case="<theme>"]:
    case studies don't use the site blue, and every rule below uses only these variables.
    --c-acc accent · --c-tint soft cards · --c-ink headings / text · --c-body secondary text · --c-bg the sticky pill row on phones (white, like every page);
-   plus the few fixed tones the Figma uses: --c-card (white cards), --c-muted ("Business goal"), --c-note ("Why first"),
-   --c-shadow (the accent chat bubble's shadow) */
+   plus the few fixed tones the Figma uses: --c-card (white cards), --c-shadow (the accent chat bubble's shadow) */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
-  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
+  --c-card:#FFFFFF;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
   --c-shade:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-shade: the light shade of the accent (chips, section numbers); --c-chip-fg: chip text */
 /* the other cases' themes live in src/styles/cases/<case>.css */
 /* the case type scale: every case study's text uses one of these (font:var(--cs-type-…)), never a size of its own.
@@ -89,7 +88,7 @@
    sizes, subheadings, titles and body step down; labels, captions and chips stay */
 [data-case]{
   --cs-fs-index:88px;--cs-fs-section:40px;--cs-fs-sub:24px;--cs-fs-card:28px;--cs-fs-feature:20px;--cs-fs-metric:34px;
-  --cs-fs-body:18px;--cs-fs-card-body:16px;
+  --cs-fs-body:16px;--cs-fs-card-body:16px;
   --cs-type-index:400 var(--cs-fs-index)/1.09 var(--font-display);     --cs-type-index-ls:-0.04em;   /* 01, 02… */
   --cs-type-section:400 var(--cs-fs-section)/1.1 var(--font-display);  --cs-type-section-ls:-0.02em; /* the section title */
   --cs-type-section-label:600 15px/1.1 var(--font-text);                                             /* Situation, Task… */
@@ -97,7 +96,8 @@
   --cs-type-card:400 var(--cs-fs-card)/1.1 var(--font-display);                                      /* insight / competitor card titles */
   --cs-type-feature:600 var(--cs-fs-feature)/1.3 var(--font-text);                                   /* feature / step titles */
   --cs-type-metric:400 var(--cs-fs-metric)/1.1 var(--font-display);                                  /* big numbers */
-  --cs-type-body:400 var(--cs-fs-body)/1.6 var(--font-text);                                         /* paragraphs */
+  --cs-type-body:400 var(--cs-fs-body)/1.6 var(--font-text);                                         /* paragraphs, the intro lists, problem / solution / why */
+  --cs-type-body-strong:600 var(--cs-fs-body)/1.6 var(--font-text);                                  /* the intro's column headings */
   --cs-type-card-body:400 var(--cs-fs-card-body)/1.5 var(--font-text);                               /* text and bullets in cards */
   --cs-type-label:600 13px/1.3 var(--font-text);                                                     /* small labels, accent */
   --cs-type-eyebrow-ls:0.06em;                                                                       /* the few uppercase labels */
@@ -105,7 +105,7 @@
   --cs-type-chip:500 13px/normal var(--font-text)}                                                   /* Chip.css */
 @media (max-width:767px){
   [data-case]{--cs-fs-index:60px;--cs-fs-section:28px;--cs-fs-sub:20px;--cs-fs-card:22px;--cs-fs-feature:18px;--cs-fs-metric:28px;
-    --cs-fs-body:16px;--cs-fs-card-body:15px}
+    --cs-fs-card-body:15px}
 }
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
@@ -136,7 +136,7 @@
 .cs-meta{display:grid;grid-template-columns:var(--cs-meta-cols,340px repeat(4,minmax(0,1fr)));gap:24px 40px}
 .cs-about h2{margin-bottom:7.6px;font:var(--cs-type-sub);color:var(--c-ink)}
 .cs-about p{font:var(--cs-type-body);color:var(--c-body)}
-.cs-meta-item h3{margin-bottom:12px;font:var(--cs-type-label);color:var(--c-acc)}
+.cs-meta-item h3{margin-bottom:12px;font:var(--cs-type-body-strong);color:var(--c-acc)}
 .cs-meta-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;font:var(--cs-type-body);color:var(--c-body)}
 
 @keyframes cs-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
@@ -145,9 +145,7 @@
 .cs-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-card-gap);padding:var(--cs-card-pad);border-radius:12px;background:var(--c-tint)}
 .cs-card--outline{padding:var(--cs-card-pad-outline);border:1px solid var(--c-tint);border-radius:20px;background:var(--c-card)}
 .cs-label{font:var(--cs-type-label);color:var(--c-acc)}
-.cs-label--muted{color:var(--c-muted)} .cs-label--note{color:var(--c-note)}
-.cs-text{font:var(--cs-type-card-body);color:var(--c-body)}
-.cs-text--small{font:var(--cs-type-caption)}
+.cs-text{font:var(--cs-type-body);color:var(--c-body)}
 .cs-row{display:flex;gap:var(--cs-row-gap);align-items:stretch}
 .cs-row > *{flex:1 1 0}
 .cs-grid{display:grid;gap:var(--cs-grid-gap)}
@@ -197,8 +195,6 @@
 .cs-lead{font:var(--cs-type-body);color:var(--c-body)}
 .cs-lead-row{display:flex;gap:var(--cs-lead-row-gap);align-items:flex-start}
 .cs-lead-row .cs-lead{flex:1 1 0;min-width:0}
-.cs-num{font:var(--cs-type-label);color:var(--c-acc)}
-.cs-card-title{font:var(--cs-type-feature);color:var(--c-ink)}
 .cs-result{font:var(--cs-type-metric);color:var(--c-ink)}
 
 /* images: bordered in the tint, rounded */
@@ -223,7 +219,7 @@
 .cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-why-gap);padding:var(--cs-why-pad);
   border:1px solid color-mix(in srgb,var(--c-acc) 25%,transparent);border-radius:20px 20px 20px 6px;background:var(--c-card)}
 .cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--cs-type-label);color:var(--c-card)}
-.cs-why-bubble p{font:var(--cs-type-card-body);color:var(--c-body)}
+.cs-why-bubble p{font:var(--cs-type-body);color:var(--c-body)}
 
 /* the bigger labelled cards (cards kind, size: "lg") */
 .cs-row--lg{gap:var(--cs-grid-gap)}

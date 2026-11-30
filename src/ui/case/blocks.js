@@ -3,7 +3,6 @@ import { label, card, fig, slot, whyNote, sectionHeading, subheading } from "./p
 import { caseTabs } from "./tabs.js";
 import { phones, renderPanel } from "./panels.js";
 import { insightCards } from "../../components/case/InsightCards.js";
-import { arrivalRow } from "../../components/case/ArrivalRow.js";
 import { caseMedia } from "../../components/case/CaseMedia.js";
 import { competitorAnalysis } from "../../components/case/CompetitorAnalysis.js";
 import { marquee } from "../../components/case/Marquee.js";
@@ -16,10 +15,11 @@ const KINDS = {
   /* the screenshots slide sideways in a loop (Marquee.js), each as tall as the strip */
   screens: (b) => marquee({ className: "cs-screens", speed: "35s", gap: "24px", items: b.images.map((m) =>
     `<img class="cs-screen" src="${esc(m.image)}" alt="${esc(m.alt)}"${m.width ? ` width="${+m.width}" height="${+m.height}"` : ""} loading="lazy" decoding="async">`) }),
-  /* the task cards sit in an ArrivalRow: with arrival: "sequential" they arrive one by one on scroll. pinned: the
-     section heading and the block's subheading that pin with them (pin: "section", see caseSection) */
-  tasks: (b, L, pinned) => arrivalRow({ head: pinned, section: !!pinned, arrival: b.arrival, pinAt: b.pinAt, slotRadius: "12px", cards: b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
-    `${label(L.goal, "muted")}<p class="cs-text">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)) }),
+  /* the task cards are the insight cards (one by one on scroll with arrival: "sequential"), each with its business goal
+     and why first under a Chip. pinned: the section heading and the block's subheading that pin with them
+     (pin: "section", see caseSection) */
+  tasks: (b, L, pinned) => insightCards({ arrival: b.arrival, pinAt: b.pinAt, items: b.items.map((t) => ({ title: t.title,
+    groups: [{ tag: L.goal, text: t.goal }, { tag: L.whyFirst, text: t.whyFirst }] })) }, pinned ? { head: pinned, section: true } : null),
   image: (b) => media(b.image, "cs-img cs-img--wide"),
   action: (b, L) => `${subheading(b.title, b.lead)}${caseMedia(b.media || b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text">${esc(b.solution)}</p>`)}${whyNote(b.why, L)}</div>`,
