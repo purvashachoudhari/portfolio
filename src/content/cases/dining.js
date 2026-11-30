@@ -28,7 +28,7 @@ export default {
   theme: "dining",
   bg: "#FFFFFF",
   title: "Dining at Karnavati",
-  /* the same banner as its Work card (src/content/work.js), so the card ⇄ cover morph shows one picture */
+  /* the same banner as its Work card (src/content/work.js) */
   hero: { image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", width: 2400, height: 1350, eager: true },
   about: {
     title: "Pre-ordering for campus dining",

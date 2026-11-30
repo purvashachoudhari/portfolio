@@ -4,9 +4,8 @@ import "./ChatCover.css";
 
 /* ChatCover: Mera's cover (Figma "cover", 3261:14631): the laptop on the tint with the chat thread above it
    (ChatBubbles.js), used by the case page's cover (mode "hero") and its Work card (mode "card"). Both draw the same
-   1440 × 900 stage, so the card ⇄ cover morph (src/ui/shell.js) reads as one picture growing.
-     hero: the thread loops from the moment the page opens (from the step the card was showing when it was clicked,
-           so the morph into the cover carries straight on).
+   1440 × 900 stage, scaled to their box.
+     hero: the thread loops from the moment the page opens.
      card: idle (the first typing dots, bouncing); while the card is hovered (a mouse or trackpad) or focused (the
            keyboard) the thread loops, and fades back to the dots when that ends. Touch screens: just the dots; a tap
            opens the case.
@@ -22,18 +21,16 @@ export const chatCover = (h, mode, attrs = "") => {
   </div>`;
 };
 
-let carried = 0;   // the step the card was on when it was clicked, for the cover to carry on from
-
 const pointer = matchMedia("(hover: hover) and (pointer: fine)");   // a mouse or trackpad: the card plays on hover
 
 function playCover(root) {
   const thread = chatThread(root.querySelector(".chat"));
-  if (root.classList.contains("chat-cover--hero")) { thread.loop(carried); carried = 0; return thread.stop; }
+  if (root.classList.contains("chat-cover--hero")) { thread.loop(); return thread.stop; }
   /* the whole card (its link) is the hover / focus target. The check is made on each hover, so it follows a change of
      device (a tablet gaining a trackpad) */
-  const target = root.closest("a") || root, hand = () => { carried = thread.step(); };
+  const target = root.closest("a") || root;
   const on = (e) => { if (pointer.matches || e.type === "focusin") thread.loop(); }, off = () => thread.idle();
-  const pairs = [["pointerenter", on], ["pointerleave", off], ["focusin", on], ["focusout", off], ["click", hand]];
+  const pairs = [["pointerenter", on], ["pointerleave", off], ["focusin", on], ["focusout", off]];
   pairs.forEach(([n, f]) => target.addEventListener(n, f));
   return () => { thread.stop(); pairs.forEach(([n, f]) => target.removeEventListener(n, f)); };
 }

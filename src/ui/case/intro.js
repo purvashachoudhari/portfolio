@@ -4,8 +4,7 @@ import { etcCover } from "../../components/case/EtcCover.js";
 import { chatCover } from "../../components/case/ChatCover.js";
 import { reduce } from "../../motion.js";
 
-/* CaseIntro: the cover (the Work card's banner, so the card ⇄ cover morph shows one picture; or the cover component
-   the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is), then the about +
+/* CaseIntro: the cover (the Work card's banner; or the cover component the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is), then the about +
    meta columns */
 export const caseIntro = (c) => `<section class="cs-intro" aria-label="Overview">
     ${c.hero.video ? etcCover(c.hero, "hero") : c.hero.chat ? chatCover(c.hero, "hero") : media(c.hero, "case-hero")}

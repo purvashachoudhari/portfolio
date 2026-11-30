@@ -5,7 +5,7 @@
              The header band and ticker take the accent while the case is open.
    hero:     the chat cover (src/components/case/ChatCover.js): the exported cover frame (the laptop on the tint) and the
              "said no one ever" thread over it (chat: messages from "them" = left, white, then "me" = right, accent, then
-             the caption). The Work card shows the same cover with only the typing dots, and morphs into it. about: the title + paragraph under it. meta: the four columns
+             the caption). The Work card shows the same cover (typing dots; the thread plays on hover). about: the title + paragraph under it. meta: the four columns
              (each value on its own line).
    glance:   the three "at a glance" cards. numbers: the key numbers row.
    sections: Situation / Task / Action / Result, each under a SectionHeading (src/ui/case/parts.js): its number (01…,
@@ -40,7 +40,7 @@ export default {
   slug: "meramonitor",
   theme: "mera",
   title: "Mera Monitor",
-  /* its Work card shows this same cover (src/ui/views/work.js), so the card ⇄ cover morph shows one picture */
+  /* its Work card shows this same cover (src/ui/views/work.js) */
   hero: { image: `${IMG}/cover-laptop.png`, alt: "Mera Monitor dashboard on a laptop", width: 2880, height: 1800,
     chat: {
       label: "Mera Monitor dashboard on a laptop, under a text exchange: “I love complicated, unorganized dashboards.” Reply: “…said no one, ever.”",

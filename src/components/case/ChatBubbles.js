@@ -10,8 +10,8 @@ import "./ChatBubbles.css";
      "idle"  the first row's typing dots, bouncing, and nothing else
      "loop"  the whole exchange, over and over (chatThread().loop()): the first typing dots → its message pops in →
              the reply's typing dots → the reply pops in → the caption fades in → a hold → it all fades out → again
-   chatThread(el): { loop(from), idle(), stop(), step() } switches a thread between the two (idle stops the loop and
-   fades it out quickly, 250 ms, back to the dots); loop(from) starts the round at that step (where another thread left off), step() is the one showing.
+   chatThread(el): { loop(), idle(), stop() } switches a thread between the two (idle stops the loop and fades it out
+   quickly, 250 ms, back to the dots).
    Reduced motion: no playing; "loop" shows the finished exchange, "idle" the still dots. */
 const TYPE_MS = 500, REPLY_TYPE_MS = 1000, AFTER_MS = 450, HOLD_MS = 2500, FADE_MS = 400, LEAVE_MS = 250;   // LEAVE_MS: back to idle (ChatBubbles.css .is-leaving)
 /* the loop, as [step to show, how long it stays]. Steps (ChatBubbles.css): 0 the first typing dots, 1 its message,
@@ -43,10 +43,10 @@ export function chatThread(el) {
     later(ms, () => run(i + 1));
   };
   return {
-    loop(from = 0) {
+    loop() {
       if (reduce || running) return;
       running = true; el.dataset.mode = "loop";
-      el.classList.remove("is-out"); run(Math.max(0, LOOP.findIndex(([s]) => s === from)));
+      el.classList.remove("is-out"); run(0);
     },
     idle() {
       if (reduce || !running) return;
@@ -54,7 +54,6 @@ export function chatThread(el) {
       el.classList.add("is-out", "is-leaving");
       later(LEAVE_MS, () => { show(0); el.classList.remove("is-out", "is-leaving"); });
     },
-    stop() { clearTimeout(timer); running = false; },
-    step: () => (running ? +el.dataset.step : 0)
+    stop() { clearTimeout(timer); running = false; }
   };
 }

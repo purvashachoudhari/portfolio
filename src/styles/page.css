@@ -33,10 +33,12 @@
 /* (padding: the display font's descenders hang below its tight line; the frame clips vertically, so the title's box makes room for them) */
 .page-title{box-sizing:border-box;width:fit-content;max-width:100%;margin:0;padding-block:.1em;
   font:var(--type-display-xl);letter-spacing:var(--type-display-xl-ls);color:#FFFFFF;overflow-wrap:break-word}
-/* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow */
+/* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow. Its slot is kept on every page (so
+   every title sits at the same x); off case studies (.is-shown, shell.js) it's invisible and can't be used */
 .back-btn{flex:none;box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
   border-radius:50%;color:#FFFFFF;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);transition:background-color .15s}
 .back-btn svg{flex:none;display:block}
+.back-btn:not(.is-shown){visibility:hidden;pointer-events:none}
 .back-btn:hover,.back-btn:focus-visible{background:rgba(70,70,70,.6)}
 .back-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 /* inner pages (Work, Playground, About) start their content the same distance below the header band */
@@ -691,10 +693,6 @@
 @media (max-width:768px){ .resume-frame{height:max(420px,calc(100dvh - 260px - var(--tabbar-h))) } .resume-missing{padding:28px} }
 
 /* ---------- page ⇄ page (shell.js swap): the old content fades out in a layer pinned where it was on screen ---------- */
-.page-ghost{position:absolute;left:0;right:0;bottom:0;z-index:1;overflow:hidden;pointer-events:none}
-.page-ghost>.page{position:absolute;box-sizing:border-box;max-width:none;margin:0;padding:0}
-/* the card ⇄ cover morph's flying cover (shell.js fly): above the fading content, under the sticky header (z-index 50) */
-.is-flying{position:fixed;z-index:40;box-sizing:border-box;margin:0;transform:none;transition:none;pointer-events:none}   /* fixed: to the shell (it has will-change: transform) */
 @media (prefers-reduced-motion: reduce){
   .shell,.shell-head{transition:none}
   .card-img,.cs-menu a,.chip--link,.btn{transition:none}
