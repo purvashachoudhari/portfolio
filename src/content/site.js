@@ -10,8 +10,8 @@ export const NAV = [
   { key: "island", label: "Island", href: "/", icon: "/icons/island.svg" },
   { key: "work", label: "Work", href: "/work", icon: "/icons/work.svg" },
   { key: "playground", label: "Playground", href: "/playground", icon: "/icons/ar.svg" },
-  { key: "resume", label: "Resume", href: "/resume", icon: "/icons/resume.svg" },
   { key: "about", label: "About", href: "/about", icon: "/icons/about.svg" },
+  { key: "resume", label: "Resume", href: "/resume", icon: "/icons/resume.svg" },
   { key: "contact", label: "Contact", icon: "/icons/contact.svg" }
 ];
 

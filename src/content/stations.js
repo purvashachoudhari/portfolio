@@ -30,7 +30,16 @@ export const STATIONS = [
     cta: { label: "Explore", arrow: "→", href: "/playground" }
   },
   {
-    key: "resume", km: 6, label: "Resume", color: "#3FB59A", style: "standee",
+    key: "about", km: 6, label: "About", color: "#7C8CF8", style: "standee",
+    rows: [
+      { value: "0", label: "coffees needed to survive" },
+      { value: "10×", label: "happier in nature" },
+      { value: "08×", label: "more energetic while running" }
+    ],
+    cta: { label: "About me", arrow: "→", href: "/about" }
+  },
+  {
+    key: "resume", km: 8, label: "Resume", color: "#3FB59A", style: "standee",
     rows: [
       { value: "MS", label: "HCI, Univ. of Michigan" },
       { value: "5", label: "companies & teams" },
@@ -38,15 +47,6 @@ export const STATIONS = [
       { value: "60+", label: "students trained" }
     ],
     cta: { label: "Download", arrow: "↓", href: RESUME, download: true }
-  },
-  {
-    key: "about", km: 8, label: "About", color: "#7C8CF8", style: "standee",
-    rows: [
-      { value: "0", label: "coffees needed to survive" },
-      { value: "10×", label: "happier in nature" },
-      { value: "08×", label: "more energetic while running" }
-    ],
-    cta: { label: "About me", arrow: "→", href: "/about" }
   },
   {
     key: "contact", km: 10, label: "Contact", color: "#1C2230", style: "standee",
