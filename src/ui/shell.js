@@ -201,12 +201,12 @@ export function show(route) {
   pageMode(true); navOnBand(true); hudOff(true); relayout(); shade();
 }
 
-export async function enter(route, onNavHidden) {
+export async function enter(route) {
   const v = render(route); setTitle(v); setBack(route, false); shownPath = route.path;
   ui.page = route.name; ui.covered = false;
 
   if (reduce) {
-    onNavHidden?.(); pageMode(true); navOnBand(true);
+    pageMode(true); navOnBand(true);
     shell.hidden = false; shell.inert = true; relayout();
     scroller.scrollTop = 0; shade();
     const a = play(shell, [{ opacity: 0 }, { opacity: 1 }], { duration: T.reduced });
@@ -214,7 +214,7 @@ export async function enter(route, onNavHidden) {
   } else {
     /* 1. the landing title out to the left, the nav pill out to the right */
     await Promise.all([slidePair(hero, offPair(hero), EASE_IN), pillsOut()]);
-    onNavHidden?.(); navOnBand(true);
+    navOnBand(true);
     /* 2. the sheet rises, the ticker and blue band on its top edge; the page title waits off screen to the left */
     pageMode(true);
     shell.hidden = false; shell.inert = true; relayout();
@@ -234,13 +234,13 @@ export async function enter(route, onNavHidden) {
   focusTitle();
 }
 
-export async function leave(resumeIsland, onNavHidden) {
+export async function leave(resumeIsland) {
   remember(); shownPath = null;
   shell.inert = true;
   const title = row;
   if (reduce) {
     ui.covered = false; resumeIsland?.();
-    onNavHidden?.(); pageMode(false); navOnBand(false);
+    pageMode(false); navOnBand(false);
     const a = play(shell, [{ opacity: 1 }, { opacity: 0 }], { duration: T.reduced });
     await Promise.all([finished(a), pillsIn()]);
     shell.hidden = true; a.cancel();
@@ -251,7 +251,7 @@ export async function leave(resumeIsland, onNavHidden) {
     ui.covered = false; resumeIsland?.();    // the island runs again under the sheet, from where it stopped
     pageMode(false);
     const sheet = play(shell, [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], { duration: T.sheet, easing: EASE_IN });
-    await out; onNavHidden?.(); navOnBand(false);
+    await out; navOnBand(false);
     /* the landing title and nav wait off screen, the same distance out on either side (measured at rest, so a hero
        still parked from enter() is placed correctly) */
     const off = offPair(hero);

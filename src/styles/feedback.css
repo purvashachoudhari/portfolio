@@ -1,0 +1,72 @@
+/* ---------- Feedback tab (src/ui/feedback.js): text only, vertical, the shared .glass-dark surface (base.css), flush to the right edge ----------
+   Same spot on every page, landing included: vertically centred on the right edge (nothing else on the landing sits there).
+   z-index 40: above the page sheet (30) and the landing's standee cards (gate layer, z-index 1), so a card sliding out
+   under it stays below; below the nav (50). The panel and Contact are modal dialogs (top layer), so they're always above it.
+   It reaches 6px past the edge so the 4px hover slide never shows a gap. */
+.fb-tab{position:fixed;z-index:40;right:-6px;top:50%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;padding:14px 16px 14px 10px;margin:0;cursor:pointer;
+  color:#FFFFFF;border-right:none;border-radius:12px 0 0 12px;
+  transition:transform .2s ease-out,opacity .6s ease}
+.fb-tab-text{writing-mode:vertical-rl;transform:rotate(180deg);font:600 14px/1 'Archivo',sans-serif;letter-spacing:.2px;white-space:nowrap}
+.fb-tab:hover,.fb-tab:focus-visible,.fb-tab[aria-expanded="true"]{transform:translate(-4px,-50%)}
+.fb-tab:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+/* hidden while the landing's intro flies in, like the other HUD pieces */
+html.intro .fb-tab{opacity:0;pointer-events:none}
+
+/* ---------- Feedback panel: 360px, slides in from the right (a modal dialog: top layer), the shared .glass-dark surface ---------- */
+.fb{position:fixed;inset:0 0 0 auto;margin:auto 12px auto auto;padding:0;border:none;background:transparent;color:#FFFFFF;
+  width:min(360px,calc(100vw - 24px));max-width:none;height:fit-content;max-height:calc(100dvh - 24px);overflow:visible}
+.fb::backdrop{background:rgba(10,20,40,.18)}
+.fb-card{box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:20px;border-radius:20px}
+.fb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}   /* the chips sit right under the title */
+.fb-title{margin:0;font:600 20px/1.25 'Archivo',sans-serif;color:#FFFFFF}
+.fb-close{flex:none;width:32px;height:32px;margin:-4px -6px 0 0;display:grid;place-items:center;padding:0;border:none;border-radius:50%;
+  background:transparent;color:rgba(255,255,255,.8);cursor:pointer;transition:background-color .15s,color .15s}
+.fb-close:hover,.fb-close:focus-visible{background:rgba(255,255,255,.14);color:#FFFFFF}
+.fb-close:focus-visible{outline:2px solid #FFFFFF;outline-offset:1px}
+
+.fb-form{display:flex;flex-direction:column}
+.fb-form[hidden]{display:none}
+.fb-label{display:block;margin:0 0 8px;padding:0;font:600 13px/1.3 'Archivo',sans-serif;color:rgba(255,255,255,.86)}
+.fb-opt{font-weight:400;color:rgba(255,255,255,.55)}
+.fb-types{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0}
+.fb-chip{position:relative;display:inline-flex}
+.fb-chip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+/* chips: the nav pill's item states (hover and selected = a 20% white fill, white text) */
+.fb-chip span{display:inline-flex;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);font:500 13px/1.2 'Archivo',sans-serif;
+  color:rgba(255,255,255,.86);transition:background-color .15s,color .15s,border-color .15s;pointer-events:none}
+@media (hover:hover){ .fb-chip:hover span{background:rgba(255,255,255,.2);color:#FFFFFF} }
+.fb-chip input:checked+span{background:rgba(255,255,255,.2);color:#FFFFFF}
+.fb-chip input:focus-visible+span{outline:2px solid #FFFFFF;outline-offset:2px}
+.fb-input{box-sizing:border-box;width:100%;margin:0 0 16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#FFFFFF;font:400 15px/1.4 'Archivo',sans-serif;transition:border-color .15s,background-color .15s}
+.fb-msg{resize:vertical;min-height:110px}
+.fb-input::placeholder{color:rgba(255,255,255,.6)}
+.fb-input:focus{outline:none;border-color:#FFFFFF;background:rgba(255,255,255,.12)}
+.fb-input:focus-visible{outline:2px solid #FFFFFF;outline-offset:1px}
+.fb-input[aria-invalid]{border-color:#FF9C8F}
+.fb-err{margin:-10px 0 14px;font:500 12px/1.3 'Archivo',sans-serif;color:#FFB4A9}
+.fb-err[hidden]{display:none}
+/* the honeypot: off screen, never seen or focused by people */
+.fb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fb-status{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(255,120,100,.16);border:1px solid rgba(255,156,143,.4)}
+.fb-status[hidden]{display:none}
+.fb-status-text{margin:0;font:500 13px/1.4 'Archivo',sans-serif;color:#FFFFFF}
+.fb-send{align-self:stretch;height:44px;padding:0 20px;border:none;border-radius:999px;cursor:pointer;background:#FFFFFF;color:#111111;
+  font:600 15px/1 'Archivo',sans-serif;transition:opacity .15s,transform .15s}
+.fb-send:hover{opacity:.9}
+.fb-send:disabled{opacity:.6;cursor:progress}
+.fb-send:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+.fb-done{padding:18px 0 6px}
+.fb-done[hidden]{display:none}
+.fb-done p{margin:0;font:600 17px/1.45 'Archivo',sans-serif;color:#FFFFFF}
+.fb-done:focus{outline:none}
+
+/* ---------- phones: the tab stays centred on the right edge, text at 12px; the panel is a bottom sheet above the tab bar ---------- */
+@media (max-width:768px){
+  .fb-tab{padding:11px 14px 11px 8px}
+  .fb-tab-text{font-size:12px}
+  .fb{inset:auto 0 calc(var(--tabbar-h) + env(safe-area-inset-bottom)) 0;margin:0;width:100%;max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - 24px)}
+  .fb-card{max-height:calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom) - 24px);border-radius:20px 20px 0 0;border-bottom:none;padding:18px 16px 16px}
+}
+@media (prefers-reduced-motion: reduce){ .fb-tab,.fb-chip span,.fb-input,.fb-close,.fb-send{transition:none} }

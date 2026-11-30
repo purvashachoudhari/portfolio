@@ -40,7 +40,11 @@
 .back-btn svg{flex:none;display:block}
 .back-btn:hover,.back-btn:focus-visible{background:rgba(70,70,70,.6)}
 .back-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
-.page[data-view="work"]{--head-gap:38px}
+/* inner pages (Work, Playground, About) start their content the same distance below the header band */
+:root{--content-top:82px}
+@media (max-width:1024px){ :root{--content-top:60px} }
+@media (max-width:768px){ :root{--content-top:40px} }
+.page:is([data-view="work"],[data-view="playground"]){padding-top:var(--content-top)}
 @media (max-width:768px){
   /* no top nav on phones (it's the bottom tab bar): the 64px band holds the title only; the page clears the tab bar and the home indicator */
   .band{padding:0 var(--frame-left)}   /* the 64px band: it only grows if a title wraps */
@@ -62,7 +66,7 @@
 /* ---------- Work (Figma 1025:192): 2 columns of Project Cards ---------- */
 .work-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 40px}
 .card{display:flex;flex-direction:column;gap:15.2px;color:inherit;text-decoration:none}
-.card-img{aspect-ratio:580 / 366;border-radius:19px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.card-img{aspect-ratio:16 / 9;border-radius:19px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
 .card-text{display:flex;flex-direction:column;gap:1.9px}
 .card-title{margin:0;font:var(--display-weight) 34px/var(--display-leading) var(--font-display);letter-spacing:var(--display-tracking);color:var(--navy)}
 .card-desc{margin:0;font:400 14px/1.4 'Archivo',sans-serif;color:var(--slate)}
@@ -422,11 +426,11 @@
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} .cs-title{font-size:24px} .cs-result{font-size:28px} }
 
 /* ---------- About (Figma 1044:179) ----------
-   The page is now just the carousel (below), centred in the room under the sticky header (and above the tab bar on phones).
+   The page is now just the carousel (below), starting --content-top below the sticky header like Work and Playground.
    The intro / interests / events rules below are kept for when those sections come back */
-.page[data-view="about"]{--about-pad:clamp(16px,3.5vh,40px);padding-top:var(--about-pad);padding-bottom:var(--about-pad)}
-.page[data-view="about"] .page-content{display:flex;flex-direction:column;justify-content:center;
-  min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - 2 * var(--about-pad))}
+.page[data-view="about"]{--about-pad:clamp(16px,3.5vh,40px);padding-top:var(--content-top);padding-bottom:var(--about-pad)}
+.page[data-view="about"] .page-content{display:flex;flex-direction:column;justify-content:flex-start;
+  min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - var(--content-top) - var(--about-pad))}
 .about-intro{display:flex;align-items:center;gap:80px}
 .about-text{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:24px}
 .about-heading{margin:0;font:600 40px/1.2 'Archivo',sans-serif;color:var(--navy)}
@@ -469,36 +473,109 @@
   .quote-stat{font-size:60px} .quote-text{font-size:21px}
 }
 
-/* ---------- About: the phone-stack carousel (carousel.js; Figma 3070:11603) ----------
-   sizes come from carousel.js as --cc-pw / --cc-ph / --cc-bezel / --cc-r (290×600 on laptops, 240×500 on phones).
-   The stage runs the full width of the window, and fades into the page background at both ends */
+/* ---------- About: the iPad carousel (carousel.js; Figma 3090:12584) ----------
+   sizes come from carousel.js as --cc-pw / --cc-ph / --cc-bezel / --cc-rim / --cc-r / --cc-sr / --cc-fade-x / --cc-fade-w
+   (680×480 on laptops; on phones an iPhone, 300×620, and --cc-s its scale). The stage runs the full width of the window; the cards fade into the
+   page background towards both ends */
 /* its own stacking context (z-index 0), so nothing in it can paint over the header (z-index 50), which it scrolls under.
    Clipped sideways only (the cards and edge fades stop at the window's edges); up and down the shadows are free to fade
    out: the caption starts 32 px under the phone and sits on top of the shadows' tails (z-index above the stage) */
 .cc{position:relative;z-index:0;isolation:isolate;overflow-x:clip;overflow-y:visible;display:flex;flex-direction:column;align-items:center;
   margin-inline:calc(50% - 50vw)}
-.cc-stage{--cc-top:24px;--cc-below:32px;position:relative;align-self:stretch;height:calc(var(--cc-top) + var(--cc-ph,600px) + var(--cc-below));overflow-x:clip;overflow-y:visible;
+.cc-stage{--cc-top:24px;--cc-below:32px;position:relative;align-self:stretch;height:calc(var(--cc-top) + var(--cc-ph,480px) + var(--cc-below));overflow-x:clip;overflow-y:visible;
   touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;cursor:grab}
 .cc-stage.is-dragging{cursor:grabbing}
-.cc-cards{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,600px) / 2);width:0;height:0}
+.cc-cards{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,480px) / 2);width:0;height:0}
 .cc-card{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;border-radius:18px;background:var(--ph);
-  box-shadow:0 20px 40px -18px rgba(13,20,38,.22);cursor:pointer;will-change:transform,width,height}
+  box-shadow:0 18px 40px -10px rgba(13,20,38,.16);cursor:pointer;will-change:transform,width,height}
 .cc-card img,.cc-slide img,.cc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
-/* the phone: dark navy, 6 px bezel, a faint highlight round the edge, the dynamic island on top */
-.cc-phone{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,600px) / 2);z-index:200;box-sizing:border-box;width:var(--cc-pw,290px);height:var(--cc-ph,600px);
-  transform:translate(-50%,-50%);border-radius:var(--cc-r,50px);background:#171C2B;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 1px rgba(255,255,255,.22),0 30px 60px -20px rgba(13,20,38,.35)}
-.cc-stage:focus-visible .cc-phone{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 30px 60px -20px rgba(13,20,38,.35)}
-/* the screen: radius = the phone's minus the bezel (50 − 6 = 44 px), clipping everything in it; translateZ + isolation + the
-   mask make Safari clip a playing <video> to the curve too. The slides and their media carry the same radius as well */
-.cc-screen{position:absolute;inset:var(--cc-bezel,6px);overflow:hidden;border-radius:calc(var(--cc-r,50px) - var(--cc-bezel,6px));background:#0B0F1A;
+/* the iPad, landscape: dark navy, an even bezel (--cc-bezel: a --cc-rim of #596380 round the edge, navy inside it), the
+   camera dot centred in the left bezel */
+.cc-ipad{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,480px) / 2);z-index:200;box-sizing:border-box;width:var(--cc-pw,680px);height:var(--cc-ph,480px);
+  transform:translate(-50%,-50%);border-radius:var(--cc-r,36px);background:#171C2B;
+  box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380,0 24px 48px rgba(13,26,51,.3)}
+.cc-stage:focus-visible .cc-ipad{box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380,0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 24px 48px rgba(13,26,51,.3)}
+/* the screen: 22 px corners, clipping everything in it; translateZ + isolation + the mask make Safari clip a playing <video>
+   to the curve too. The slides carry the same radius as well */
+.cc-screen{position:absolute;inset:var(--cc-bezel,16px);overflow:hidden;border-radius:var(--cc-sr,22px);background:#0B0F1A;
   isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
 .cc-slide{position:absolute;inset:0;overflow:hidden;border-radius:inherit;will-change:transform}
-.cc-slide img,.cc-video{border-radius:inherit}
+.cc-slide > img{border-radius:inherit}
 .cc-video{opacity:0;transition:opacity .3s ease}
 .cc-video.is-on{opacity:1}
-.cc-island{position:absolute;top:calc(var(--cc-bezel,6px) + 9px);left:50%;z-index:2;width:30%;height:24px;transform:translateX(-50%);border-radius:999px;background:#05070C}
-/* the buttons on the phone: dark glass, like the nav pill */
+.cc-camera{position:absolute;left:calc(var(--cc-bezel,16px) / 2);top:50%;z-index:2;width:7px;height:7px;transform:translate(-50%,-50%);pointer-events:none}
+.cc-island{display:none}
+/* a video wall: one equal column per video (--cols, set by carousel.js), edge to edge, filling the whole screen; each clip
+   cropped to fill its cell. On phones a 4-video wall becomes 2 × 2; a 3-video wall stays 3 columns. No gaps, radius or
+   background of their own: only the screen's 22 px corners round the outside */
+.cc-wall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:0}
+.cc-cell{position:relative;overflow:hidden;margin:0;padding:0;border-radius:0}
+.cc-cell img,.cc-cell .cc-video{border-radius:0}
+/* the Achievements bento (Figma 3110:12617), screen and card: 4 columns × 3 rows (39 / 39 / 22%), 12 px padding, 10 px
+   gaps, 16 px tiles. Every size is in container units of a 648 px-wide screen (1px = 100cqw / 648), so it's exact in the
+   laptop iPad and scales with it (smaller laptops, the side cards); phones set the type in px instead.
+   Winners: two wide tiles stacked on the left; runner-ups: a 2×2 block on the right; mentions: two wide tiles along the bottom */
+.cc-bento{--u:calc(100cqw / 648);position:absolute;inset:0;box-sizing:border-box;margin:0;padding:calc(12 * var(--u));list-style:none;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:39fr 39fr 22fr;gap:calc(10 * var(--u));
+  background:#F7F9FC;font-family:'Archivo',sans-serif}
+/* the size container is the slide or card around the bento (not the bento: its padding would shrink the units) */
+.cc-slide,.cc-card{container-type:size}
+.cc-tile{position:relative;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(12 * var(--u)) calc(14 * var(--u));border-radius:calc(16 * var(--u));color:#FFFFFF}
+.cc-tile--winner{grid-column:span 2;background:#123A60}
+.cc-tile--winner:nth-child(1){grid-area:1 / 1 / 2 / 3} .cc-tile--winner:nth-child(2){grid-area:2 / 1 / 3 / 3}
+.cc-tile--runnerUp{background:#3D7CB8}
+.cc-tile--mention{grid-column:span 2;background:#DCEAF7;color:#0E1B2B}
+.cc-tile-label{font:600 calc(10 * var(--u))/normal 'Archivo',sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.75;white-space:nowrap;
+  padding-right:calc(36 * var(--u))}   /* clear of the medal */
+.cc-tile-name{font:600 calc(15 * var(--u))/1.15 'Archivo',sans-serif}
+.cc-tile--winner .cc-tile-name{font-size:calc(22 * var(--u));padding-right:calc(14 * var(--u))}
+.cc-tile--mention .cc-tile-name{font-size:calc(14 * var(--u))}
+.cc-bento .cc-medal{position:absolute;inset:auto;top:calc(6 * var(--u));right:calc(8 * var(--u));width:calc(28 * var(--u));height:calc(28 * var(--u));object-fit:contain}
+.cc-tile--winner .cc-medal{width:calc(36 * var(--u));height:calc(36 * var(--u))}
+/* the portrait bento on phones (Figma 3119:12384), screen and card: 2 columns, in units of a 280 px-wide screen; 46 px
+   clear at the top for the dynamic island, 10 px sides, 14 px bottom, 8 px gaps; type 20 / 15 / 14 px, labels 10 px
+   (all scale with the phone). Rows 88 / 88 / 108 / 108 / 54 / 54:
+   the winners full width, the runner-ups 2 × 2, the mentions full width and slim (the tiles flow in that order) */
+.cc-bento--portrait{--u:calc(100cqw / 280);padding:calc(46 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:88fr 88fr 108fr 108fr 54fr 54fr;gap:calc(8 * var(--u))}
+.cc-bento--portrait .cc-tile{padding:calc(9 * var(--u)) calc(11 * var(--u)) calc(10 * var(--u));border-radius:calc(14 * var(--u))}
+.cc-bento--portrait .cc-tile--winner,.cc-bento--portrait .cc-tile--winner:nth-child(n),.cc-bento--portrait .cc-tile--mention{grid-area:auto / 1 / auto / -1}
+.cc-bento--portrait .cc-tile-label{font-size:calc(10 * var(--u));padding-right:calc(30 * var(--u))}
+.cc-bento--portrait .cc-tile-name{font-size:calc(15 * var(--u));line-height:1.15}
+.cc-bento--portrait .cc-tile--winner .cc-tile-name{font-size:calc(20 * var(--u));padding-right:calc(10 * var(--u))}
+.cc-bento--portrait .cc-tile--mention .cc-tile-name{font-size:calc(14 * var(--u))}
+.cc-bento--portrait .cc-medal{top:calc(5 * var(--u));right:calc(7 * var(--u));width:calc(22 * var(--u));height:calc(22 * var(--u))}
+.cc-bento--portrait .cc-tile--winner .cc-medal{width:calc(26 * var(--u));height:calc(26 * var(--u))}
+/* the food & plating rows (Figma 3122:12404), screen and card: three rows filling the screen, 8 px padding around and 8 px
+   between rows and tiles (1px = 100cqw / 648, or / 280 on phones, so it scales with the device and onto the side cards).
+   Tiles: as tall as the row, --ar × as wide (from carousel.js), 10 px corners, the photo cropped to fill. Each track holds
+   its tiles twice (a margin after every tile, so both halves are the same width) and slides by half its width per loop:
+   only in the settled slide (.is-live), paused on hover, not at all with reduced motion; the side cards stay still */
+.cc-plates{--u:calc(100cqw / 648);position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;
+  gap:calc(8 * var(--u));padding:calc(8 * var(--u)) 0;background:#F7F9FC;overflow:hidden}
+.cc-plates--portrait{--u:calc(100cqw / 280)}
+.cc-prow{flex:1 1 0;min-height:0;overflow:hidden}
+.cc-ptrack{display:flex;width:max-content;height:100%}
+.cc-ptile{position:relative;flex:none;height:100%;aspect-ratio:var(--ar,1.3);margin-right:calc(8 * var(--u));overflow:hidden;
+  border-radius:calc(10 * var(--u));background:#DDE5EE}
+.cc-ptile img{width:100%;height:100%;object-fit:cover;border-radius:0}
+@keyframes cc-plates-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes cc-plates-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:no-preference){
+  .cc-slide.is-live .cc-ptrack{animation:cc-plates-left var(--dur,45s) linear infinite;will-change:transform}
+  .cc-slide.is-live .cc-ptrack--right{animation-name:cc-plates-right}
+  .cc-slide.is-live .cc-plates:hover .cc-ptrack{animation-play-state:paused}
+}
+/* a wall with a phoneLayout: carousel.js sets its grid-template-areas; every row and column an equal share, no gaps */
+.cc-wall[data-areas]{grid-template-columns:none;grid-template-rows:none;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+/* a placeholder slide (screen and card): light blue, a dashed brand-blue border inside, the label in the middle */
+.cc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#DDE5EE}
+.cc-ph::after{content:"";position:absolute;inset:12px;border:1.5px dashed var(--brand-blue);border-radius:12px;opacity:.55;pointer-events:none}
+.cc-ph-label{font:500 14px/1.2 'Archivo',sans-serif;color:var(--brand-blue)}
+.cc-card .cc-ph::after{inset:10px;border-radius:10px}
+.cc-card .cc-ph-label{font-size:12px}
+/* the buttons on the iPad: dark glass, like the nav pill */
 .cc-play,.cc-toggle{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;cursor:pointer;color:#FFFFFF;
   border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(17,17,17,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background-color .15s}
 .cc-play:hover,.cc-toggle:hover{background:rgba(17,17,17,.68)}
@@ -506,11 +583,13 @@
 .cc-play[hidden],.cc-toggle[hidden]{display:none}
 .cc-play{left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%)}
 .cc-play svg{width:30px;height:30px}
-.cc-toggle{right:calc(var(--cc-bezel,6px) + 12px);bottom:calc(var(--cc-bezel,6px) + 12px);width:36px;height:36px}
+.cc-toggle{right:calc(var(--cc-bezel,16px) + 12px);bottom:calc(var(--cc-bezel,16px) + 12px);width:36px;height:36px}
 .cc-toggle svg{width:18px;height:18px}
-.cc-fade{position:absolute;top:0;bottom:0;z-index:300;width:260px;pointer-events:none}
-.cc-fade--l{left:0;background:linear-gradient(to right,var(--page-bg,#F4F7FB),transparent)}
-.cc-fade--r{right:0;background:linear-gradient(to left,var(--page-bg,#F4F7FB),transparent)}
+/* the edge fades: each runs from the window's edge to --cc-fade-x from the centre: solid page background, then the last
+   --cc-fade-w (240 px) fading out, clear by 85% of it */
+.cc-fade{--fw:var(--cc-fade-w,240px);position:absolute;top:0;bottom:0;z-index:300;width:max(0px,calc(50% - var(--cc-fade-x,420px)));pointer-events:none}
+.cc-fade--l{left:0;background:linear-gradient(to right,var(--page-bg,#F4F7FB) calc(100% - var(--fw)),transparent calc(100% - var(--fw) * .15))}
+.cc-fade--r{right:0;background:linear-gradient(to left,var(--page-bg,#F4F7FB) calc(100% - var(--fw)),transparent calc(100% - var(--fw) * .15))}
 /* caption: the slide's title and note, one line each, crossfading. A fixed height (34 + 8 + 27 px), so nothing below
    moves when the slide changes; up to 900 px wide, ellipsis if a line is ever too long */
 .cc-caption{position:relative;z-index:400;display:grid;grid-template-columns:minmax(0,1fr);box-sizing:border-box;width:100%;max-width:900px;height:69px;padding-inline:16px;text-align:center}
@@ -528,15 +607,41 @@
 .cc-dot[aria-current]:hover{opacity:1}
 .cc-dot:focus-visible{outline:2px solid var(--brand-blue);outline-offset:3px}
 @media (max-width:768px){
-  .cc-stage{--cc-top:16px}
-  .page[data-view="about"]{padding-bottom:calc(var(--about-pad) + var(--tabbar-h) + env(safe-area-inset-bottom))}
-  .page[data-view="about"] .page-content{min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - 2 * var(--about-pad) - var(--tabbar-h) - env(safe-area-inset-bottom))}
-  .cc-fade{width:48px}
+  /* the gaps carousel.js sizes the iPhone with (PHONE_ABOVE / PHONE_BELOW, PHONE_SPARE): 16 above it, 16 below, and
+     24 px between the dots and the tab bar */
+  .cc-stage{--cc-top:16px;--cc-below:16px}
+  .page[data-view="about"]{--about-pad:24px;padding-bottom:calc(var(--about-pad) + var(--tabbar-h) + env(safe-area-inset-bottom))}
+  .page[data-view="about"] .page-content{min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - var(--content-top) - var(--about-pad) - var(--tabbar-h) - env(safe-area-inset-bottom))}
+  /* one card a side, peeking in at the window's edges: short fades there instead */
+  .cc-fade{width:14px}
+  .cc-fade--l{background:linear-gradient(to right,var(--page-bg,#F4F7FB),transparent)}
+  .cc-fade--r{background:linear-gradient(to left,var(--page-bg,#F4F7FB),transparent)}
+  /* the iPhone (Figma 3119:12384): navy, no rim, a soft shadow; the camera dot gives way to the dynamic island, a black
+     84 × 24 pill 12 px below the top of the screen (scaled with the phone, --cc-s) */
+  .cc-ipad{box-shadow:0 24px 44px -16px rgba(13,20,38,.3)}
+  .cc-stage:focus-visible .cc-ipad{box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 24px 44px -16px rgba(13,20,38,.3)}
+  .cc-camera{display:none}
+  .cc-island{display:block;position:absolute;left:50%;top:calc(var(--cc-bezel,10px) + 12px * var(--cc-s,1));z-index:2;width:calc(84px * var(--cc-s,1));
+    height:calc(24px * var(--cc-s,1));transform:translateX(-50%);border-radius:999px;background:#000000;pointer-events:none}
+  .cc-ph::after{inset:8px;border-radius:8px}
+  .cc-ph-label{font-size:12px}
+  /* a landscape bento (a slide without phoneLayout "portrait") in the phone's screen: type in px so it still reads */
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile-label{font-size:7px;letter-spacing:.06em;padding-right:16px}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile-name{font-size:12px;line-height:1.1}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile--winner .cc-tile-name{font-size:16px}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile{padding:7px 8px}
+  /* the caption: 24 / 16 px, 8 px apart, 30 + 8 + 24 = 62 px high; the dots 16 px under it (carousel.js PHONE_CAPTION /
+     PHONE_DOTS count on these) */
+  .cc-caption{height:62px}
+  .cc-title{margin-bottom:8px;font-size:24px;line-height:30px}
+  .cc-note{font-size:16px;line-height:24px}
+  .cc-dots{margin-top:16px}
+  .cc-play{width:52px;height:52px}
+  .cc-toggle{right:calc(var(--cc-bezel) + 8px);bottom:calc(var(--cc-bezel) + 8px);width:32px;height:32px}
 }
 @media (prefers-reduced-motion: reduce){ .cc-cap,.cc-dot,.cc-video{transition:none} }
 
 /* ---------- Playground (Figma 3084:12533; views/playground.js): filter pills + count, then the masonry grid ---------- */
-.page[data-view="playground"]{--head-gap:48px}
 .pg-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;animation:pg-fade .4s ease-out both}
 @keyframes pg-fade{from{opacity:0}}
 .pg-filters{display:flex;flex-wrap:wrap;gap:10px}

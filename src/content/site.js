@@ -32,6 +32,22 @@ export const CONTACT_LINKS = [
 /* the Contact pop-up */
 export const CONTACT = { title: "Say hello" };
 
+/* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to Formspree:
+   make a form at formspree.io and replace YOUR_ID with its id. */
+export const FEEDBACK_ENDPOINT = "https://formspree.io/f/YOUR_ID";
+export const FEEDBACK = {
+  tab: "Feedback",
+  title: "Help me improve this portfolio",
+  types: ["Glitch", "Idea", "Love this", "Confusing"],
+  message: "What happened, or what could be better?",
+  email: "Email, if you'd like a reply",
+  send: "Send",
+  sending: "Sending…",
+  success: "Logged! You just helped me run a faster lap 🏃‍♀️",
+  error: "That didn't go through. Check your connection and try again.",
+  retry: "Try again"
+};
+
 /* /playground: see content/playground.js */
 
 /* /resume */

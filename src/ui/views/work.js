@@ -14,7 +14,9 @@ function card(p) {
   const inner = `${image}
     <ul class="chips">${p.tag ? comingSoonTag(p.tag) : ""}${p.chips.map((c) => `<li class="chip">${esc(c)}</li>`).join("")}</ul>
     <div class="card-text"><h2 class="card-title">${esc(p.title)}</h2><p class="card-desc">${esc(p.summary)}</p></div>`;
-  return `<li>${linked ? `<a class="card card--link" href="/work/${esc(p.case)}">${inner}</a>` : `<article class="card">${inner}</article>`}</li>`;
+  if (linked) return `<li><a class="card card--link" href="/work/${esc(p.case)}">${inner}</a></li>`;
+  if (p.link) return `<li><a class="card card--link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${inner}</a></li>`;
+  return `<li><article class="card">${inner}</article></li>`;
 }
 
 export default () => ({

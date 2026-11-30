@@ -4,11 +4,13 @@ import "./styles/nav.css";
 import "./styles/page.css";
 import "./styles/cases/dining.css";
 import "./styles/cases/etc.css";
+import "./styles/feedback.css";
 import { initRouter } from "./router.js";
 import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";
 import * as shell from "./ui/shell.js";
 import "./ui/story.js";
+import "./ui/feedback.js";
 
 /* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
    chunk, loaded only on / or when Island is clicked from a page. */
@@ -26,27 +28,28 @@ const NAV_KEY = { island: "island", work: "work", case: "work", playground: "pla
 let shown = null, busy = false, queued = null;
 
 async function go(to, opts) {
+  /* the nav pill's selection follows the route, at once: before any transition starts (and even if this one has to wait
+     for the one in progress), so a click, Back or Forward moves the one highlight straight to its new item */
+  setNav(NAV_KEY[to.name]);
   if (busy) { queued = [to, opts]; return; }
   busy = true;
   try {
     const from = shown;
-    const select = () => setNav(NAV_KEY[to.name]);
     if (opts.initial) {
-      select();
       if (to.name === "island") bootIsland({ fromPage: false });
       else shell.show(to);
     } else if (to.name === "island") {
       if (from && from.name !== "island") {
         ui.covered = false;   // let the island draw (its first frame, or resume) under the sheet before it drops away
         const m = await bootIsland({ fromPage: true });
-        await shell.leave(() => m?.resume(), select);
-      } else select();
-    } else if (!from || from.name === "island") await shell.enter(to, select);   // the selection moves while the nav is off screen
-    else if (from.path !== to.path) { select(); await shell.swap(from, to, opts); }   // the nav stays put; its highlight glides
+        await shell.leave(() => m?.resume());
+      }
+    } else if (!from || from.name === "island") await shell.enter(to);
+    else if (from.path !== to.path) await shell.swap(from, to, opts);   // the nav stays put; its highlight glides
     shown = to;
   } finally { busy = false; }
   /* the address moved on while animating (fast clicks, Back mid-transition): catch up to the latest */
-  if (queued) { const [t, o] = queued; queued = null; if (t.path !== shown.path) go(t, { ...o, initial: false }); }
+  if (queued) { const [t, o] = queued; queued = null; if (t.path !== shown.path) go(t, { ...o, initial: false }); else setNav(NAV_KEY[shown.name]); }
 }
 
 initRouter(go);

@@ -12,8 +12,12 @@ nav.innerHTML = `<span class="nav-sel" aria-hidden="true"></span>` + NAV.map((n)
 }).join("");
 const items = [...nav.querySelectorAll(".nav-item")], sel = nav.querySelector(".nav-sel");
 nav.querySelector('[data-key="contact"]').addEventListener("click", (e) => openContact(e.currentTarget));
+/* a page link clicked with a mouse or a tap lets go of focus, so it can't keep a hover / focus background once the
+   highlight moves on (a keyboard press keeps focus where it is) */
+nav.addEventListener("click", (e) => { const a = e.target.closest("a.nav-item"); if (a && e.detail > 0) a.blur(); });
 
-/* key: island / work / playground / resume / about, or null for none (not-found page) */
+/* the one place the selection is set (main.js calls it with the route, as soon as the route changes): exactly one item,
+   or none. key: island / work / playground / about / resume, or null for none (not-found page) */
 export function setNav(key) {
   const i = items.findIndex((b) => b.dataset.key === key);
   items.forEach((b, j) => (j === i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));

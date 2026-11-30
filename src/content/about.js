@@ -42,16 +42,56 @@ export const ABOUT = {
   }
 };
 
-/* the phone-stack carousel, just below the intro (src/ui/carousel.js). In this order, starting on the first.
-   type "image": src = the picture; alt = what it shows. type "video": src = an H.264 MP4 (muted, so no audio needed),
-   poster = a still from it (shown on the side cards and before it plays); label = what it shows (read out instead of alt).
-   Files live in public/assets/about-me/. Images stay 5 s; videos play to their end (10 s at most), then the next slide. */
-const AM = "/assets/about-me";
+/* the Achievements slide's bento (carousel slide 2): edit freely. Two winners (stacked wide tiles on the left), four
+   runner-ups (a 2×2 block on the right) and two honorable mentions (wide tiles along the bottom) fill the grid exactly;
+   other counts still render, but the tiles won't line up as neatly */
+export const ACHIEVEMENTS = {
+  winner: ["Snapchat Opinion Leader Program", "Converge 2026, UMich Designathon"],
+  runnerUp: ["Snapchat Software Asset Hackathon", "Snapchat Women's Day Hackathon", "Wix Ecommerce Design Challenge", "YouTube Halloween AR Hackathon"],
+  mention: ["Snapchat Music AR Hackathon", "YouTube AR Sports Hackathon"]
+};
+
+/* the iPad carousel, the whole About page (src/ui/carousel.js). In this order, starting on the first.
+   type "image": src = the picture (shown with object-fit: cover); alt = what it shows. Stays 5 s.
+   type "wall": a video wall, videos side by side in the iPad (one column each; 4 videos become a 2×2 grid on phones,
+     3 stay in 3 columns), all muted and looping, each on its own timing,
+     playing together while it's the current slide. videos = [{ src: H.264 MP4, poster: a still from it }];
+     poster = the still for the side cards; label = what it shows (read out instead of alt). Stays 12 s.
+   type "bento": the Achievements grid (ACHIEVEMENTS above), drawn live in the screen and, static, on its side cards;
+     static, no entrance animation. Stays 8 s.
+   type "plates": the food rows (Figma 3122:12404): rows = three { photos, dir "left" | "right", dur s per loop }, each
+     filling a third of the screen and scrolling while the slide is in the iPad; label = what they show. Static on its
+     side cards and with reduced motion. Stays 6 s.
+   type "placeholder": the light-blue dashed box with label in it. Stays 4 s. Swap one for an "image" when it's ready.
+   Files live in public/assets/about-me/ (the full-size originals in media-src/about-me/).
+   Phones (≤ 768 px) show the slides in an iPhone instead, and use these per slide (each one optional; leave one out
+   and the phone uses the desktop media). Only one set is ever downloaded: the phone's on phones, the desktop's elsewhere.
+     phoneMedia: replaces fields of the slide on phones, e.g. { src } for an image, { poster } for a wall's side card.
+     phoneLayout: "portrait" for the bento (Figma 3119:12384: winners full width, runner-ups 2 × 2, mentions full width);
+       for a wall, its grid as CSS grid-template-areas, naming video n "vn" (e.g. '"v1 v3" "v2 v2"': 1 and 3 on top,
+       2 across the bottom). */
+const AM = "/assets/about-me", BM = `${AM}/body-movement`, FD = `${AM}/food`;
 /* Keep titles under ~30 characters and notes under ~70 so they stay on one line. */
 export const CAROUSEL = [
-  { type: "image", src: `${AM}/image-1.jpg`, title: "Hi, I'm Purvasha", note: "Product designer and community builder, always up for a challenge.", alt: "Hi, I'm Purvasha" },
-  { type: "video", src: `${AM}/video-1.mp4`, poster: `${AM}/video-1.jpg`, title: "Training for my 10K", note: "A little further every week, one lap at a time.", label: "Training for my 10K" },
-  { type: "video", src: `${AM}/video-2.mp4`, poster: `${AM}/video-2.jpg`, title: "Out in nature", note: "Hikes and fresh air are where my best ideas show up.", label: "Out in nature" },
-  { type: "video", src: `${AM}/video-3.mp4`, poster: `${AM}/video-3.jpg`, title: "Building with community", note: "Workshops, hackathons, and lots of people to learn from.", label: "Building with community" },
-  { type: "video", src: `${AM}/video-4.mp4`, poster: `${AM}/video-4.jpg`, title: "Making things by hand", note: "Gifts, notes and small projects for the people I love.", label: "Making things by hand" }
+  { type: "image", src: `${AM}/me-landscape.jpg`, title: "Hi, I'm Purvasha", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.", alt: "Purvasha",
+    phoneMedia: { src: `${AM}/image-1-phone.jpg` } },
+  { type: "bento", items: ACHIEVEMENTS, title: "8 hackathons, and counting", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+    phoneLayout: "portrait" },
+  { type: "wall", poster: `${AM}/video-wall.jpg`, title: "I love what I do", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+    label: "Four clips from my week: running, nature, community and making things by hand",
+    videos: [1, 2, 3, 4].map((n) => ({ src: `${AM}/video-${n}.mp4`, poster: `${AM}/video-${n}.jpg` })),
+    phoneLayout: '"v1 v2" "v3 v4"', phoneMedia: { poster: `${AM}/video-wall-phone.jpg` } },
+  { type: "wall", poster: `${BM}/poster.jpg`, title: "Body movement keeps me going", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+    label: "Three clips of me moving: running, dancing on stage and cycling",
+    videos: [1, 2, 3].map((n) => ({ src: `${BM}/video-${n}.mp4`, poster: `${BM}/video-${n}.jpg` })),   // video-1.mp4 is already cut to start at 0:02
+    phoneLayout: '"v1 v3" "v2 v2"', phoneMedia: { poster: `${BM}/poster-phone.jpg` } },
+  { type: "plates", title: "Plating is UX too", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.", label: "Dishes I plated",
+    /* three scrolling rows (Figma 3122:12404), each a different order of the 11 photos (600×600 crops; originals in
+       media-src/about-me/food/). Row 1 and 3 run right to left, row 2 left to right; dur = seconds per loop */
+    rows: [
+      { photos: [1, 2, 3, 4, 5, 6], dir: "left", dur: 45 },
+      { photos: [7, 8, 9, 10, 11, 1], dir: "right", dur: 52 },
+      { photos: [3, 4, 5, 6, 7, 8], dir: "left", dur: 48 }
+    ].map((r) => ({ ...r, photos: r.photos.map((n) => `${FD}/food-${String(n).padStart(2, "0")}.jpg`) })),
+    phoneLayout: "portrait" }
 ];
