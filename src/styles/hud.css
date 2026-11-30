@@ -87,14 +87,14 @@
 .top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:var(--top-pad);padding-left:var(--frame-left);padding-top:calc(var(--nav-top) - var(--hero-shift) + env(safe-area-inset-top));pointer-events:none}   /* hero title top = the nav pill top (--nav-top) */
 /* hero: soft, bold white sky-poster type floating on the scene (no box), same in day and night. Figma "Landing — Headline" (3226:35394):
    a 585 px column stacking greeting → title → divider → proof line with a 16 px gap and no other spacing;
-   greeting Archivo 24, title Archivo Black 42 at -0.04em, a 1 px white divider the column's width, proof line Archivo Light 17.
+   greeting Archivo 24, title Archivo Black 42 at -0.04em, a 1 px white divider the column's width fading out to the right, proof line Archivo Light 17.
    Greeting and title are full size from 900 px up and scale down proportionally below it.
    It stays clear of the nav pill on its right (the pill is ~280 px wide, plus a gap) */
 .hero{display:flex;flex-direction:column;gap:16px;transform:translateY(var(--hero-shift));width:585px;max-width:min(585px,calc(100vw - var(--frame-left) - var(--frame-right) - 310px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
 .hero-greeting{margin:0;font:400 clamp(15px,2.667vw,24px)/normal var(--font-text);letter-spacing:0}
 .hero-title{margin:0;font:400 clamp(26px,4.667vw,42px)/normal var(--font-display);letter-spacing:-0.04em}
 .hero-punch{display:block;white-space:nowrap}   /* "0 coffees. Ever." always starts its own line, on every width */
-.hero-rule{width:100%;height:1px;margin:0;background:#FFFFFF;opacity:0;transition:opacity .5s ease}
+.hero-rule{width:100%;height:1px;margin:0;background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 100%);opacity:0;transition:opacity .5s ease}   /* fades out to the right */
 .hero-sub{margin:0;font:300 17px/normal var(--font-text);letter-spacing:0;white-space:pre-wrap;color:#FFFFFF;text-shadow:none;opacity:0;transition:opacity .5s ease}   /* no shadow on the small text (it would otherwise inherit the hero's) */
 .hero.typed .hero-rule,.hero.typed .hero-sub{opacity:1}
 /* the looping proof line: one item at a time on one line; the caret (an inline block) keeps the line's height even when the text is empty,
