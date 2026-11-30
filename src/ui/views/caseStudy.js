@@ -31,7 +31,7 @@ const caseBody = (c, L) => `${c.opener ? caseOpener(c.opener) : ""}
   ${caseStats(c, L)}
   <div class="cs-body">
     ${caseMenu(c, L)}
-    <div class="cs-content">${c.sections.map((s) => caseSection(s, L)).join("")}</div>
+    <div class="cs-content">${c.sections.map((s, i) => caseSection(s, L, i + 1)).join("")}</div>
   </div>`;
 
 export default (c) => ({

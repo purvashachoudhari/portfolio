@@ -6,13 +6,13 @@
    hero:     the chat cover (src/components/case/ChatCover.js): the exported cover frame (the laptop on the tint) and the
              "said no one ever" thread over it (chat: messages from "them" = left, white, then "me" = right, accent, then
              the caption). The Work card shows the same cover with only the typing dots, and morphs into it. about: the title + paragraph under it. meta: the four columns
-             (chips: true shows the values as chips, Chip.js).
+             (each value on its own line).
    glance:   the three "at a glance" cards. numbers: the key numbers row.
-   sections: Situation / Task / Action / Result. menu = the side-menu label, also shown in caps above the heading;
-             heading = the title.
-             blocks run 64 px apart; attach: true puts a block 32 px under the item before it (the heading, or the
-             block above) instead. Every block can carry a
-             title (a group subheading), a lead paragraph, its content (one of the kinds below) and a why note.
+   sections: Situation / Task / Action / Result, each under a SectionHeading (src/ui/case/parts.js): its number (01…,
+             from the order), menu = the side-menu label, also the label over the title, heading = the title.
+             blocks run 64 px apart; attach: true puts a block 20 px under the item before it (the heading, or the
+             block above) instead. Every block can carry a title and a lead (its Subheading: the title with the
+             accent bar, the lead the one-liner under it), its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
              insights { arrival, pinAt, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
                                                            arrival: "sequential" = they arrive one by one on scroll,
@@ -24,10 +24,10 @@
                                                            the carried-over chips (src/components/case/CompetitorAnalysis.js)
              screens  { images: [...] }                   screenshots sliding sideways in a loop (Marquee.js)
              tasks    { arrival, pin, pinAt, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival and
-                                                           pinAt as insights; pin: "section" pins the section's label,
-                                                           heading and the block's lead with the cards
+                                                           pinAt as insights; pin: "section" pins the section heading
+                                                           and the block's subheading with the cards
              image    { image }                           one wide picture
-             action   { num, title, media, problem, solution }   screen recording (or image) + problem / solution / why
+             action   { title, lead, media, problem, solution }   its subheading, the screen recording (or image), then problem / solution / why
                                                            in a row; media: an image, or { type: "video", src, poster?,
                                                            alt, width, height } (src/components/case/CaseMedia.js)
              results  { items: [{ value, text }] }       a big number and what it means
@@ -55,10 +55,10 @@ export default {
     text: "A B2B time-tracking platform. I redesigned onboarding, first-run guidance and the dashboard to turn sign-ups into active users."
   },
   meta: [
-    { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics", "Amplitude"], chips: true },
+    { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics", "Amplitude"] },
     { label: "Timeline", value: ["6 weeks"] },
-    { label: "Team", value: ["Product owner", "Project manager", "Growth lead", "Design intern", "2 developers"], chips: true },
-    { label: "Role", value: ["UX research & audit", "Data-driven prioritisation", "Interaction design"], chips: true }
+    { label: "Team", value: ["Product owner", "Project manager", "Growth lead", "Design intern", "2 developers"] },
+    { label: "Role", value: ["UX research & audit", "Data-driven prioritisation", "Interaction design"] }
   ],
 
   glance: [
@@ -117,7 +117,7 @@ export default {
     {
       id: "task", menu: "Task", heading: "Areas of improvement",
       blocks: [
-        { kind: "tasks", attach: true, arrival: "sequential", pin: "section", pinAt: "top", lead: "I mapped each problem to the business goal it was blocking.",
+        { kind: "tasks", attach: true, arrival: "sequential", pin: "section", pinAt: "top", title: "Three main things", lead: "I mapped each problem to the business goal it was blocking.",
           items: [
             { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
               whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },
@@ -133,17 +133,17 @@ export default {
     {
       id: "action", menu: "Action", heading: "Design solutions",
       blocks: [
-        { kind: "action", attach: true, num: "01", title: "Onboarding flow",
+        { kind: "action", attach: true, title: "Onboarding Flow", lead: "Broke a long sign-up into short steps, so managers finish setup in one go.",
           media: { type: "video", src: `${IMG}/onboarding.mp4`, alt: "The redesigned onboarding flow", width: 2006, height: 1378 },
           problem: "High drop-off during setup (sign-up and adding members), caused by complexity and a lack of trust.",
           solution: "Broke setup into clear sequential steps (progressive disclosure). After sign-up, a loading screen with a progress indicator shows the system is working (visibility of system status), so users don't give up before the dashboard.",
           why: "Showing one step at a time lowers effort and builds trust, and the progress screen reassures users the system is working, so they don't abandon setup at the last moment." },
-        { kind: "action", num: "02", title: "Tool tips",
+        { kind: "action", title: "Tool tips", lead: "Short tips in context that show first-time users what to do next.",
           media: { type: "video", src: `${IMG}/tool-tips.mp4`, alt: "Contextual tool tips on the dashboard", width: 2006, height: 1378 },
           problem: "New managers felt lost on a full dashboard and left right away (low time-to-value).",
           solution: "Contextual tool tips across the platform act as a quick guide to the main areas, for an easy start.",
           why: "Help that appears in context, right when it's needed, teaches faster than a manual and gets managers to their first useful insight sooner." },
-        { kind: "action", num: "03", title: "Dashboard redesign",
+        { kind: "action", title: "Dashboard re-design", lead: "The dashboard now leads with the numbers managers check every day, and one colour means one thing.",
           media: { type: "video", src: `${IMG}/dashboard.mp4`, alt: "The redesigned dashboard", width: 2006, height: 1378 },
           problem: "The dashboard was visually overwhelming, so managers struggled to pull out key information quickly.",
           solution: "A new design-system look, with the visual hierarchy rebuilt so the most important KPIs come first.",

@@ -13,5 +13,8 @@
    if it still doesn't fit */
 .chat-cover .chat{position:absolute;z-index:1;left:calc(269 * var(--u));top:calc(103 * var(--u));
   width:min(max(calc(906 * var(--u)),calc(760 * var(--chat-u))),calc(100% - 285 * var(--u)))}
+/* the card's caption: the cover's 14 px scaled by the card's size against the 1200 px cover (14 / (1200 / 1440) = 16.8
+   Figma px), not under 8 px */
+.chat-cover--card .chat > .chat-caption{font-size:max(8px,calc(16.8 * var(--u)))}
 /* the card: no lift shadow on hover (it lifts like the others) */
 .card--link:hover .card-img.chat-cover,.card--link:focus-visible .card-img.chat-cover{box-shadow:none}

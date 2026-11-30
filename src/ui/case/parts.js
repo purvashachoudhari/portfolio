@@ -5,6 +5,14 @@ export const lines = (v) => v.map(esc).join("<br>");
 export const label = (text, mod = "") => `<p class="cs-label${mod ? ` cs-label--${mod}` : ""}">${esc(text)}</p>`;
 export const card = (inner, mod = "") => `<div class="cs-card${mod ? ` cs-card--${mod}` : ""}">${inner}</div>`;
 
+/* SectionHeading (Figma 3133:12546 style A): the big index number (01…), then the label (the menu name) over the title,
+   their bottoms lined up. n: the section's place, from 1 */
+export const sectionHeading = (s, n) => `<header class="cs-head"><p class="cs-index" aria-hidden="true">${String(n).padStart(2, "0")}</p>` +
+  `<div class="cs-head-text"><p class="cs-lap">${esc(s.menu)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></div></header>`;
+/* Subheading: the accent bar and the title, with an optional one-line body under it (either may be left out) */
+export const subheading = (title, body) => (title || body) ? `<div class="cs-sub">${title ? `<h3 class="cs-sub-title">${esc(title)}</h3>` : ""}` +
+  `${body ? `<p class="cs-sub-body">${esc(body)}</p>` : ""}</div>` : "";
+
 /* WhyNote: the white speech bubble with the upright "Why" sticker (labels.why can rename it; "Why" by default) */
 export const whyNote = (text, L) => (text ? `<aside class="cs-why"><div class="cs-why-bubble"><span class="cs-sticker">${esc(L.why || "Why")}</span><p>${esc(text)}</p></div></aside>` : "");
 

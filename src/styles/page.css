@@ -57,9 +57,9 @@
 
 /* ---------- Chip (Figma 1025:131) ---------- */
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7.6px}
-.chip{display:inline-flex;padding:5.7px 13.3px;border:1px solid var(--brand-blue);border-radius:999px;font:var(--type-small);color:var(--brand-blue);white-space:nowrap}
+.chip{display:inline-flex;padding:5.7px 13.3px;border:1px solid var(--navy);border-radius:999px;font:var(--type-small);color:var(--navy);white-space:nowrap}   /* the ink of the card titles */
 .chip--link{text-decoration:none;transition:background-color .15s,color .15s}
-.chip--link:hover{background:var(--brand-blue);color:#FFFFFF}
+.chip--link:hover{background:var(--navy);color:#FFFFFF}
 
 /* ---------- Work (Figma 1025:192): 2 columns of Project Cards ---------- */
 .work-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 40px}
@@ -82,16 +82,17 @@
    --c-shadow (the accent chat bubble's shadow) */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
   --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
-  --c-chip-bg:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-chip-*: the case's Chip (Chip.css) */
+  --c-shade:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-shade: the light shade of the accent (chips, section numbers); --c-chip-fg: chip text */
 /* the other cases' themes live in src/styles/cases/<case>.css */
 /* the case type scale: every case study's text uses one of these (font:var(--cs-type-…)), never a size of its own.
    On [data-case], so the page and its header (the case title in the band) both have them. Under 768 px the display
    sizes, subheadings, titles and body step down; labels, captions and chips stay */
 [data-case]{
-  --cs-fs-title:46px;--cs-fs-section:32px;--cs-fs-sub:24px;--cs-fs-card:28px;--cs-fs-feature:20px;--cs-fs-metric:34px;
-  --cs-fs-body:17px;--cs-fs-card-body:16px;
-  --cs-type-title:400 var(--cs-fs-title)/1.05 var(--font-display);     --cs-type-title-ls:-0.02em;   /* the case title */
-  --cs-type-section:400 var(--cs-fs-section)/1.15 var(--font-display);                               /* Situation, Task… */
+  --cs-fs-index:88px;--cs-fs-section:40px;--cs-fs-sub:24px;--cs-fs-card:28px;--cs-fs-feature:20px;--cs-fs-metric:34px;
+  --cs-fs-body:18px;--cs-fs-card-body:16px;
+  --cs-type-index:400 var(--cs-fs-index)/1.09 var(--font-display);     --cs-type-index-ls:-0.04em;   /* 01, 02… */
+  --cs-type-section:400 var(--cs-fs-section)/1.1 var(--font-display);  --cs-type-section-ls:-0.02em; /* the section title */
+  --cs-type-section-label:600 15px/1.1 var(--font-text);                                             /* Situation, Task… */
   --cs-type-sub:600 var(--cs-fs-sub)/1.25 var(--font-text);                                          /* Research insights… */
   --cs-type-card:400 var(--cs-fs-card)/1.1 var(--font-display);                                      /* insight / competitor card titles */
   --cs-type-feature:600 var(--cs-fs-feature)/1.3 var(--font-text);                                   /* feature / step titles */
@@ -103,11 +104,9 @@
   --cs-type-caption:400 14px/1.5 var(--font-text);                                                   /* captions, meta */
   --cs-type-chip:500 13px/normal var(--font-text)}                                                   /* Chip.css */
 @media (max-width:767px){
-  [data-case]{--cs-fs-title:34px;--cs-fs-section:26px;--cs-fs-sub:20px;--cs-fs-card:22px;--cs-fs-feature:18px;--cs-fs-metric:28px;
+  [data-case]{--cs-fs-index:60px;--cs-fs-section:28px;--cs-fs-sub:20px;--cs-fs-card:22px;--cs-fs-feature:18px;--cs-fs-metric:28px;
     --cs-fs-body:16px;--cs-fs-card-body:15px}
 }
-/* the case title in the header band takes the case scale while a case is open (caseStudy.js sets data-case on the shell) */
-.shell[data-case] .page-title{font:var(--cs-type-title);letter-spacing:var(--cs-type-title-ls)}
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
 /* the template's spacing, from the Figma frame. Every case study shares it; change it here, not on single elements */
@@ -118,10 +117,9 @@
   --cs-body-gap:80px;       /* side menu → content */
   --cs-content-gap:120px;   /* section → section (80 on phones) */
   --cs-section-gap:64px;    /* block → block inside a section */
-  --cs-attach-gap:32px;     /* section title → its content (attach: true) */
+  --cs-attach-gap:20px;     /* section heading → its content (attach: true) */
   --cs-block-gap:24px;      /* group → its why note */
-  --cs-group-gap:20px;      /* subheading → content (every group) */
-  --cs-group-gap-lead:24px; /* lead paragraph → content */
+  --cs-group-gap:24px;      /* subheading (+ its body) → content (every group) */
   --cs-action-gap:20px;     /* action: title → screenshot → problem / solution / why row */
   --cs-card-pad:22px;--cs-card-pad-outline:24px;--cs-card-gap:10px;
   --cs-row-gap:16px;--cs-grid-gap:20px;--cs-action-row-gap:14px;--cs-lead-row-gap:32px;
@@ -138,8 +136,8 @@
 .cs-meta{display:grid;grid-template-columns:var(--cs-meta-cols,340px repeat(4,minmax(0,1fr)));gap:24px 40px}
 .cs-about h2{margin-bottom:7.6px;font:var(--cs-type-sub);color:var(--c-ink)}
 .cs-about p{font:var(--cs-type-body);color:var(--c-body)}
-.cs-meta-item h3{margin-bottom:8px;font:var(--cs-type-label);color:var(--c-acc)}
-.cs-meta-item p{font:var(--cs-type-caption);color:var(--c-body)}
+.cs-meta-item h3{margin-bottom:12px;font:var(--cs-type-label);color:var(--c-acc)}
+.cs-meta-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;font:var(--cs-type-body);color:var(--c-body)}
 
 @keyframes cs-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
 
@@ -181,15 +179,21 @@
 /* sections: 120 apart (80 on phones); blocks 64 apart inside (an attached block sits 32 under the heading); a block's why note 24 below it */
 .cs-content{min-width:0;display:flex;flex-direction:column;gap:var(--cs-content-gap)}
 .cs-section{display:flex;flex-direction:column;gap:var(--cs-section-gap);scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
-.cs-head{display:flex;flex-direction:column;gap:5.7px}
-.cs-head::after{content:"";height:1px;background:color-mix(in srgb,var(--c-ink) 90%,transparent)}
-.cs-lap{font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
-.cs-title{font:var(--cs-type-section);color:var(--c-ink);outline:none}
+/* SectionHeading (parts.js; Figma style A): the index number in the accent's light shade, then the label over the
+   title, the text's bottom 10 px up so the title sits on the number's baseline */
+.cs-head{display:flex;align-items:flex-end;gap:20px}
+.cs-index{flex:none;font:var(--cs-type-index);letter-spacing:var(--cs-type-index-ls);color:var(--c-shade,var(--c-tint))}
+.cs-head-text{min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+.cs-lap{font:var(--cs-type-section-label);color:var(--c-acc)}
+.cs-title{font:var(--cs-type-section);letter-spacing:var(--cs-type-section-ls);color:var(--c-ink);outline:none}
 .cs-block{display:flex;flex-direction:column;gap:var(--cs-block-gap)}
 .cs-block.is-attached{margin-top:calc(var(--cs-attach-gap) - var(--cs-section-gap))}   /* attach-gap under the item before it */
 .cs-group{display:flex;flex-direction:column;gap:var(--cs-group-gap)}
-.cs-group--lead{gap:var(--cs-group-gap-lead)}
-.cs-group-title{font:var(--cs-type-sub);color:var(--c-ink)}
+/* Subheading (parts.js): a 4 × 24 accent bar, 12 px, the title; its one-line body 4 px under it */
+.cs-sub{display:flex;flex-direction:column;gap:4px}
+.cs-sub-title{display:flex;align-items:center;gap:12px;font:var(--cs-type-sub);color:var(--c-ink)}
+.cs-sub-title::before{content:"";flex:none;width:4px;height:24px;border-radius:2px;background:var(--c-acc)}
+.cs-sub-body{font:var(--cs-type-body);color:var(--c-body)}
 .cs-lead{font:var(--cs-type-body);color:var(--c-body)}
 .cs-lead-row{display:flex;gap:var(--cs-lead-row-gap);align-items:flex-start}
 .cs-lead-row .cs-lead{flex:1 1 0;min-width:0}
@@ -209,7 +213,6 @@
 
 /* an action: number + title, the screenshot, then problem / what I designed / why in a row of three */
 .cs-block--action .cs-group{gap:var(--cs-action-gap)}
-.cs-action-title{display:flex;align-items:center;gap:12px;font:var(--cs-type-feature);color:var(--c-ink)}
 .cs-row--action{gap:var(--cs-action-row-gap)}
 /* problem / what I designed / why: all three as tall as the tallest, tops aligned (the why bubble fills its column) */
 .cs-row--action{align-items:stretch}
@@ -693,8 +696,8 @@
 /* ---------- page ⇄ page (shell.js swap): the old content fades out in a layer pinned where it was on screen ---------- */
 .page-ghost{position:absolute;left:0;right:0;bottom:0;z-index:1;overflow:hidden;pointer-events:none}
 .page-ghost>.page{position:absolute;box-sizing:border-box;max-width:none;margin:0;padding:0}
-/* the card ⇄ cover morph's flying copy (shell.js fly): above the fading content, under the sticky header (z-index 50) */
-.is-flying{position:absolute;z-index:40;box-sizing:border-box;margin:0;transform:none;transition:none;pointer-events:none}
+/* the card ⇄ cover morph's flying cover (shell.js fly): above the fading content, under the sticky header (z-index 50) */
+.is-flying{position:fixed;z-index:40;box-sizing:border-box;margin:0;transform:none;transition:none;pointer-events:none}   /* fixed: to the shell (it has will-change: transform) */
 @media (prefers-reduced-motion: reduce){
   .shell,.shell-head{transition:none}
   .card-img,.cs-menu a,.chip--link,.btn{transition:none}

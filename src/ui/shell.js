@@ -18,13 +18,14 @@ import playgroundView from "./views/playground.js";
      enter(route)    island → page: the hero title slides out left and the nav out right; the sheet rises; near the top
                      the page title slides in from the left and the nav from the right. Covered: the island's loop pauses (ui.covered)
      leave(resume)   page → island: the exact reverse; resume() restarts the island loop before the sheet drops
-     swap(from, to)  page → page: the title rolls in its one-line frame (up when moving right in the nav, down when moving left),
-                     the content crossfades; the nav stays put (only its highlight glides). Work card ⇄ case cover morphs:
-                     the cover flies out of the card (450 ms) and back into it (300 ms; the Work page shows at once, at its
-                     old scroll, and the case page fades off it)
-                     Into / out of a case study, its round back button grows in / shrinks away left of the title
+     swap(from, to)  page → page: the title rolls straight up or down in its one-line frame (up when moving right in the nav,
+                     down when moving left); the content crossfades; the nav stays put (only its highlight glides).
+                     Into / out of a case study, the round back button's slot opens before the roll (then the arrow pops
+                     in) or closes after the arrow fades (then the roll), so the title never moves sideways while it rolls.
+                     Work card ⇄ case cover: only the cover travels (450 ms out of the card, 300 ms back into it, the
+                     Work page at its old scroll first); the rest of each page fades out before and in after
      show(route)     direct load of a page: no animation
-   prefers-reduced-motion: every one of these is a 150ms fade (back from a case study to Work: no animation). */
+   prefers-reduced-motion: island ⇄ page is a 150ms fade; page → page is instant. */
 const html = document.documentElement;
 const shell = document.getElementById("shell");
 shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-row"><div class="title-frame"></div></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
@@ -115,16 +116,12 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented || ui.modal || shell.hidden || shell.inert) return;
   if (ui.page === "case") { e.preventDefault(); backToWork(); }
 });
-/* show / hide it for a route; animated: it grows from nothing (so the title glides right to make room) or shrinks away */
+/* show / hide it for a route, at once (page loads, island ⇄ page, reduced motion); page ⇄ page animates it in titleSwap */
 const BACK_W = 48, ROW_GAP = 16;
-function setBack(route, animate) {
-  const want = route?.name === "case", has = back.isConnected;
-  if (want === has) return null;
-  if (want) row.prepend(back);
-  if (!animate) { if (!want) back.remove(); return null; }
-  const shut = { width: "0px", marginRight: `${-ROW_GAP}px`, opacity: 0 }, open = { width: `${BACK_W}px`, marginRight: "0px", opacity: 1 };
-  const a = back.animate(want ? [shut, open] : [open, shut], { duration: T.roll, easing: EASE_OUT, fill: "forwards" });
-  return finished(a).then(() => { a.cancel(); if (!want) back.remove(); });
+function setBack(route) {
+  const want = route?.name === "case";
+  if (want && !back.isConnected) row.prepend(back);
+  if (!want) back.remove();
 }
 
 /* the island's own elements go inert while a page is up (and the page while the island is) */
@@ -206,14 +203,14 @@ async function pillsIn() {
 
 /* ---------- island ⇄ page ---------- */
 export function show(route) {
-  const v = render(route); setTitle(v); setBack(route, false); shownPath = route.path;
+  const v = render(route); setTitle(v); setBack(route); shownPath = route.path;
   shell.hidden = false; shell.inert = false;
   ui.page = route.name; ui.covered = true;
   pageMode(true); navOnBand(true); hudOff(true); relayout(); shade();
 }
 
 export async function enter(route) {
-  const v = render(route); setTitle(v); setBack(route, false); shownPath = route.path;
+  const v = render(route); setTitle(v); setBack(route); shownPath = route.path;
   ui.page = route.name; ui.covered = false;
 
   if (reduce) {
@@ -273,7 +270,7 @@ export async function leave(resumeIsland) {
     await Promise.all([slidePair(hero, null, EASE_OUT), pillsIn()]);
   }
   unpark(hero); unpark(nav); unpark(row);
-  cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null, false);
+  cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
   ui.page = null;
 }
 
@@ -292,20 +289,20 @@ function allBut(root, keep) {
   return out;
 }
 
-/* the shared cover flies from where it was (from: its rect and corner radius) to where it is now: a copy of it, laid
-   over the page under the header, resized (not scaled) frame by frame from one box to the other, so what's inside keeps
-   its proportions and places (a cover's laptop and chat bubble just get bigger). The real one waits hidden underneath */
-function fly(el, from, { duration, easing }) {
-  const s = shell.getBoundingClientRect(), to = el.getBoundingClientRect();
-  const copy = el.cloneNode(true);
-  copy.querySelectorAll("video").forEach((v) => v.remove());   // the poster stands in for a video cover
-  copy.removeAttribute("tabindex"); copy.setAttribute("aria-hidden", "true"); copy.inert = true;
-  copy.classList.add("is-flying"); copy.style.margin = "0";   // e.g. the full-width cover's negative side margins
-  const box = (r, radius) => ({ left: `${r.left - s.left}px`, top: `${r.top - s.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius });
-  shell.append(copy);
-  el.style.visibility = "hidden";
-  return finished(play(copy, [box(from.rect, from.radius), box(to, getComputedStyle(el).borderRadius)], { duration, easing }))
-    .then(() => { copy.remove(); el.style.visibility = ""; });
+/* the shared cover flies from where it was (from: its rect and corner radius) to its place on the new page: the element
+   itself (so what plays in it, the chat cover's loop or the ETC video, carries on), lifted over the page under the
+   header and resized (not scaled) frame by frame from one box to the other, so what's inside keeps its proportions and
+   places (a cover's laptop and bubbles just get bigger). Its corners ease between the two radii. A placeholder of its
+   final size holds its place in the layout meanwhile. delay: it waits at from until then */
+function fly(el, from, { duration, easing, delay = 0 }) {
+  const s = shell.getBoundingClientRect(), to = el.getBoundingClientRect(), radius = getComputedStyle(el).borderRadius;
+  const hold = document.createElement("div");
+  hold.style.cssText = `flex:none;width:${to.width}px;height:${to.height}px`;
+  el.before(hold);
+  el.classList.add("is-flying");
+  const box = (r, br) => ({ left: `${r.left - s.left}px`, top: `${r.top - s.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: br });
+  const a = play(el, [box(from.rect, from.radius), box(to, radius)], { duration, easing, delay });
+  return finished(a).then(() => { a.cancel(); el.classList.remove("is-flying"); hold.remove(); });
 }
 
 /* the old content moves into a fixed layer, exactly where it was on screen, and fades out over the new one */
@@ -322,7 +319,8 @@ function ghostOf(el) {
   return layer;
 }
 
-/* the title rolls inside its one-line frame in the band: dir 1 = up (old out the top, new in from below), -1 = down */
+/* the title rolls inside its one-line frame in the band, straight up or down (translateY + opacity, nothing sideways):
+   dir 1 = up (old out the top, new in from below), -1 = down */
 async function roll(v, dir) {
   const old = pageTitle(), next = titleEl(v);
   const oldH = frame.offsetHeight;
@@ -331,34 +329,50 @@ async function roll(v, dir) {
   const newH = next.offsetHeight, H = Math.max(oldH, newH);
   const opts = { duration: T.roll, easing: EASE_OUT };
   await Promise.all([
-    old && finished(play(old, [{ transform: "translateY(0)" }, { transform: `translateY(${-dir * H}px)` }], opts)),
-    finished(play(next, [{ transform: `translateY(${dir * H}px)` }, { transform: "translateY(0)" }], opts)),
+    old && finished(play(old, [{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${-dir * H}px)`, opacity: 0 }], opts)),
+    finished(play(next, [{ transform: `translateY(${dir * H}px)`, opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], opts)),
     finished(play(frame, [{ height: `${oldH}px` }, { height: `${newH}px` }], opts))
   ]);
   old?.remove(); next.getAnimations().forEach((a) => a.cancel()); frame.getAnimations().forEach((a) => a.cancel());
   frame.classList.remove("rolling");
 }
 
+/* the back button's slot opens / closes (the title glides sideways only here, never while it rolls), and the arrow
+   in it pops in / fades out */
+const slot = (open) => finished(play(back, [{ width: "0px", marginRight: `${-ROW_GAP}px` }, { width: `${BACK_W}px`, marginRight: "0px" }],
+  { duration: T.slot, easing: EASE_OUT, direction: open ? "normal" : "reverse" }));
+const arrow = (show, delay = 0) => finished(play(back, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
+  { duration: T.slot, easing: EASE_OUT, delay, direction: show ? "normal" : "reverse" }));
+const settle = () => back.getAnimations().forEach((a) => a.cancel());
+
+/* page ⇄ page in the band. Into a case study: the slot opens (arrow hidden), the title rolls, then the arrow pops in.
+   Out of one: the arrow fades, the slot closes, then the title rolls. Otherwise just the roll */
+async function titleSwap(v, from, to) {
+  const dir = ORDER[to.name] >= ORDER[from.name] ? 1 : -1;
+  const want = to.name === "case", has = back.isConnected;
+  if (has && !want) {
+    await arrow(false); settle(); back.style.opacity = "0";
+    await slot(false); back.remove(); settle(); back.style.opacity = "";
+  } else if (want && !has) {
+    back.style.opacity = "0"; row.prepend(back);
+    await slot(true); settle();
+  }
+  await roll(v, dir);
+  if (want && !has) { const shown = arrow(true, T.arrowAfter); back.style.opacity = ""; await shown; settle(); }
+}
+
 export async function swap(from, to, { pop = false } = {}) {
   remember();
   const y = pop ? scrollMem.get(to.path) || 0 : 0;
+
+  if (reduce) {   // reduced motion: straight there
+    const v = render(to); setTitle(v); setBack(to); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
+    return focusTitle();
+  }
+
   /* the work card ⇄ case cover pair, if this is that kind of move; back = cover → card */
   const slug = from.name === "case" && to.name === "work" ? from.slug : from.name === "work" && to.name === "case" ? to.slug : null;
   const backToCard = slug && from.name === "case";
-
-  if (reduce && backToCard) {   // reduced motion, back to Work: straight there
-    const v = render(to); setTitle(v); setBack(to, false); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
-    return focusTitle();
-  }
-  if (reduce) {
-    const half = { duration: T.reduced / 2 };
-    await Promise.all([row, page].map((el) => finished(play(el, [{ opacity: 1 }, { opacity: 0 }], half))));
-    const v = render(to); setTitle(v); setBack(to, false); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
-    await Promise.all([row, page].map((el) => { el.getAnimations().forEach((a) => a.cancel()); return finished(play(el, [{ opacity: 0 }, { opacity: 1 }], half)); }));
-    [row, page].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-    return focusTitle();
-  }
-
   const oldShared = slug && sharedEl(from, slug);
   const a = oldShared && { rect: oldShared.getBoundingClientRect(), radius: getComputedStyle(oldShared).borderRadius };
 
@@ -373,17 +387,20 @@ export async function swap(from, to, { pop = false } = {}) {
   const v = render(to); shownPath = to.path; ui.page = to.name;
   scroller.scrollTop = y; shade();
   const newShared = slug && sharedEl(to, slug);
-  /* back to the card: the Work page is there at once and the case page fades off it (no dip through the background);
-     otherwise the two crossfade */
-  const fadeIn = backToCard ? [] : allBut(content, newShared);
-  const opts = { duration: backToCard ? T.back : T.swap, easing: "ease" };
-  const jobs = [
-    roll(v, ORDER[to.name] >= ORDER[from.name] ? 1 : -1),
-    setBack(to, true),
-    finished(play(ghost, [{ opacity: 1 }, { opacity: 0 }], opts)),
-    ...fadeIn.map((el) => finished(play(el, [{ opacity: 0 }, { opacity: 1 }], opts)))
-  ];
-  if (newShared && a) jobs.push(fly(newShared, a, backToCard ? { duration: T.back, easing: EASE_BACK } : { duration: T.shared, easing: "ease-in-out" }));
+  const fadeIn = allBut(content, newShared);
+  const fade = (el, from, to, o) => finished(play(el, [{ opacity: from }, { opacity: to }], { easing: "ease", ...o }));
+  const jobs = [titleSwap(v, from, to)];
+  if (newShared && a) {
+    /* only the cover travels. Into the case: the Work page around the card fades quickly while the cover flies, then
+       the case page fades in under it. Back: the case page fades off the cover, then the cover flies into the card,
+       then the Work page fades in around it */
+    const [flight, rest] = backToCard
+      ? [{ duration: T.back, easing: EASE_BACK, delay: T.leave }, { duration: T.leave, delay: T.leave + T.back }]
+      : [{ duration: T.shared, easing: "ease-in-out" }, { duration: T.swap, delay: T.shared }];
+    jobs.push(fly(newShared, a, flight), fade(ghost, 1, 0, { duration: T.leave }), ...fadeIn.map((el) => fade(el, 0, 1, rest)));
+  } else {
+    jobs.push(fade(ghost, 1, 0, { duration: T.swap }), ...fadeIn.map((el) => fade(el, 0, 1, { duration: T.swap })));
+  }
   await Promise.all(jobs);
   ghost.remove();
   fadeIn.forEach((el) => el.getAnimations().forEach((x) => x.cancel()));

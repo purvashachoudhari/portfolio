@@ -1,6 +1,7 @@
 import { esc } from "../../ui/html.js";
 import { arrivalRow } from "./ArrivalRow.js";
 import { chip } from "./Chip.js";
+import { subheading } from "../../ui/case/parts.js";
 import "./InsightCards.css";
 
 /* InsightCards: the numbered cards in a row (Figma "Card row", 3236:35437), in an ArrivalRow (ArrivalRow.js: the row,
@@ -10,7 +11,7 @@ import "./InsightCards.css";
    with the cards. The number (01, 02…) comes from the order; a heading's parts go on their own lines (a <br> between);
    a card carries a paragraph (text) or a bullet list (points). */
 export const insightCards = (b) => arrivalRow({
-  head: b.title ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : "",
+  head: subheading(b.title, b.lead),
   arrival: b.arrival,
   pinAt: b.pinAt,
   cards: b.items.map((i, n) => `<div class="ic-card">

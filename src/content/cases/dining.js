@@ -35,10 +35,10 @@ export default {
     text: "Academic project at Karnavati University. Our team added pre-ordering, a token pickup system and live food availability to the university app, so students could skip the food court queue."
   },
   meta: [
-    { label: "Tools", value: ["Figma", "Miro", "Adobe suite"], chips: true },
+    { label: "Tools", value: ["Figma", "Miro", "Adobe suite"] },
     { label: "Timeline", value: ["3 weeks"] },
     { label: "Team", value: ["Project manager", "UX designer", "Visual designer", "Development lead"] },
-    { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"], chips: true }
+    { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"] }
   ],
 
   opener: {
