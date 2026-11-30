@@ -8,20 +8,22 @@ import { HERO } from "../content/hero.js";
 const TYPE_TITLE_MS = 35;               // per title character
 
 $("heroGreeting").textContent = HERO.greeting;
-$("heroTitleSr").textContent = HERO.title.join(" ");
+$("heroTitleSr").textContent = `${HERO.title.lead} ${HERO.title.punch}`;
 $("heroSub").textContent = HERO.proof.join("  ·  ");
 
-/* split text into invisible character spans, a line break between parts; returns them in typing order */
-function chars(el, parts) {
-  const out = [];
-  parts.forEach((text, i) => {
-    if (i) el.appendChild(document.createElement("br"));
-    for (const ch of text) { const s = document.createElement("span"); s.className = "ch"; s.textContent = ch; el.appendChild(s); out.push(s); }
-  });
+/* split text into invisible character spans, appended to el; returns them in typing order */
+function chars(el, text, out = []) {
+  for (const ch of text) { const s = document.createElement("span"); s.className = "ch"; s.textContent = ch; el.appendChild(s); out.push(s); }
   return out;
 }
+/* the title: the lead wraps naturally, then the punch on its own unbreakable line (.hero-punch is display:block, nowrap) */
+function titleChars(el, { lead, punch }) {
+  const out = chars(el, lead);
+  const p = document.createElement("span"); p.className = "hero-punch"; el.appendChild(p);
+  return chars(p, punch, out);
+}
 const hero = document.querySelector(".hero");
-const title = chars($("heroTitle"), HERO.title);
+const title = titleChars($("heroTitle"), HERO.title);
 const caret = document.createElement("span"); caret.className = "caret";
 
 let t0 = null, done = false;

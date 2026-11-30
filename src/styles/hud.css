@@ -93,6 +93,7 @@
 .hero{display:flex;flex-direction:column;gap:16px;transform:translateY(var(--hero-shift));width:585px;max-width:min(585px,calc(100vw - var(--frame-left) - var(--frame-right) - 310px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
 .hero-greeting{margin:0;font:400 clamp(15px,2.667vw,24px)/normal var(--font-text);letter-spacing:0}
 .hero-title{margin:0;font:400 clamp(26px,4.667vw,42px)/normal var(--font-display);letter-spacing:-0.04em}
+.hero-punch{display:block;white-space:nowrap}   /* "0 coffees. Ever." always starts its own line, on every width */
 .hero-rule{width:100%;height:1px;margin:0;background:#FFFFFF;opacity:0;transition:opacity .5s ease}
 .hero-sub{margin:0;font:300 17px/normal var(--font-text);letter-spacing:0;white-space:pre-wrap;color:#FFFFFF;text-shadow:none;opacity:0;transition:opacity .5s ease}   /* no shadow on the small text (it would otherwise inherit the hero's) */
 .hero.typed .hero-rule,.hero.typed .hero-sub{opacity:1}
