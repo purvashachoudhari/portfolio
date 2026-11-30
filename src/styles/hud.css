@@ -2,24 +2,25 @@
 
 /* race watch: bottom right, glass */
 .watch{box-sizing:border-box;height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.watch .v{display:inline-block;text-align:center;font:700 20px 'Archivo',sans-serif;font-variant-numeric:tabular-nums}
+.watch .v{display:inline-block;text-align:center;font:var(--type-h2);font-variant-numeric:tabular-nums}
 /* fixed slots sized for each value's longest format, so the watch never changes width */
 #dist{width:4.4em} #pace,#time{width:2.75em}
 
 /* lap counter: small glass pill just left of the watch */
 .lap{box-sizing:border-box;height:34px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden}
-.lap .k{font:700 11px 'Archivo',sans-serif;letter-spacing:.14em;opacity:.85}
-.lap .n{display:inline-block;font:700 16px 'Archivo',sans-serif;font-variant-numeric:tabular-nums}
+.lap .k{font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);opacity:.85}
+.lap .n{display:inline-block;font:var(--type-body-strong);font-variant-numeric:tabular-nums}
 .lap .n.up{animation:lapUp .32s cubic-bezier(.2,.8,.2,1)}
 .lap .n.down{animation:lapDown .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes lapUp{from{opacity:0;transform:translateY(60%) rotateX(70deg)}to{opacity:1;transform:none}}
 @keyframes lapDown{from{opacity:0;transform:translateY(-60%) rotateX(-70deg)}to{opacity:1;transform:none}}
 
 /* gate pills ("View Work →"): HTML buttons placed in 3D under each banner by src/ui/hud.js (CSS3DRenderer).
-   The nav pill's dark glass. Drawn at 2x CSS size and scaled down in 3D, so the text stays crisp: every px value is doubled */
+   The nav pill's dark glass. Drawn at 2x CSS size and scaled down in 3D, so the text stays crisp: every px value is doubled
+   (the label is body-strong at 2x) */
 .gate-layer{position:fixed;inset:0;z-index:1;pointer-events:none}
 .gate-pill{display:inline-flex;align-items:center;gap:14px;height:84px;padding:0 36px;box-sizing:border-box;border-radius:999px;cursor:pointer;white-space:nowrap;
-  color:#FFFFFF;font:600 30px/1 'Archivo',sans-serif;
+  color:#FFFFFF;font:600 calc(var(--fs-body) * 2)/1 var(--font-text);
   background:rgba(17,17,17,.5);border:2px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(19px);backdrop-filter:blur(19px);}   /* = .nav-pill, at 2x */
 /* hover = the nav pill's hover: a touch of white over the glass */
 .gate-pill:hover,.gate-pill:focus-visible{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),rgba(17,17,17,.5)}
@@ -30,8 +31,9 @@
    world scale (hud.js: a 560 px card is 1.68 avatar heights wide; every card uses that same scale). The box is a clip frame whose left edge is the
    banner's free edge: the card slides out from behind it and stops --standee-gap clear of it (= CARD_GAP in hud.js).
    Card and CTA pill wear the shared .glass-dark surface (base.css). The amber numbers and white labels are large bold
-   text (3:1 needed) */
-.standee-clip{--standee-gap:40px;box-sizing:border-box;padding:0 40px 40px var(--standee-gap);overflow:hidden;pointer-events:none}
+   text (3:1 needed). Type: the scale's tokens times --standee-x (the card's CSS px per design px: the stat-card
+   number, 19 design px, is 60 CSS px): numbers stat-card, labels small, the CTA h3 */
+.standee-clip{--standee-gap:40px;--standee-x:calc(60 / 19);box-sizing:border-box;padding:0 40px 40px var(--standee-gap);overflow:hidden;pointer-events:none}
 /* tucked fully past the clip's left edge (its own width plus the gap) it's "behind" the board.
    Out: 900 ms gentle ease-out, fading in over the first 400 ms. Back: 600 ms ease-in, then hidden */
 .standee-slide{display:flex;flex-direction:column;align-items:flex-start;gap:20px;
@@ -42,18 +44,17 @@
   display:grid;grid-template-columns:max-content max-content;column-gap:32px;row-gap:10px;align-items:center;
   border-radius:20px;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transform:translateZ(0)}   /* crisp text in 3D */
-.standee-num{font:400 60px/1.05 'Archivo Black','Archivo',sans-serif;color:#FFB21E;white-space:nowrap}
-/* the label, one line, centred against the number; every row is the number's height (63 px), so the rows space evenly */
-.standee-txt{display:flex;align-items:center;min-height:63px}
-.standee-label{font:600 46px/1.2 'Archivo',sans-serif;white-space:nowrap}
+.standee-num{font:400 calc(var(--fs-stat-card) * var(--standee-x))/1.2 var(--font-display);color:#FFB21E;white-space:nowrap}
+/* the label, one line, centred against the number; every row is the number's height, so the rows space evenly */
+.standee-txt{display:flex;align-items:center;min-height:calc(var(--fs-stat-card) * var(--standee-x) * 1.2)}
+.standee-label{font:400 calc(var(--fs-small) * var(--standee-x))/1.5 var(--font-text);white-space:nowrap}
 .standee-div{grid-column:1 / -1;width:100%;height:1px;margin:0;border:0;background:rgba(255,255,255,.15)}
-/* a link row (Contact): spans the card on the same two columns; the value is a word, so it's smaller (Figma 16 vs 19 px).
+/* a link row (Contact): spans the card on the same two columns.
    The label then the ↗ arrow, the whole row clickable. As in the pop-up, in proportion to the label: the arrow 0.6×
    its size, a 0.25em gap, white at 80%. Hover / focus: the label underlines, the arrow goes full white and nudges up-right */
 .standee-row{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:center}
 .standee-link{color:#FFFFFF;text-decoration:none;border-radius:14px}
-.standee-link .standee-num{font-size:50px}
-.standee-link .standee-txt{gap:.25em;font-size:46px}
+.standee-link .standee-txt{gap:.25em;font-size:calc(var(--fs-small) * var(--standee-x))}
 .standee-link:hover .standee-label,.standee-link:focus-visible .standee-label{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
 .standee-arrow{flex:none;display:block;width:.6em;height:.6em;color:#FFFFFF;opacity:.8;transition:transform .18s ease-out,opacity .15s}
 .standee-link:hover .standee-arrow,.standee-link:focus-visible .standee-arrow{opacity:1;transform:translate(.083em,-.083em)}
@@ -61,7 +62,7 @@
 .standee-link:focus-visible{outline:3px solid #FFFFFF;outline-offset:8px}
 .standee-clip.near .standee-link{pointer-events:auto}
 .standee-pill{display:inline-flex;align-items:center;gap:24px;min-height:126px;padding:33px 66px;box-sizing:border-box;border-radius:999px;cursor:pointer;
-  font:600 60px/1.2 'Archivo',sans-serif;color:#FFFFFF;text-decoration:none;white-space:nowrap;
+  font:600 calc(var(--fs-h3) * var(--standee-x))/1.4 var(--font-text);color:#FFFFFF;text-decoration:none;white-space:nowrap;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transform:translateZ(0)}
 .standee-pill:hover,.standee-pill:focus-visible{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),rgba(17,17,17,.5)}
 .standee-pill:focus-visible{outline:3px solid #FFFFFF;outline-offset:4px}
@@ -70,7 +71,7 @@
   .standee-slide{transform:none;opacity:0;transition:opacity .2s ease,visibility 0s linear .2s}
   .standee-clip.near .standee-slide{transform:none;opacity:1;transition:opacity .2s ease,visibility 0s}
 }
-.start{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(28,34,48,.86);color:#FFFFFF;font:700 14px 'Archivo',sans-serif;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+.start{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(28,34,48,.86);color:#FFFFFF;font:var(--type-body-strong);transition:opacity .5s;pointer-events:none;white-space:nowrap}
 .start.gone{opacity:0}
 
 /* bottom row: lap pill + watch, bottom right */
@@ -79,23 +80,22 @@
 .stats{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 @media (max-width:820px){
   .bottom{bottom:calc(12px + env(safe-area-inset-bottom))}
-  .watch{gap:14px;padding:0 18px} .watch .v{font-size:15px}
-  .lap{height:30px;padding:0 14px} .lap .n{font-size:14px}
+  .watch{gap:14px;padding:0 18px} .watch .v{font:var(--type-h3)}
+  .lap{height:30px;padding:0 14px}
 }
 
 /* top bar: hero text top left (--nav-top, --frame-left); the inner pages' titles sit at the same spot */
 .top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:var(--top-pad);padding-left:var(--frame-left);padding-top:calc(var(--nav-top) - var(--hero-shift) + env(safe-area-inset-top));pointer-events:none}   /* hero title top = the nav pill top (--nav-top) */
 /* hero: soft, bold white sky-poster type floating on the scene (no box), same in day and night. Figma "Landing — Headline" (3226:35394):
    a 585 px column stacking greeting → title → divider → proof line with a 16 px gap and no other spacing;
-   greeting Archivo 24, title Archivo Black 42 at -0.04em, a 1 px white divider the column's width fading out to the right, proof line Archivo Light 17.
-   Greeting and title are full size from 900 px up and scale down proportionally below it.
+   greeting h2, title display-l (it shrinks below 900 px), a 1 px white divider the column's width fading out to the right, proof line body.
    It stays clear of the nav pill on its right (the pill is ~280 px wide, plus a gap) */
 .hero{display:flex;flex-direction:column;gap:16px;transform:translateY(var(--hero-shift));width:585px;max-width:min(585px,calc(100vw - var(--frame-left) - var(--frame-right) - 310px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
-.hero-greeting{margin:0;font:400 clamp(15px,2.667vw,24px)/normal var(--font-text);letter-spacing:0}
-.hero-title{margin:0;font:400 clamp(26px,4.667vw,42px)/normal var(--font-display);letter-spacing:-0.04em}
+.hero-greeting{margin:0;font:var(--type-h2)}
+.hero-title{margin:0;font:var(--type-display-l);letter-spacing:var(--type-display-l-ls)}
 .hero-punch{display:block;white-space:nowrap}   /* "0 coffees. Ever." always starts its own line, on every width */
 .hero-rule{width:100%;height:1px;margin:0;background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 100%);opacity:0;transition:opacity .5s ease}   /* fades out to the right */
-.hero-sub{margin:0;font:300 17px/normal var(--font-text);letter-spacing:0;white-space:pre-wrap;color:#FFFFFF;text-shadow:none;opacity:0;transition:opacity .5s ease}   /* no shadow on the small text (it would otherwise inherit the hero's) */
+.hero-sub{margin:0;font:var(--type-body);white-space:pre-wrap;color:#FFFFFF;text-shadow:none;opacity:0;transition:opacity .5s ease}   /* no shadow on the small text (it would otherwise inherit the hero's) */
 .hero.typed .hero-rule,.hero.typed .hero-sub{opacity:1}
 /* the looping proof line: one item at a time on one line; the caret (an inline block) keeps the line's height even when the text is empty,
    so nothing below or beside it moves while it types and deletes */
@@ -113,7 +113,6 @@
   .top{flex-direction:column;align-items:stretch;gap:12px;padding-top:calc(var(--top-pad) + env(safe-area-inset-top))}
   .hero{width:auto;max-width:585px}
 }
-@media (max-width:560px){ .hero-sub{font-size:14px} }
 
 /* intro fly-in: the HUD stays hidden, then fades in as the swoop lands (the hero types itself in meanwhile) */
 .watch,.lap{transition:opacity .6s ease}
@@ -157,8 +156,8 @@ html.hud-off .lap,html.hud-off .watch,html.hud-off .story-btn,html.hud-off .stor
 .story::-webkit-scrollbar{width:6px}
 .story::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:3px}
 .story::-webkit-scrollbar-track{background:transparent}
-.story-title{margin:0 0 10px;font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.7)}   /* = .contact-title */
-.story p{margin:0;font:400 14px/1.55 'Archivo',sans-serif;color:rgba(255,255,255,.92)}
+.story-title{margin:0 0 10px;font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);text-transform:uppercase;color:rgba(255,255,255,.7)}   /* = .contact-title */
+.story p{margin:0;font:var(--type-body);color:rgba(255,255,255,.92)}
 .story p+p{margin-top:12px}
 @media (max-width:768px){ .story{left:16px;width:calc(100vw - 32px)} }
 @media (prefers-reduced-motion: reduce){ .story-ico,.story-btn{transition:none} }

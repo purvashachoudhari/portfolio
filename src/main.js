@@ -1,3 +1,4 @@
+import "./styles/typography.css";
 import "./styles/base.css";
 import "./styles/hud.css";
 import "./styles/nav.css";
