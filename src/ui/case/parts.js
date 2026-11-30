@@ -5,8 +5,8 @@ export const lines = (v) => v.map(esc).join("<br>");
 export const label = (text, mod = "") => `<p class="cs-label${mod ? ` cs-label--${mod}` : ""}">${esc(text)}</p>`;
 export const card = (inner, mod = "") => `<div class="cs-card${mod ? ` cs-card--${mod}` : ""}">${inner}</div>`;
 
-/* WhyNote: the white speech bubble with the "Why" sticker (its heading comes from the case's labels.why) */
-export const whyNote = (text, L) => (text ? `<aside class="cs-why"><div class="cs-why-bubble"><span class="cs-sticker">${esc(L.why)}</span><p>${esc(text)}</p></div></aside>` : "");
+/* WhyNote: the white speech bubble with the upright "Why" sticker (labels.why can rename it; "Why" by default) */
+export const whyNote = (text, L) => (text ? `<aside class="cs-why"><div class="cs-why-bubble"><span class="cs-sticker">${esc(L.why || "Why")}</span><p>${esc(text)}</p></div></aside>` : "");
 
 /* a picture at its column's width, scaled down with its own proportions (width / height = the file's pixels) */
 const ratio = (m) => (m.width && m.height ? `style="aspect-ratio:${+m.width} / ${+m.height}"` : "");

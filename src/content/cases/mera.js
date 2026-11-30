@@ -140,5 +140,5 @@ export default {
     }
   ],
 
-  labels: { why: "why?", goal: "Business goal", whyFirst: "Why first", problem: "Problem", solution: "What I designed", menu: "Case study sections", glance: "At a glance" }
+  labels: { why: "Why", goal: "Business goal", whyFirst: "Why first", problem: "Problem", solution: "What I designed", menu: "Case study sections", glance: "At a glance" }
 };

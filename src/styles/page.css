@@ -106,7 +106,9 @@
   --cs-chat-pad:36px 40px;--cs-chat-gap:10px;
   --cs-why-pad:14px 18px;--cs-why-gap:4px;
   padding-top:var(--cs-main-top);padding-bottom:var(--cs-main-bottom)}
-.cs{display:flex;flex-direction:column;gap:var(--cs-part-gap);color:var(--c-ink)}
+/* --case-sticky-gap: the space between the sticky page header and anything that sticks under it on a case page (the
+   side menu, its phone pill row, the pinned research insights), so they all line up */
+.cs{--case-sticky-gap:40px;display:flex;flex-direction:column;gap:var(--cs-part-gap);color:var(--c-ink)}
 .cs p,.cs h2,.cs h3,.cs h4,.cs dl,.cs dd{margin:0}
 
 /* Case Intro: the cover, then the about + four meta columns */
@@ -174,7 +176,7 @@
 
 /* body: the sticky side menu (Figma Case Side Menu) beside the content */
 .cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:var(--cs-body-gap);align-items:start}
-.cs-menu{position:sticky;top:calc(var(--head-h) + 20px);display:flex;flex-direction:column;gap:3.8px}
+.cs-menu{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap));display:flex;flex-direction:column;gap:3.8px}
 .cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:11.3px;border-left:2px solid transparent;border-radius:5.7px;
   font:var(--type-small);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
 .cs-menu a:hover{background:color-mix(in srgb,var(--c-ink) 4%,transparent)}
@@ -183,7 +185,7 @@
 
 /* sections: 140 apart; blocks 72 apart inside (an attached block sits 20 under the heading); a block's why note 24 below it */
 .cs-content{min-width:0;display:flex;flex-direction:column;gap:var(--cs-content-gap)}
-.cs-section{display:flex;flex-direction:column;gap:var(--cs-section-gap);scroll-margin-top:calc(var(--head-h) + 20px)}
+.cs-section{display:flex;flex-direction:column;gap:var(--cs-section-gap);scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
 .cs-head{display:flex;flex-direction:column;gap:5.7px}
 .cs-head::after{content:"";height:1px;background:color-mix(in srgb,var(--c-ink) 90%,transparent)}
 .cs-lap{font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
@@ -221,7 +223,7 @@
 /* the why note (Figma "Why note", style B): a white speech bubble, accent outline, the "why?" sticker, then the reason */
 .cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-why-gap);padding:var(--cs-why-pad);
   border:1px solid color-mix(in srgb,var(--c-acc) 25%,transparent);border-radius:20px 20px 20px 6px;background:var(--c-card)}
-.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--type-h3);color:var(--c-card)}
+.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--type-h3);transform:none;color:var(--c-card)}
 .cs-why-bubble p{font:var(--type-body);color:var(--c-ink)}
 
 /* the bigger labelled cards (cards kind, size: "lg") */
@@ -390,12 +392,12 @@
 @media (max-width:900px){
   .page[data-view="case"]{padding-inline:16px;--cs-part-gap:72px;--cs-content-gap:72px;--cs-body-gap:32px;--cs-chat-pad:28px 20px}
   .cs-body{grid-template-columns:minmax(0,1fr)}
-  .cs-menu{top:var(--head-h);z-index:5;flex-direction:row;gap:8px;margin-inline:-16px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;
+  .cs-menu{top:calc(var(--head-h) + var(--case-sticky-gap));z-index:5;flex-direction:row;gap:8px;margin-inline:-16px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;
     background:var(--c-bg)}
   .cs-menu::-webkit-scrollbar{display:none}
   .cs-menu a{flex:none;height:36px;padding:0 16px;border:1px solid color-mix(in srgb,var(--c-ink) 15%,transparent);border-radius:999px}
   .cs-menu a[aria-current]{border-color:var(--c-ink)}
-  .cs-section{scroll-margin-top:calc(var(--head-h) + 64px)}
+  .cs-section{scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap) + 64px)}   /* + the pill row */
   .cs-row,.cs-lead-row,.cs-screens{flex-direction:column}
   .cs-row > *{flex:none}
   .cs-grid--2{grid-template-columns:minmax(0,1fr)}

@@ -17,9 +17,9 @@
 .ic-text{margin:0;font:var(--type-body);color:var(--c-body)}
 
 /* .is-pinned (the script, wide row): the title and row stick under the page header, at the side menu's height, while
-   the cards arrive; .ic-pin is then taller by the cards' scroll. A card on its way in runs past the column to the right
+   the cards arrive (--case-sticky-gap: page.css); .ic-pin is then taller by the cards' scroll. A card on its way in runs past the column to the right
    (the page's scroller clips it at the screen edge) */
-.ic-pin.is-pinned .ic-stick{position:sticky;top:calc(var(--head-h) + 20px)}
+.ic-pin.is-pinned .ic-stick{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap,40px))}
 .ic-pin.is-pinned .ic-card{will-change:transform,opacity}
 
 /* under 900 px wide (phones, and laptops where the side menu narrows the column): the cards stack */
