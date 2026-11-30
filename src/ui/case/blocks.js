@@ -7,7 +7,7 @@ import { insightCards } from "../../components/case/InsightCards.js";
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
-  insights: (b) => insightCards(b.items),
+  insights: (b) => insightCards(b),
   screens: (b) => `<div class="cs-screens">${b.images.map((m) => media(m, "cs-img cs-img--small")).join("")}</div>`,
   tasks: (b, L) => `<div class="cs-row">${b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
     `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)).join("")}</div>`,
@@ -36,11 +36,13 @@ const KINDS = {
    its why inside the problem / solution row). block() must not add the plain group heading or a second why for them,
    or every case study shows the title twice */
 const OWN_TITLE = new Set(["action"]);
+/* kinds that draw only their own group heading (the insight cards pin it together with their row); their why note stays */
+const OWN_HEADING = new Set(["insights"]);
 
 /* a block: [group: title, lead, content] then its why note. tight: true puts the content 24 px under the title instead of 28 */
 const block = (b, L) => {
   const own = OWN_TITLE.has(b.kind);
-  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}${b.tight ? " cs-group--tight" : ""}">${b.title && !own ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
+  const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}${b.tight ? " cs-group--tight" : ""}">${b.title && !own && !OWN_HEADING.has(b.kind) ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
     `${b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : ""}${KINDS[b.kind](b, L)}</div>`;
   return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${own ? "" : whyNote(b.why, L)}</div>`;
 };

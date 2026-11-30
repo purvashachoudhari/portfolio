@@ -13,7 +13,8 @@
              block above) instead. Every block can carry a
              title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
-             insights { items: [{ source, title, text }] }   numbered cards in one row that slide in on scroll
+             insights { arrival, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
+                                                           arrival: "sequential" = they arrive one by one on scroll
                                                            (src/components/case/InsightCards.js)
              screens  { images: [...] }                   a row of small screenshots
              tasks    { items: [{ num, title, goal, whyFirst }] }
@@ -70,12 +71,12 @@ export default {
         { kind: "lead", attach: true,
           text: "Mera Monitor is a B2B SaaS platform for employee monitoring and productivity tracking. The core features were strong, but data showed a steep drop-off between sign-up and the first meaningful use, so most new accounts never became active.",
           image: { image: `${IMG}/situation.webp`, alt: "A manager working at a laptop", width: 966, height: 644 } },
-        { kind: "insights", title: "Research insights",
+        { kind: "insights", title: "Research insights", arrival: "sequential",
           items: [
-            { source: "Google Analytics", title: "Fast churn", text: "64% of new users churned within 48 hours, and few completed key setup tasks like inviting employees or installing the tracker." },
-            { source: "Microsoft Clarity", title: "Lost on arrival", text: "Session recordings showed new users scrolling aimlessly, unable to find the key actions or their next step." },
-            { source: "User interviews", title: "No clear answer", text: "Managers' core question went unanswered: “What is the most important thing I need to know or do right now?”" },
-            { source: "Microsoft Clarity", title: "App never installed", text: "After signing up on the website, many users never downloaded the desktop app, so tracking never started." }
+            { source: "Google Analytics", title: ["Fast", "churn"], text: "64% of new users churned within 48 hours, and few completed key setup tasks like inviting employees or installing the tracker." },
+            { source: "Microsoft Clarity", title: ["Lost on", "arrival"], text: "Session recordings showed new users scrolling aimlessly, unable to find the key actions or their next step." },
+            { source: "User interviews", title: ["No clear", "answer"], text: "Managers' core question went unanswered: “What is the most important thing I need to know or do right now?”" },
+            { source: "Microsoft Clarity", title: ["App never", "installed"], text: "After signing up on the website, many users never downloaded the desktop app, so tracking never started." }
           ],
           why: "Analytics showed where users dropped off; session recordings and interviews showed why. Pairing the numbers with real behaviour stopped me from redesigning based on opinion." },
         { kind: "screens", title: "Existing interface",
