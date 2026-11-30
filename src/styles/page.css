@@ -168,10 +168,12 @@
 /* body: the sticky side menu (Figma Case Side Menu) beside the content */
 .cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:var(--cs-body-gap);align-items:start}
 .cs-menu{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap));display:flex;flex-direction:column;gap:3.8px}
-.cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:11.3px;border-left:2px solid transparent;border-radius:5.7px;
+/* the active item: a light grey rounded background and SemiBold, nothing else (no bar, border or shadow). 13.3 px in:
+   where the text sat when the item had a 2 px bar before its 11.3 px padding */
+.cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:13.3px;border-radius:5.7px;
   font:var(--cs-type-caption);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
 .cs-menu a:hover{background:color-mix(in srgb,var(--c-ink) 4%,transparent)}
-.cs-menu a[aria-current]{background:color-mix(in srgb,var(--c-ink) 6%,transparent);border-left-color:var(--c-ink);font-weight:600}
+.cs-menu a[aria-current]{background:#F1F1F3;font-weight:600}
 .cs-menu a:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 
 /* sections: 120 apart (80 on phones); blocks 64 apart inside (an attached block sits 32 under the heading); a block's why note 24 below it */
@@ -390,7 +392,6 @@
     background:var(--c-bg)}
   .cs-menu::-webkit-scrollbar{display:none}
   .cs-menu a{flex:none;height:36px;padding:0 16px;border:1px solid color-mix(in srgb,var(--c-ink) 15%,transparent);border-radius:999px}
-  .cs-menu a[aria-current]{border-color:var(--c-ink)}
   .cs-section{scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap) + 64px)}   /* + the pill row */
   .cs-row,.cs-lead-row{flex-direction:column}
   .cs-row > *{flex:none}
