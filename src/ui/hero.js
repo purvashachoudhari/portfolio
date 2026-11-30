@@ -1,15 +1,29 @@
 import { $, reduce } from "../utils.js";
 import { HERO } from "../content/hero.js";
+import { typewriter } from "./typewriter.js";
 
 /* hero text, top left: copy lives in src/content/hero.js.
    The greeting shows at once; the title types in as the intro camera flies in (every character laid out from the start,
-   just invisible, so it never reflows); then the divider and the proof line fade in.
-   Screen readers get the title once from the visually hidden copy; the animated text is aria-hidden. */
+   just invisible, so it never reflows); then the divider and the proof line fade in, and the proof line types its items
+   one at a time on a loop (src/ui/typewriter.js), or shows them all at once with reduced motion.
+   Screen readers get the title and the proof line once each from visually hidden copies; the animated text is aria-hidden. */
 const TYPE_TITLE_MS = 35;               // per title character
 
 $("heroGreeting").textContent = HERO.greeting;
 $("heroTitleSr").textContent = `${HERO.title.lead} ${HERO.title.punch}`;
-$("heroSub").textContent = HERO.proof.join("  ·  ");
+/* proof line: hidden static copy for screen readers, then the visible text (typed, or static with reduced motion) and a caret */
+const sub = $("heroSub");
+sub.innerHTML = `<span class="sr"></span><span class="hero-sub-text" aria-hidden="true"></span>`;
+sub.firstChild.textContent = HERO.proof.join(", ");
+const subText = sub.lastChild;
+let subLoop = null;
+if (reduce) subText.textContent = HERO.proof.join("  ·  ");
+else {
+  sub.classList.add("looping");
+  const subCaret = document.createElement("span"); subCaret.className = "caret"; subCaret.setAttribute("aria-hidden", "true");
+  sub.appendChild(subCaret);
+  subLoop = typewriter(subText, HERO.proof, { watch: document.querySelector(".hero") });
+}
 
 /* split text into invisible character spans, appended to el; returns them in typing order */
 function chars(el, text, out = []) {
@@ -33,6 +47,7 @@ function finish() {
   if (done) return; done = true;
   show(title, title.length);
   hero.classList.add("typed");          // divider and proof line fade in
+  subLoop?.start();                     // then the proof line starts typing
   if (reduce) caret.remove(); else caret.classList.add("out");
 }
 /* completes the title at once (any skip input during the intro) */

@@ -97,6 +97,10 @@
 .hero-rule{width:100%;height:1px;margin:0;background:#FFFFFF;opacity:0;transition:opacity .5s ease}
 .hero-sub{margin:0;font:300 17px/normal var(--font-text);letter-spacing:0;white-space:pre-wrap;color:#FFFFFF;text-shadow:none;opacity:0;transition:opacity .5s ease}   /* no shadow on the small text (it would otherwise inherit the hero's) */
 .hero.typed .hero-rule,.hero.typed .hero-sub{opacity:1}
+/* the looping proof line: one item at a time on one line; the caret (an inline block) keeps the line's height even when the text is empty,
+   so nothing below or beside it moves while it types and deletes */
+.hero-sub.looping{white-space:nowrap}
+.hero .hero-sub .caret{margin-left:1px;margin-right:0}
 /* typewriter: characters are laid out from the start and switched on one by one; thin blinking caret */
 .hero .ch{visibility:hidden}
 .hero .ch.on{visibility:visible}
