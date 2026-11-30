@@ -1,24 +1,28 @@
-/* ---------- Nav Pill (Figma 1025:59): top right, dark glass, icon-only items ---------- */
+/* ---------- Nav Pill (Figma 1025:59): top right, the shared .glass-dark surface (base.css), icon-only items ---------- */
 /* right edge --frame-right on every page (= the LAP / stats pills'); top: --nav-top on the landing, centred in the blue band on inner pages.
-   Island ⇄ page it slides out to the right and back in (shell.js); page ⇄ page it stays put and only the highlight glides */
+   Island ⇄ page it slides out to the right and back in (shell.js); page ⇄ page it stays put. Either way the highlight
+   glides to the new item the moment the route changes (main.js → setNav) */
 .nav-pill{position:fixed;z-index:50;top:calc(var(--nav-top) + env(safe-area-inset-top));right:var(--frame-right);
   --nav-pad:3.8px;--nav-gap:5.7px;
-  display:flex;gap:var(--nav-gap);padding:var(--nav-pad);border-radius:999px;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);
+  display:flex;gap:var(--nav-gap);padding:var(--nav-pad);border-radius:999px;
   transition:opacity .6s ease}
 .nav-item{position:relative;z-index:1;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:20px;background:transparent;text-decoration:none;cursor:pointer;transition:background-color .15s}
 .nav-item img{display:block;width:20px;height:20px}
-/* hover = the selected background; the selected item gets it from the gliding highlight instead */
-.nav-item:hover:not([aria-current]),.nav-item:focus-visible:not([aria-current]){background:rgba(255,255,255,.2)}
+/* hover = the selected background; the selected item gets it from the gliding highlight instead. Hover only where there's
+   a real hover (a mouse): on touch screens a tapped item would otherwise keep looking selected after the highlight leaves */
+@media (hover:hover){ .nav-item:hover:not([aria-current]){background:rgba(255,255,255,.2)} }
+.nav-item:focus-visible:not([aria-current]){background:rgba(255,255,255,.2)}
 .nav-item:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 /* the highlight sits on item --i (set by nav.js) */
 .nav-sel{position:absolute;left:var(--nav-pad);top:var(--nav-pad);width:40px;height:40px;transform:translateX(calc(var(--i,0) * (40px + var(--nav-gap))));border-radius:20px;background:rgba(255,255,255,.2);opacity:0;pointer-events:none}
 .nav-pill.has-sel .nav-sel{opacity:1}
-.nav-pill.ready .nav-sel{transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .2s}
+/* one quick glide (250 ms) for every change: page ⇄ page, and to and from the Island */
+.nav-pill.ready .nav-sel{transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .2s}
 /* tooltip with the name under the item on hover / keyboard focus (not on the selected item) */
 .nav-item::after{content:attr(data-tip);position:absolute;left:50%;top:48px;transform:translate(-50%,-3px);padding:3.8px 7.6px;border-radius:999px;background:rgba(17,17,17,.85);
   color:#FFFFFF;font:600 10px/normal 'Archivo',sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}
-.nav-item:hover:not([aria-current])::after,.nav-item:focus-visible:not([aria-current])::after{opacity:1;transform:translate(-50%,0)}
+@media (hover:hover){ .nav-item:hover:not([aria-current])::after{opacity:1;transform:translate(-50%,0)} }
+.nav-item:focus-visible:not([aria-current])::after{opacity:1;transform:translate(-50%,0)}
 .nav-label{display:none}
 /* inner pages (laptop): the same dark pill as the landing, only moved down to sit centred in the blue band. shell.js switches this while the pill is off screen */
 @media (min-width:769px){
@@ -48,8 +52,8 @@
 .contact{position:fixed;inset:auto;top:calc(var(--nav-top) + env(safe-area-inset-top) + 58px);right:max(8px,var(--frame-right));margin:0;padding:0;border:none;background:transparent;
   width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 16px);max-width:none;overflow:visible;color:#FFFFFF}
 .contact::backdrop{background:transparent}
-.contact-card{padding:16px 8px 8px;border-radius:20px;background:rgba(17,17,17,.62);border:1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 18px 50px rgba(10,20,40,.28)}
+.contact-card{padding:16px 8px 8px;border-radius:20px;   /* surface: .glass-dark (base.css) */
+}
 .contact-title{margin:0 12px 8px;font:600 12px/normal 'Archivo',sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .contact-list{list-style:none;margin:0;padding:0}
 /* one row per link, the whole row clickable: the label, then the ↗ arrow (0.6× the label's size, 6 px after it, white

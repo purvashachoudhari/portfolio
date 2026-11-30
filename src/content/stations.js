@@ -1,65 +1,60 @@
-import { CONTACT_LINKS } from "./site.js";
+import { CONTACT_URLS, RESUME } from "./site.js";
 
-/* The checkpoints round the island, in course order — edit freely.
-   label:     the station name; the banner's vertical word is this in capitals
-   color:     the station colour (used by a pole banner, if style is "gantry")
-   line:      the line shown under the bib
-   style:     "standee" = a fabric banner on a pole just outside the seawall, with a data card beside it; "gantry" = a pole banner across the path
-   cta:       the card's button text (an arrow is added), and ctaLabel what screen readers announce for it
-              (it must start with the visible text)
-   rows:      the card's rows, top to bottom, one line each. { value, label } = a big amber number and what it measures;
-              leave value out for a text row (the label alone, in white: fold any detail into it);
-              add href to make the row a link (with external and ariaLabel, as in CONTACT_LINKS). Keep labels short.
-   The button opens the station's section (src/ui/actions.js). */
+/* The checkpoints round the island, in course order — edit freely. Card content: Figma "Banner Card" (3219:14413).
+   label:  the station name; the banner's vertical word is this in capitals
+   color:  the station colour (used by a pole banner, if style is "gantry")
+   style:  "standee" = a fabric banner on a pole just outside the seawall, with a data card beside it; "gantry" = a pole banner across the path
+   rows:   the card's rows, top to bottom, one line each: { value, label } = a big amber value and what it measures.
+           Add href to make the whole row a link (it gets the ↗ arrow; links other than mailto open in a new tab),
+           and ariaLabel for what screen readers announce (it must start with the visible text). Keep labels short.
+   cta:    the card's button: { label, arrow, href }. With href it's a link (download: true downloads the file);
+           without, it opens the station's section (src/ui/actions.js: Contact opens the pop-up). */
 export const STATIONS = [
   {
     key: "work", km: 2, label: "Work", color: "#FF6B57", style: "standee",
-    line: "Product designer who prototypes in code.",
-    cta: "View", ctaLabel: "View Work",
     rows: [
+      { value: "10x", label: "active users" },
+      { value: "150M+", label: "views worldwide" },
       { value: "−15%", label: "dead clicks" },
-      { value: "94%", label: "faster ordering" },
-      { value: "20+", label: "minutes engaged" },
-      { value: "3.9K", label: "active users" }
-    ]
+      { value: "93.6%", label: "task success" }
+    ],
+    cta: { label: "View work", arrow: "→", href: "/work" }
   },
   {
     key: "lenses", km: 4, label: "Playground", color: "#F5B83D", style: "standee",
-    line: "Designing Snapchat Lenses since 2021. Meta School of AR alum.",
-    cta: "Play", ctaLabel: "Play: open the Playground",
     rows: [
-      { value: "7×", label: "hackathon winner" },
-      { value: "100+", label: "campus leaders" },
-      { value: "4 yrs", label: "building Snap AR" },
-      { label: "Meta School of AR 2.0" }
-    ]
+      { value: "08×", label: "hackathon winner" },
+      { value: "40+", label: "AR projects shipped" },
+      { value: "03", label: "registered designs" }
+    ],
+    cta: { label: "Explore", arrow: "→", href: "/playground" }
   },
   {
     key: "resume", km: 6, label: "Resume", color: "#3FB59A", style: "standee",
-    line: "Previously at Electronic Theatre Controls, Dezy IT and XR Developers Group.",
-    cta: "View", ctaLabel: "View Resume",
     rows: [
-      { value: "4", label: "roles" },
-      { label: "MS Information Science, UMich" },
-      { value: "3", label: "registered designs" }
-    ]
+      { value: "MS", label: "HCI, Univ. of Michigan" },
+      { value: "5", label: "companies & teams" },
+      { value: "15+", label: "events hosted" },
+      { value: "60+", label: "students trained" }
+    ],
+    cta: { label: "Download", arrow: "↓", href: RESUME, download: true }
   },
   {
     key: "about", km: 8, label: "About", color: "#7C8CF8", style: "standee",
-    line: "Grad student at the University of Michigan School of Information.",
-    cta: "Meet me", ctaLabel: "Meet me: About",
     rows: [
-      { value: "15", label: "events hosted" },
-      { value: "60+", label: "students trained" },
-      { value: "4", label: "workshops conducted" }
-    ]
+      { value: "0", label: "coffees needed to survive" },
+      { value: "10×", label: "happier in nature" },
+      { value: "08×", label: "more energetic while running" }
+    ],
+    cta: { label: "About me", arrow: "→", href: "/about" }
   },
   {
     key: "contact", km: 10, label: "Contact", color: "#1C2230", style: "standee",
-    line: "Open to full-time roles in product design, design engineering and AR/XR.",
-    cta: "Say hi", ctaLabel: "Say hi: contact me",
-    /* the same links as the Contact pop-up (src/content/site.js CONTACT_LINKS): the label and its arrow, one line each */
-    rows: CONTACT_LINKS
+    rows: [
+      { value: "Email", label: "Say hello", href: CONTACT_URLS.email, ariaLabel: "Email: say hello" },
+      { value: "LinkedIn", label: "Let's connect", href: CONTACT_URLS.linkedin, ariaLabel: "LinkedIn: let's connect (opens in new tab)" },
+      { value: "Instagram", label: "Follow along", href: CONTACT_URLS.instagram, ariaLabel: "Instagram: follow along (opens in new tab)" }
+    ],
+    cta: { label: "Say hi", arrow: "→" }
   }
 ];
-export const START_LINE = "Product designer, AR/XR designer and design engineer. Currently training for my first 10K.";

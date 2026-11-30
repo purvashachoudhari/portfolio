@@ -48,7 +48,7 @@ const gates = stations.filter((st) => st.style !== "standee").map((st) => {
   return { st, anchor, faces, o: 0 };
 });
 
-/* ---------- each standee's data card + button ("View →", "Play →"…): HTML in 3D (CSS3DObject) ----------
+/* ---------- each standee's data card + CTA pill ("View work →", "Download ↓"…): HTML in 3D (CSS3DObject) ----------
    Content per station: rows and cta in src/content/stations.js. Only the nearest standee ahead shows its card.
    In the pole banner's base plane and turn (an anchor that follows the banner's place, turn and avatar scale; the card
    never ripples with the cloth), its top level with the banner's top. The CSS3D box is a clip frame starting at the
@@ -62,30 +62,33 @@ const PASSED = -1;                   // metres: "passed" once the standee is 1 m
 const PAD_R = 40, PAD_B = 40;        // CSS px of room for the shadows, right of and below the card (inside the clip frame)
 const CARD_GAP = 40;                 // CSS px between the board's edge and the card once out (0.12 avatar heights at the card's scale; hud.css --standee-gap)
 const CARD_W = 560;                  // CSS px: a card this wide is ui.width (1.68 avatar heights) in the world
-/* one row, one line: a number + label, a text row (no number), or a link row (href: the whole row is the link, the label
-   then its ↗ arrow; external links open in a new tab) */
+/* one row, one line: the amber value, then its label. With href the whole row is a link (the label then its ↗ arrow;
+   anything but mailto opens in a new tab) */
+const newTab = (href) => (href.startsWith("mailto:") ? "" : ' target="_blank" rel="noopener noreferrer"');
 const row = (r) => {
-  const txt = `<span class="standee-label">${esc(r.label)}</span>`;
-  if (r.href) {
-    const ext = r.external ?? !r.href.startsWith("mailto:");
-    return `<a class="standee-txt standee-txt--wide standee-link" href="${esc(r.href)}"${r.ariaLabel ? ` aria-label="${esc(r.ariaLabel)}"` : ""}${ext ? ' target="_blank" rel="noopener noreferrer"' : ""}>${txt}${arrowNE("standee-arrow")}</a>`;
-  }
-  if (r.value == null) return `<span class="standee-txt standee-txt--wide">${txt}</span>`;
-  return `<span class="standee-num">${esc(r.value)}</span><span class="standee-txt">${txt}</span>`;
+  const cells = `<span class="standee-num">${esc(r.value)}</span><span class="standee-txt"><span class="standee-label">${esc(r.label)}</span>${r.href ? arrowNE("standee-arrow") : ""}</span>`;
+  if (!r.href) return cells;
+  return `<a class="standee-row standee-link" href="${esc(r.href)}"${r.ariaLabel ? ` aria-label="${esc(r.ariaLabel)}"` : ""}${newTab(r.href)}>${cells}</a>`;
+};
+/* the CTA pill: a link when it has an href (a page, or the resume to download), else a button that opens the section */
+const pill = ({ label, arrow, href, download }) => {
+  const inner = `<span>${esc(label)}</span><span aria-hidden="true">${esc(arrow)}</span>`;
+  if (!href) return `<button class="standee-pill glass-dark" type="button">${inner}</button>`;
+  return `<a class="standee-pill glass-dark" href="${esc(href)}"${download ? " download" : ""}>${inner}</a>`;
 };
 const ndc = new THREE.Vector3();
 const standees = stations.filter((st) => st.style === "standee").map((st) => {
   const anchor = new THREE.Group(); cssScene.add(anchor);
   const clip = document.createElement("div"); clip.className = "standee-clip";
   clip.innerHTML = `<div class="standee-slide">
-    <div class="standee-card" role="group" aria-label="${esc(st.label)} highlights">${st.rows.map((r, i) => `${i ? '<hr class="standee-div">' : ""}${row(r)}`).join("")}</div>
-    <button class="standee-pill" type="button" aria-label="${esc(st.ctaLabel || `${st.cta} ${st.label}`)}"><span>${esc(st.cta)}</span><span aria-hidden="true">→</span></button>
+    <div class="standee-card glass-dark" role="group" aria-label="${esc(st.label)} highlights">${st.rows.map((r, i) => `${i ? '<hr class="standee-div">' : ""}${row(r)}`).join("")}</div>
+    ${pill(st.cta)}
   </div>`;
   const obj = new CSS3DObject(clip);
-  clip.inert = true; clip.style.pointerEvents = "none";        // after CSS3DObject, which sets it to auto; only the pill takes clicks (hud.css)
+  clip.inert = true; clip.style.pointerEvents = "none";        // after CSS3DObject, which sets it to auto; only the pill and link rows take clicks (hud.css)
   anchor.add(obj);
-  const btn = clip.querySelector("button");
-  btn.addEventListener("click", () => openSection(st.key, btn));
+  const btn = clip.querySelector(".standee-pill");             // a link pill is handled by the router (or downloads)
+  if (!st.cta.href) btn.addEventListener("click", () => openSection(st.key, btn));
   return { st, anchor, obj, clip, btn, slide: clip.querySelector(".standee-slide"), card: clip.querySelector(".standee-card"), near: false, laidOut: -1 };
 });
 /* once the box is in the page (CSS3DRenderer adds it on its first render): scale it so the card is ui.width wide,
@@ -105,7 +108,7 @@ document.fonts?.ready.then(() => standees.forEach((sd) => (sd.laidOut = -1)));
 
 let activeEl = null, lastT = performance.now();
 const camLocal = new THREE.Vector3();
-/* the pill the Enter key opens from (so the Contact pop-up hands focus back to it) */
+/* the pill the Enter key clicks (src/controls/input.js) */
 export const activePill = () => activeEl;
 
 export function updatePill() {

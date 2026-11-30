@@ -6,7 +6,7 @@ import { reduce } from "../motion.js";
 /* the Contact pop-up: a small glass card under the nav. Esc or a click outside closes it; Tab stays inside it;
    focus goes back to whatever opened it. */
 const dlg = document.getElementById("contact");
-dlg.innerHTML = `<div class="contact-card">
+dlg.innerHTML = `<div class="contact-card glass-dark">
   <p class="contact-title" id="contactTitle">${esc(CONTACT.title)}</p>
   <ul class="contact-list">${CONTACT_LINKS.map((l) => `<li><a href="${esc(l.href)}" aria-label="${esc(l.ariaLabel)}"${l.external ? ` target="_blank" rel="noopener noreferrer"` : ""}><span class="contact-label">${esc(l.label)}</span>${arrowNE("contact-arrow")}</a></li>`).join("")}</ul>
 </div>`;

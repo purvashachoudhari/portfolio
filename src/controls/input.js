@@ -38,7 +38,10 @@ document.addEventListener("keydown", (e) => {
   if (ui.modal || ui.page || skipping(e)) return;
   const k = e.key.toLowerCase();
   if (["w", "s", "arrowup", "arrowdown", "shift"].includes(k)) { held.add(k); if (k.startsWith("arrow")) e.preventDefault(); }
-  if (k === "enter" && run.activeStation && !e.target.closest("button, a")) { e.preventDefault(); openSection(run.activeStation.key, activePill()); }
+  if (k === "enter" && run.activeStation && !e.target.closest("button, a")) {
+    /* the card's pill when it's out (so Enter does what a click does: open a page, download the resume), else the section */
+    e.preventDefault(); const p = activePill(); if (p) p.click(); else openSection(run.activeStation.key);
+  }
 });
 document.addEventListener("keyup", (e) => held.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => held.clear());

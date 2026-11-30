@@ -15,14 +15,19 @@ export const NAV = [
   { key: "contact", label: "Contact", icon: "/icons/contact.svg" }
 ];
 
-/* the contact links, in order: the one list behind both the Contact pop-up (src/ui/contact.js) and the CONTACT banner's
-   card (src/content/stations.js). Only the label shows, never the address, followed by the ↗ arrow (an inline SVG,
-   src/ui/html.js arrowNE). external: opens in a new tab; otherwise (mailto) the mail app. ariaLabel: what screen
-   readers announce (it starts with the visible label) */
+/* the contact addresses: the one source for the Contact pop-up (below) and the Contact banner's card (src/content/stations.js) */
+export const CONTACT_URLS = {
+  email: "mailto:YOUR_EMAIL",          // TODO: your public email address
+  linkedin: "https://www.linkedin.com/in/purvashachoudhari/",
+  instagram: "INSTAGRAM_URL"           // TODO: your Instagram profile URL
+};
+/* the Contact pop-up's links, in order (src/ui/contact.js). Only the label shows, never the address, followed by the ↗
+   arrow (an inline SVG, src/ui/html.js arrowNE). external: opens in a new tab; otherwise (mailto) the mail app.
+   ariaLabel: what screen readers announce (it starts with the visible label) */
 export const CONTACT_LINKS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/purvashachoudhari/", external: true, ariaLabel: "LinkedIn profile (opens in new tab)" },
-  { label: "Instagram", href: "INSTAGRAM_URL", external: true, ariaLabel: "Instagram profile (opens in new tab)" },
-  { label: "Email", href: "mailto:YOUR_EMAIL", external: false, ariaLabel: "Email Purvasha" }
+  { label: "LinkedIn", href: CONTACT_URLS.linkedin, external: true, ariaLabel: "LinkedIn profile (opens in new tab)" },
+  { label: "Instagram", href: CONTACT_URLS.instagram, external: true, ariaLabel: "Instagram profile (opens in new tab)" },
+  { label: "Email", href: CONTACT_URLS.email, external: false, ariaLabel: "Email Purvasha" }
 ];
 /* the Contact pop-up */
 export const CONTACT = { title: "Say hello" };

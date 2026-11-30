@@ -10,6 +10,12 @@
   --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
+/* THE glass: the Figma nav pill's dark glass (1025:59), shared by every glass surface: the nav pill, the LAP / stats
+   pills, the Feedback tab and panel, the Contact pop-up, the story (i) button and pop-up, and the standee data cards and
+   CTA pills. Add class="glass-dark" (it carries only the surface; each component keeps its own shape, spacing and
+   hover), so they always stay identical. No drop shadow, no inset highlight */
+.glass-dark{background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(9.5px);backdrop-filter:blur(9.5px);box-shadow:none}
 /* THE site font set, and the only fonts anywhere (index.html loads just these two):
      Archivo        all text: body, labels, chips, cards, tabs, why notes, buttons, form fields
      Archivo Black  display headlines: the hero title, every page title in the header, the Work card titles, the big
