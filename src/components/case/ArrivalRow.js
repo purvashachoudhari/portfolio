@@ -2,14 +2,22 @@ import { esc } from "../../ui/html.js";
 import { reduce } from "../../motion.js";
 import "./ArrivalRow.css";
 
-/* ArrivalRow: an optional group title, then a row of cards side by side, equal widths and heights, each in a fixed slot
-   (a faint dashed outline, seen only while the slot is empty). Any card markup goes in: the research insight cards
-   (InsightCards.js), the Task cards (src/ui/case/blocks.js).
-   arrivalRow({ title, arrival, cards: [html, …], slotRadius })   slotRadius: the cards' corner radius (default 20px)
+/* ArrivalRow: what pins with the cards (head), then a row of cards side by side, equal widths and heights, each in a
+   fixed slot (a faint dashed outline, seen only while the slot is empty). Any card markup goes in: the research insight
+   cards (InsightCards.js), the Task cards (src/ui/case/blocks.js).
+   arrivalRow({ head, section, arrival, pinAt, cards: [html, …], slotRadius })
+     head        markup above the row, pinned with it: a group title, or a whole section top (label, heading, lead)
+     section     true when head is a section top (its spacing: ArrivalRow.css .ar-stick--section)
+     pinAt       where the pinned part sits under the page header (headH = the header, gap = --case-sticky-gap):
+                   "center" (default): vertically centred in the space below the header, never closer than gap:
+                               headH + max(gap, (screen − headH − pinned height) / 2)
+                   "top":      gap below the header, level with the side menu
+                 Measured by the script and kept up to date on resize.
+     slotRadius  the cards' corner radius (default 20px)
 
    arrival: "sequential" (initArrivalRows) — the cards arrive one by one as the page scrolls:
-     wide row (pin mode, ArrivalRow.css): the block pins under the page header, --case-sticky-gap below it (with the
-       side menu), for STEP_VH of the screen's height per card. Card i arrives over its own slice of that scroll
+     wide row (pin mode, ArrivalRow.css): the head and row pin under the page header (pinAt), as soon as they get
+       there, for STEP_VH of the screen's height per card. Card i arrives over its own slice of that scroll
        (i/n → (i+1)/n): it slides in from just past the screen's right edge into its slot, fading in, easing out as it
        lands, and stays there. Then the block lets go and the page carries on. Scrolling back up sends them back out,
        the last one first.
@@ -18,9 +26,9 @@ import "./ArrivalRow.css";
    No arrival, reduced motion, or no script: the cards just sit in their row. */
 const STEP_VH = 0.6;   // pinned scroll per card, as a share of the screen's height
 
-export const arrivalRow = ({ title, arrival, cards, slotRadius }) =>
-  `<div class="ar-pin"${arrival ? ` data-arrival="${esc(arrival)}"` : ""}${slotRadius ? ` style="--ar-r:${esc(slotRadius)}"` : ""}><div class="ar-stick">
-  ${title ? `<h3 class="cs-group-title">${esc(title)}</h3>` : ""}
+export const arrivalRow = ({ head = "", section = false, arrival, pinAt, cards, slotRadius }) =>
+  `<div class="ar-pin"${arrival ? ` data-arrival="${esc(arrival)}"` : ""}${pinAt ? ` data-pin-at="${esc(pinAt)}"` : ""}${slotRadius ? ` style="--ar-r:${esc(slotRadius)}"` : ""}><div class="ar-stick${section ? " ar-stick--section" : ""}">
+  ${head}
   <ol class="ar-row" style="--ar-n:${cards.length}">${cards.map((c) => `<li class="ar-slot">${c}</li>`).join("")}</ol>
 </div></div>`;
 
@@ -34,8 +42,13 @@ function arrivePinned(pin, scroller) {
   const stick = pin.querySelector(".ar-stick"), slots = [...pin.querySelectorAll(".ar-slot")], cards = cardsOf(pin);
   let travel = 0, from = [], raf = 0;
 
-  /* the slots never move, so they can be measured any time: each card starts just past the screen's right edge */
+  /* where it pins (pinAt), and the slots: they never move, so they can be measured any time; each card starts just
+     past the screen's right edge */
   const measure = () => {
+    const headH = scroller.querySelector(".shell-head")?.offsetHeight || 0;
+    const gap = parseFloat(getComputedStyle(pin).getPropertyValue("--case-sticky-gap")) || 40;
+    const room = (scroller.clientHeight - headH - stick.offsetHeight) / 2;   // negative: it doesn't fit, so gap
+    stick.style.top = `${headH + (pin.dataset.pinAt === "top" ? gap : Math.max(gap, room))}px`;
     const right = scroller.getBoundingClientRect().right;
     from = slots.map((s) => Math.ceil(right - s.getBoundingClientRect().left));
     travel = scroller.clientHeight * STEP_VH * cards.length;
@@ -44,7 +57,7 @@ function arrivePinned(pin, scroller) {
   };
   const update = () => {
     raf = 0;
-    const stuckAt = parseFloat(getComputedStyle(stick).top) || 0;
+    const stuckAt = parseFloat(stick.style.top) || 0;
     const into = scroller.getBoundingClientRect().top + stuckAt - pin.getBoundingClientRect().top;   // px scrolled while pinned
     const p = clamp01(into / travel) * cards.length;   // 0 → n: card i arrives while p goes i → i + 1
     cards.forEach((c, i) => {
@@ -67,7 +80,7 @@ function arrivePinned(pin, scroller) {
     measure,
     stop() {
       io.disconnect(); scroller.removeEventListener("scroll", queue); cancelAnimationFrame(raf);
-      pin.classList.remove("is-pinned"); pin.style.height = "";
+      pin.classList.remove("is-pinned"); pin.style.height = ""; stick.style.top = "";
       cards.forEach((c) => { c.style.transform = ""; c.style.opacity = ""; });
     }
   };

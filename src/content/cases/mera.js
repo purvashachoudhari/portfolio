@@ -13,11 +13,14 @@
              block above) instead. Every block can carry a
              title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
-             insights { arrival, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
-                                                           arrival: "sequential" = they arrive one by one on scroll
+             insights { arrival, pinAt, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
+                                                           arrival: "sequential" = they arrive one by one on scroll,
+                                                           pinned under the header at pinAt ("center" / "top")
                                                            (src/components/case/InsightCards.js)
              screens  { images: [...] }                   a row of small screenshots
-             tasks    { arrival, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival as insights
+             tasks    { arrival, pin, pinAt, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival and
+                                                           pinAt as insights; pin: "section" pins the section's label,
+                                                           heading and the block's lead with the cards
              image    { image }                           one wide picture
              action   { num, title, image, problem, solution }   screenshot + problem / solution / why in a row
              results  { items: [{ value, text }] }       a big number and what it means
@@ -71,7 +74,7 @@ export default {
         { kind: "lead", attach: true,
           text: "Mera Monitor is a B2B SaaS platform for employee monitoring and productivity tracking. The core features were strong, but data showed a steep drop-off between sign-up and the first meaningful use, so most new accounts never became active.",
           image: { image: `${IMG}/situation.webp`, alt: "A manager working at a laptop", width: 966, height: 644 } },
-        { kind: "insights", title: "Research insights", arrival: "sequential",
+        { kind: "insights", title: "Research insights", arrival: "sequential", pinAt: "center",
           items: [
             { source: "Google Analytics", title: ["Fast", "churn"], text: "64% of new users churned within 48 hours, and few completed key setup tasks like inviting employees or installing the tracker." },
             { source: "Microsoft Clarity", title: ["Lost on", "arrival"], text: "Session recordings showed new users scrolling aimlessly, unable to find the key actions or their next step." },
@@ -87,7 +90,7 @@ export default {
     {
       id: "task", menu: "Task", heading: "Areas of improvement",
       blocks: [
-        { kind: "tasks", attach: true, arrival: "sequential", lead: "I mapped each problem to the business goal it was blocking.",
+        { kind: "tasks", attach: true, arrival: "sequential", pin: "section", pinAt: "top", lead: "I mapped each problem to the business goal it was blocking.",
           items: [
             { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
               whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },

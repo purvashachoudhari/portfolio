@@ -10,8 +10,9 @@ const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
   insights: (b) => insightCards(b),
   screens: (b) => `<div class="cs-screens">${b.images.map((m) => media(m, "cs-img cs-img--small")).join("")}</div>`,
-  /* the task cards sit in an ArrivalRow: with arrival: "sequential" they arrive one by one on scroll */
-  tasks: (b, L) => arrivalRow({ arrival: b.arrival, slotRadius: "12px", cards: b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
+  /* the task cards sit in an ArrivalRow: with arrival: "sequential" they arrive one by one on scroll. pinned: the
+     section top and lead that pin with them (pin: "section", see caseSection) */
+  tasks: (b, L, pinned) => arrivalRow({ head: pinned, section: !!pinned, arrival: b.arrival, pinAt: b.pinAt, slotRadius: "12px", cards: b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
     `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)) }),
   image: (b) => media(b.image, "cs-img cs-img--wide"),
   action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
@@ -41,16 +42,25 @@ const OWN_TITLE = new Set(["action"]);
 /* kinds that draw only their own group heading (the insight cards pin it together with their row); their why note stays */
 const OWN_HEADING = new Set(["insights"]);
 
-/* a block: [group: title, lead, content] then its why note. tight: true puts the content 24 px under the title instead of 28 */
-const block = (b, L) => {
+/* a block: [group: title, lead, content] then its why note. tight: true puts the content 24 px under the title instead of 28.
+   sectionHead: the section's header, when this block pins it (pin: "section"): the header and the block's lead then go
+   to the kind (an ArrivalRow pins them with its cards), and the block starts the section (not attached) */
+const block = (b, L, sectionHead = "") => {
   const own = OWN_TITLE.has(b.kind);
+  const lead = b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : "";
   const group = `<div class="cs-group${b.lead ? " cs-group--lead" : ""}${b.tight ? " cs-group--tight" : ""}">${b.title && !own && !OWN_HEADING.has(b.kind) ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : ""}` +
-    `${b.lead ? `<p class="cs-lead">${esc(b.lead)}</p>` : ""}${KINDS[b.kind](b, L)}</div>`;
-  return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach ? " is-attached" : ""}">${group}${own ? "" : whyNote(b.why, L)}</div>`;
+    `${sectionHead ? KINDS[b.kind](b, L, sectionHead + lead) : lead + KINDS[b.kind](b, L)}</div>`;
+  return `<div class="cs-block cs-block--${esc(b.kind)}${b.attach && !sectionHead ? " is-attached" : ""}">${group}${own ? "" : whyNote(b.why, L)}</div>`;
 };
 
-/* a section: its label (the menu name) and heading, then its blocks */
-export const caseSection = (s, L) => `<section class="cs-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
-  <header class="cs-head"><p class="cs-lap">${esc(s.menu)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></header>
-  ${s.blocks.map((b) => block(b, L)).join("")}
+/* a section: its label (the menu name) and heading, then its blocks. If its first block has pin: "section" (only kinds
+   that take a sectionHead: tasks), that block renders the header itself, to pin it with its cards */
+const PIN_SECTION = new Set(["tasks"]);
+export const caseSection = (s, L) => {
+  const head = `<header class="cs-head"><p class="cs-lap">${esc(s.menu)}</p><h2 class="cs-title" id="${esc(s.id)}-h" tabindex="-1">${esc(s.heading)}</h2></header>`;
+  const pinsHead = s.blocks[0]?.pin === "section" && PIN_SECTION.has(s.blocks[0].kind);
+  return `<section class="cs-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-h">
+  ${pinsHead ? "" : head}
+  ${s.blocks.map((b, i) => block(b, L, pinsHead && i === 0 ? head : "")).join("")}
 </section>`;
+};

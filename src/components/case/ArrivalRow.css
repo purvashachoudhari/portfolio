@@ -1,14 +1,18 @@
-/* ArrivalRow (ArrivalRow.js): an optional group title, then --ar-n cards in one row, 16 px apart, equal widths, all as
+/* ArrivalRow (ArrivalRow.js): the pinned head (a group title, or a section top), then --ar-n cards in one row, 16 px apart, equal widths, all as
    tall as the tallest. Each card fills a fixed slot with a faint dashed --c-tint outline (only seen while the slot is
    empty), its corners --ar-r. --ar-mode tells the script which arrival to run: "pin" (the wide row) or "stack". */
 .ar-pin{container-type:inline-size}
 .ar-stick{display:flex;flex-direction:column;gap:var(--cs-group-gap,28px)}
+/* a whole section top pinned with the cards: header → (attach gap) → lead → (lead gap) → row, as when it isn't pinned */
+.ar-stick--section{gap:var(--cs-group-gap-lead,24px)}
+.ar-stick--section > .cs-head{margin-bottom:calc(var(--cs-attach-gap,20px) - var(--cs-group-gap-lead,24px))}
 .ar-row{--ar-mode:pin;display:grid;grid-template-columns:repeat(var(--ar-n,4),minmax(0,1fr));gap:16px;align-items:stretch;margin:0;padding:0;list-style:none}
 .ar-slot{box-sizing:border-box;min-width:0;display:flex;border-radius:var(--ar-r,20px);outline:2px dashed var(--c-tint);outline-offset:-2px}
 .ar-slot > *{flex:1 1 auto;min-width:0}
 
-/* .is-pinned (the script, wide row): the title and row stick under the page header, --case-sticky-gap below it (page.css,
-   with the side menu), while the cards arrive; .ar-pin is then taller by the cards' scroll. A card on its way in runs
+/* .is-pinned (the script, wide row): the head and row stick under the page header while the cards arrive (the script
+   sets the exact top from pinAt; this is the fallback: --case-sticky-gap below it, page.css); .ar-pin is then taller by
+   the cards' scroll. A card on its way in runs
    past the column to the right (the page's scroller clips it at the screen edge) */
 .ar-pin.is-pinned .ar-stick{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap,40px))}
 .ar-pin.is-pinned .ar-slot > *{will-change:transform,opacity}

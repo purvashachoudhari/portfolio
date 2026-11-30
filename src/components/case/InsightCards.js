@@ -4,11 +4,12 @@ import "./InsightCards.css";
 
 /* InsightCards: the research insight cards (Figma "Card row", 3236:35437), in an ArrivalRow (ArrivalRow.js: the row,
    its slots, and the one-by-one arrival on scroll with arrival: "sequential"). Not interactive.
-   block: { title, arrival, items: [{ source, title: [line 1, line 2], text }] }. The number (01, 02…) comes from the
+   block: { title, arrival, pinAt, items: [{ source, title: [line 1, line 2], text }] }; the title pins with the cards. The number (01, 02…) comes from the
    order; each heading is always two lines (a <br> between its parts). */
 export const insightCards = (b) => arrivalRow({
-  title: b.title,
+  head: b.title ? `<h3 class="cs-group-title">${esc(b.title)}</h3>` : "",
   arrival: b.arrival,
+  pinAt: b.pinAt,
   cards: b.items.map((i, n) => `<div class="ic-card">
     <p class="ic-num" aria-hidden="true">${String(n + 1).padStart(2, "0")}</p>
     <p class="ic-source">${esc(i.source)}</p>
