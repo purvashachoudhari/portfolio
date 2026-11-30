@@ -4,6 +4,7 @@ import { caseTabs } from "./tabs.js";
 import { phones, renderPanel } from "./panels.js";
 import { insightCards } from "../../components/case/InsightCards.js";
 import { arrivalRow } from "../../components/case/ArrivalRow.js";
+import { caseMedia } from "../../components/case/CaseMedia.js";
 
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
@@ -15,7 +16,7 @@ const KINDS = {
   tasks: (b, L, pinned) => arrivalRow({ head: pinned, section: !!pinned, arrival: b.arrival, pinAt: b.pinAt, slotRadius: "12px", cards: b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
     `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)) }),
   image: (b) => media(b.image, "cs-img cs-img--wide"),
-  action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${media(b.image, "cs-img cs-img--screen")}
+  action: (b, L) => `<h3 class="cs-action-title"><span class="cs-num">${esc(b.num)}</span>${esc(b.title)}</h3>${caseMedia(b.media || b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text cs-text--md">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text cs-text--md">${esc(b.solution)}</p>`)}${whyNote(b.why, L)}</div>`,
   results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text cs-text--body">${esc(r.text)}</p>`)).join("")}</div>`,
   /* size: "lg" = the bigger cards (18 px title and text, 24 px padding) */

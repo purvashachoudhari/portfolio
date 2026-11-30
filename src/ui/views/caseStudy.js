@@ -9,6 +9,7 @@ import { initTabs } from "../case/tabs.js";
 import { initEtcCovers } from "../../components/case/EtcCover.js";
 import { comingSoon } from "../../components/case/ComingSoon.js";
 import { initArrivalRows } from "../../components/case/ArrivalRow.js";
+import { initCaseMedia } from "../../components/case/CaseMedia.js";
 
 /* /work/<slug>: the case study template (Figma "Case Study — Mera Monitor", 3133:12546). It only renders the case's data
    (src/content/cases/<case>.js) with the shared parts in src/ui/case/: the cover + about/meta, an optional opener (a chat
@@ -21,7 +22,7 @@ function mount(page, scroller) {
   const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
   if (theme) shell.dataset.case = theme;
   initSlots(page);
-  const stops = [spyMenu(page, scroller), playChat(page, scroller), playOpener(page, scroller), initTabs(page), initEtcCovers(page, scroller), initArrivalRows(page, scroller)];
+  const stops = [spyMenu(page, scroller), playChat(page, scroller), playOpener(page, scroller), initTabs(page), initEtcCovers(page, scroller), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
   return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 

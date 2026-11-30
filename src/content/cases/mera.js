@@ -22,11 +22,13 @@
                                                            pinAt as insights; pin: "section" pins the section's label,
                                                            heading and the block's lead with the cards
              image    { image }                           one wide picture
-             action   { num, title, image, problem, solution }   screenshot + problem / solution / why in a row
+             action   { num, title, media, problem, solution }   screen recording (or image) + problem / solution / why
+                                                           in a row; media: an image, or { type: "video", src, poster?,
+                                                           alt, width, height } (src/components/case/CaseMedia.js)
              results  { items: [{ value, text }] }       a big number and what it means
              cards    { items: [{ label, text }] }        plain labelled cards side by side
-   Images: public/assets/cases/mera/ (the cover is the Work banner, in public/assets/banners/; webp, 2× the size they show at). action-01/02/03 are placeholders for now (all the
-   same picture): replace the files to swap them in. */
+   Images: public/assets/cases/mera/ (the cover is the Work banner, in public/assets/banners/; webp, 2× the size they show at). The three actions are screen
+   recordings: onboarding.mp4, tool-tips.mp4, dashboard.mp4 (2006 × 1378, muted when shown). */
 const IMG = "/assets/cases/mera";
 
 export default {
@@ -107,17 +109,17 @@ export default {
       id: "action", menu: "Action", heading: "Design solutions",
       blocks: [
         { kind: "action", attach: true, num: "01", title: "Onboarding flow",
-          image: { image: `${IMG}/action-01.webp`, alt: "The redesigned onboarding flow", width: 1822, height: 1176 },
+          media: { type: "video", src: `${IMG}/onboarding.mp4`, alt: "The redesigned onboarding flow", width: 2006, height: 1378 },
           problem: "High drop-off during setup (sign-up and adding members), caused by complexity and a lack of trust.",
           solution: "Broke setup into clear sequential steps (progressive disclosure). After sign-up, a loading screen with a progress indicator shows the system is working (visibility of system status), so users don't give up before the dashboard.",
           why: "Showing one step at a time lowers effort and builds trust, and the progress screen reassures users the system is working, so they don't abandon setup at the last moment." },
         { kind: "action", num: "02", title: "Tool tips",
-          image: { image: `${IMG}/action-02.webp`, alt: "Contextual tool tips on the dashboard", width: 1822, height: 1176 },
+          media: { type: "video", src: `${IMG}/tool-tips.mp4`, alt: "Contextual tool tips on the dashboard", width: 2006, height: 1378 },
           problem: "New managers felt lost on a full dashboard and left right away (low time-to-value).",
           solution: "Contextual tool tips across the platform act as a quick guide to the main areas, for an easy start.",
           why: "Help that appears in context, right when it's needed, teaches faster than a manual and gets managers to their first useful insight sooner." },
         { kind: "action", num: "03", title: "Dashboard redesign",
-          image: { image: `${IMG}/action-03.webp`, alt: "The redesigned dashboard", width: 1822, height: 1176 },
+          media: { type: "video", src: `${IMG}/dashboard.mp4`, alt: "The redesigned dashboard", width: 2006, height: 1378 },
           problem: "The dashboard was visually overwhelming, so managers struggled to pull out key information quickly.",
           solution: "A new design-system look, with the visual hierarchy rebuilt so the most important KPIs come first.",
           why: "Managers scan for a few numbers. Putting the most important KPIs first cuts the time to a decision and reduces the aimless scrolling we saw in recordings." }
