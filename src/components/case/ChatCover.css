@@ -1,0 +1,17 @@
+/* ChatCover (ChatCover.js; Figma 3261:14602 / 3261:14574). The box clips a 1440 × 900 stage: the exported frame
+   (cover-laptop.png: the tint and the laptop, top at 401, 1133 wide, already cut off at the bottom) with the chat rows
+   in their Figma place. The stage is the box's full width, anchored at the top; both boxes are wider than 16:10 (the
+   case cover 1200:660, the Work card 16:9), so they crop the laptop at the bottom. --u is one Figma pixel of it.
+   The size and radius come from where it is used: .case-hero (the case cover, in the content column like every case
+   cover) or .card-img (the Work card). */
+.chat-cover{position:relative;overflow:hidden;container-type:inline-size;background:var(--c-tint)}
+.chat-cover-stage{--u:calc(100cqw / 1440);position:absolute;top:0;left:0;width:100%;aspect-ratio:1440 / 900}
+.chat-cover-art{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
+/* the thread (ChatBubbles.css, a column): from 269 / 103, the message's left edge, to 1175, the reply's right edge.
+   When the bubbles are drawn bigger than the frame's scale (--chat-u's 14 px floor: the Work card, phones) the column
+   widens to fit the message on one line, but never past the box's right edge (16 Figma px clear); the message wraps
+   if it still doesn't fit */
+.chat-cover .chat{position:absolute;z-index:1;left:calc(269 * var(--u));top:calc(103 * var(--u));
+  width:min(max(calc(906 * var(--u)),calc(760 * var(--chat-u))),calc(100% - 285 * var(--u)))}
+/* the card: no lift shadow on hover (it lifts like the others) */
+.card--link:hover .card-img.chat-cover,.card--link:focus-visible .card-img.chat-cover{box-shadow:none}

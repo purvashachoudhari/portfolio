@@ -25,10 +25,10 @@ export default {
     text: "Product Designer at ETC. I turned the numbers-only display on ColorSource PAR, a professional LED stage light, into a labelled menu that works with three buttons."
   },
   meta: [
-    { label: "Tools", value: ["Figma"] },
+    { label: "Tools", value: ["Figma"], chips: true },
     { label: "Timeline", value: ["2-week sprint"] },
-    { label: "Team", value: ["My manager,", "engineering team"] },
-    { label: "Role", value: ["Sole designer", "UI & interaction design", "Accessibility"] }
+    { label: "Team", value: ["My manager", "Engineering team"], chips: true },
+    { label: "Role", value: ["Sole designer", "UI & interaction design", "Accessibility"], chips: true }
   ],
   soon: {
     label: "Coming soon",

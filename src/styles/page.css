@@ -81,29 +81,50 @@
    plus the few fixed tones the Figma uses: --c-card (white cards), --c-muted ("Business goal"), --c-note ("Why first"),
    --c-shadow (the accent chat bubble's shadow) */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
-  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08);--c-tag:#E4DEFA}   /* --c-tag: the insight cards' source pill */
+  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
+  --c-chip-bg:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-chip-*: the case's Chip (Chip.css) */
 /* the other cases' themes live in src/styles/cases/<case>.css */
+/* the case type scale: every case study's text uses one of these (font:var(--cs-type-…)), never a size of its own.
+   On [data-case], so the page and its header (the case title in the band) both have them. Under 768 px the display
+   sizes, subheadings, titles and body step down; labels, captions and chips stay */
+[data-case]{
+  --cs-fs-title:46px;--cs-fs-section:32px;--cs-fs-sub:24px;--cs-fs-card:28px;--cs-fs-feature:20px;--cs-fs-metric:34px;
+  --cs-fs-body:17px;--cs-fs-card-body:16px;
+  --cs-type-title:400 var(--cs-fs-title)/1.05 var(--font-display);     --cs-type-title-ls:-0.02em;   /* the case title */
+  --cs-type-section:400 var(--cs-fs-section)/1.15 var(--font-display);                               /* Situation, Task… */
+  --cs-type-sub:600 var(--cs-fs-sub)/1.25 var(--font-text);                                          /* Research insights… */
+  --cs-type-card:400 var(--cs-fs-card)/1.1 var(--font-display);                                      /* insight / competitor card titles */
+  --cs-type-feature:600 var(--cs-fs-feature)/1.3 var(--font-text);                                   /* feature / step titles */
+  --cs-type-metric:400 var(--cs-fs-metric)/1.1 var(--font-display);                                  /* big numbers */
+  --cs-type-body:400 var(--cs-fs-body)/1.6 var(--font-text);                                         /* paragraphs */
+  --cs-type-card-body:400 var(--cs-fs-card-body)/1.5 var(--font-text);                               /* text and bullets in cards */
+  --cs-type-label:600 13px/1.3 var(--font-text);                                                     /* small labels, accent */
+  --cs-type-eyebrow-ls:0.06em;                                                                       /* the few uppercase labels */
+  --cs-type-caption:400 14px/1.5 var(--font-text);                                                   /* captions, meta */
+  --cs-type-chip:500 13px/normal var(--font-text)}                                                   /* Chip.css */
+@media (max-width:767px){
+  [data-case]{--cs-fs-title:34px;--cs-fs-section:26px;--cs-fs-sub:20px;--cs-fs-card:22px;--cs-fs-feature:18px;--cs-fs-metric:28px;
+    --cs-fs-body:16px;--cs-fs-card-body:15px}
+}
+/* the case title in the header band takes the case scale while a case is open (caseStudy.js sets data-case on the shell) */
+.shell[data-case] .page-title{font:var(--cs-type-title);letter-spacing:var(--cs-type-title-ls)}
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
 /* the template's spacing, from the Figma frame. Every case study shares it; change it here, not on single elements */
 .page[data-view="case"]{
   --cs-main-top:72px;--cs-main-bottom:200px;   /* Main: padding above the cover / below the last section */
-  --cs-part-gap:120px;      /* cover → chat → at a glance → body */
+  --cs-part-gap:120px;      /* cover → opener → at a glance → body */
   --cs-intro-gap:30.5px;    /* cover image → about + meta */
   --cs-body-gap:80px;       /* side menu → content */
-  --cs-content-gap:140px;   /* section → section */
-  --cs-section-gap:72px;    /* block → block inside a section */
-  --cs-attach-gap:20px;     /* header → lead (attach: true), and every gap in a tight section */
+  --cs-content-gap:120px;   /* section → section (80 on phones) */
+  --cs-section-gap:64px;    /* block → block inside a section */
+  --cs-attach-gap:32px;     /* section title → its content (attach: true) */
   --cs-block-gap:24px;      /* group → its why note */
-  --cs-group-gap:28px;      /* subheading → content */
+  --cs-group-gap:20px;      /* subheading → content (every group) */
   --cs-group-gap-lead:24px; /* lead paragraph → content */
-  --cs-group-gap-tight:24px;     /* tight: true: subheading → content */
-  --cs-group-gap-screens:24px;   /* "Existing interface" title → screenshots */
-  --cs-group-gap-cards:20px;     /* "Learnings and next steps" title → cards */
   --cs-action-gap:20px;     /* action: title → screenshot → problem / solution / why row */
   --cs-card-pad:22px;--cs-card-pad-outline:24px;--cs-card-gap:10px;
   --cs-row-gap:16px;--cs-grid-gap:20px;--cs-action-row-gap:14px;--cs-lead-row-gap:32px;
-  --cs-chat-pad:36px 40px;--cs-chat-gap:10px;
   --cs-why-pad:14px 18px;--cs-why-gap:4px;
   padding-top:var(--cs-main-top);padding-bottom:var(--cs-main-bottom)}
 /* --case-sticky-gap: the space between the sticky page header and anything that sticks under it on a case page (the
@@ -115,52 +136,20 @@
 .cs-intro{display:flex;flex-direction:column;gap:var(--cs-intro-gap)}
 .case-hero{aspect-ratio:1200 / 660;border-radius:19px;background:var(--c-tint)}
 .cs-meta{display:grid;grid-template-columns:var(--cs-meta-cols,340px repeat(4,minmax(0,1fr)));gap:24px 40px}
-.cs-about h2{margin-bottom:7.6px;font:var(--type-body-strong);color:var(--c-ink)}
-.cs-about p{font:var(--type-body);color:var(--c-body)}
-.cs-meta-item h3{margin-bottom:5.7px;font:var(--type-body-strong);color:var(--c-ink)}
-.cs-meta-item p{font:var(--type-body);color:var(--c-body)}
+.cs-about h2{margin-bottom:7.6px;font:var(--cs-type-sub);color:var(--c-ink)}
+.cs-about p{font:var(--cs-type-body);color:var(--c-body)}
+.cs-meta-item h3{margin-bottom:8px;font:var(--cs-type-label);color:var(--c-acc)}
+.cs-meta-item p{font:var(--cs-type-caption);color:var(--c-body)}
 
-/* the "said no one ever" chat banner: 640 wide, centred; bubbles left (them, white) and right (me, accent).
-   Armed (JS, motion allowed): every bubble, the tail dots and the caption wait; a row shows its typing dots (.is-typing),
-   then its bubble pops in (.is-in); .is-done shows the tail dots and the caption */
-.cs-chat{box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding:var(--cs-chat-pad);display:flex;flex-direction:column;gap:var(--cs-chat-gap);
-  border-radius:28px;background:var(--c-tint)}
-/* each row stacks its typing dots and bubble in one cell, so the banner keeps its final size while it plays */
-.cs-msg{display:grid;justify-items:start;align-items:end}
-.cs-msg > *{grid-area:1 / 1}
-.cs-msg--me{justify-items:end}
-.cs-bubble{max-width:100%;box-sizing:border-box;padding:14px 20px;border-radius:22px 22px 22px 6px;background:var(--c-card);
-  font:var(--type-h2);color:var(--c-ink)}
-.cs-msg--me .cs-bubble{border-radius:22px 22px 6px 22px;background:var(--c-acc);box-shadow:0 4px 12px var(--c-shadow);color:var(--c-card)}
-/* typing dots (Figma "Typing dots"): a 63 × 31 pill of the accent at 15%, three 7 px dots at 40 / 60 / 80% */
-.cs-typing{display:none;align-items:center;justify-content:center;gap:5px;width:63px;height:31px;border-radius:999px;
-  background:color-mix(in srgb,var(--c-acc) 15%,transparent)}
-.cs-typing i{width:7px;height:7px;border-radius:50%;background:var(--c-acc);opacity:.4}
-.cs-typing i:nth-child(2){opacity:.6} .cs-typing i:nth-child(3){opacity:.8}
-.cs-msg--tail .cs-typing{display:flex}
-.cs-chat-caption{align-self:flex-end;font:var(--type-small);font-style:italic;color:var(--c-body)}
-.cs-chat.is-armed .cs-msg:not(.is-in) .cs-bubble{visibility:hidden}
-.cs-chat.is-armed .cs-msg.is-typing .cs-typing{display:flex;animation:cs-pop .25s ease-out both}
-.cs-chat.is-armed .cs-msg.is-in .cs-bubble{animation:cs-pop .4s cubic-bezier(.34,1.56,.64,1) both}
-.cs-chat.is-armed .cs-msg--them .cs-bubble{transform-origin:0 100%}
-.cs-chat.is-armed .cs-msg--me .cs-bubble{transform-origin:100% 100%}
-.cs-chat.is-armed:not(.is-done) .cs-msg--tail{visibility:hidden}
-.cs-chat.is-armed .cs-chat-caption{opacity:0;transition:opacity .4s ease .5s}
-.cs-chat.is-done .cs-chat-caption{opacity:1}
-.cs-chat.is-armed.is-done .cs-msg--tail .cs-typing{animation:cs-pop .25s ease-out both}
-.cs-chat.is-armed .cs-typing i{animation:cs-bounce 1s ease-in-out infinite}
-.cs-chat.is-armed .cs-typing i:nth-child(2){animation-delay:.15s}
-.cs-chat.is-armed .cs-typing i:nth-child(3){animation-delay:.3s}
-@keyframes cs-pop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
 @keyframes cs-bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
 
 /* cards: soft (tint) by default, outlined white for "at a glance"; a label, then text */
 .cs-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-card-gap);padding:var(--cs-card-pad);border-radius:12px;background:var(--c-tint)}
 .cs-card--outline{padding:var(--cs-card-pad-outline);border:1px solid var(--c-tint);border-radius:20px;background:var(--c-card)}
-.cs-label{font:var(--type-body-strong);color:var(--c-acc)}
+.cs-label{font:var(--cs-type-label);color:var(--c-acc)}
 .cs-label--muted{color:var(--c-muted)} .cs-label--note{color:var(--c-note)}
-.cs-text{font:var(--type-body);color:var(--c-ink)}
-.cs-text--body{color:var(--c-body)}
+.cs-text{font:var(--cs-type-card-body);color:var(--c-body)}
+.cs-text--small{font:var(--cs-type-caption)}
 .cs-row{display:flex;gap:var(--cs-row-gap);align-items:stretch}
 .cs-row > *{flex:1 1 0}
 .cs-grid{display:grid;gap:var(--cs-grid-gap)}
@@ -169,54 +158,58 @@
 /* at a glance + key numbers */
 .cs-glance{display:flex;flex-direction:column;gap:var(--cs-grid-gap)}
 .cs-glance .cs-row{gap:var(--cs-grid-gap)}
+/* .is-armed (playStats, src/ui/case/intro.js): the cards wait 48 px to the left and the numbers 48 px to the right,
+   see-through, until the area comes into view (.is-in); each a 60 ms beat after the one before (--i) */
+.cs-glance.is-armed :is(.cs-card,.cs-number){opacity:0;transform:translate3d(-48px,0,0);
+  transition:opacity .6s ease-out,transform .6s ease-out;transition-delay:calc(var(--i,0) * 60ms)}
+.cs-glance.is-armed .cs-number{transform:translate3d(48px,0,0)}
+.cs-glance.is-armed.is-in :is(.cs-card,.cs-number){opacity:1;transform:none}
 .cs-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cs-row-gap)}
 .cs-number{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:var(--cs-card-pad);border-radius:12px;background:var(--c-tint)}
-.cs-number dd{font:var(--type-stat);color:var(--c-acc)}
-.cs-number dt{font:var(--type-small);color:var(--c-body)}
+.cs-number dd{font:var(--cs-type-metric);color:var(--c-acc)}
+.cs-number dt{font:var(--cs-type-label);color:var(--c-acc)}
 
 /* body: the sticky side menu (Figma Case Side Menu) beside the content */
 .cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:var(--cs-body-gap);align-items:start}
 .cs-menu{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap));display:flex;flex-direction:column;gap:3.8px}
 .cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:11.3px;border-left:2px solid transparent;border-radius:5.7px;
-  font:var(--type-small);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
+  font:var(--cs-type-caption);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
 .cs-menu a:hover{background:color-mix(in srgb,var(--c-ink) 4%,transparent)}
 .cs-menu a[aria-current]{background:color-mix(in srgb,var(--c-ink) 6%,transparent);border-left-color:var(--c-ink);font-weight:600}
 .cs-menu a:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 
-/* sections: 140 apart; blocks 72 apart inside (an attached block sits 20 under the heading); a block's why note 24 below it */
+/* sections: 120 apart (80 on phones); blocks 64 apart inside (an attached block sits 32 under the heading); a block's why note 24 below it */
 .cs-content{min-width:0;display:flex;flex-direction:column;gap:var(--cs-content-gap)}
 .cs-section{display:flex;flex-direction:column;gap:var(--cs-section-gap);scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
 .cs-head{display:flex;flex-direction:column;gap:5.7px}
 .cs-head::after{content:"";height:1px;background:color-mix(in srgb,var(--c-ink) 90%,transparent)}
-.cs-lap{font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
-.cs-title{font:var(--type-h1);color:var(--c-ink);outline:none}
+.cs-lap{font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
+.cs-title{font:var(--cs-type-section);color:var(--c-ink);outline:none}
 .cs-block{display:flex;flex-direction:column;gap:var(--cs-block-gap)}
 .cs-block.is-attached{margin-top:calc(var(--cs-attach-gap) - var(--cs-section-gap))}   /* attach-gap under the item before it */
 .cs-group{display:flex;flex-direction:column;gap:var(--cs-group-gap)}
 .cs-group--lead{gap:var(--cs-group-gap-lead)}
-.cs-group--tight{gap:var(--cs-group-gap-tight)}
-.cs-block--screens .cs-group{gap:var(--cs-group-gap-screens)}
-.cs-block--cards .cs-group{gap:var(--cs-group-gap-cards)}
-.cs-group-title{font:var(--type-h2);color:var(--c-ink)}
-.cs-lead{font:var(--type-body);color:var(--c-body)}
+.cs-group-title{font:var(--cs-type-sub);color:var(--c-ink)}
+.cs-lead{font:var(--cs-type-body);color:var(--c-body)}
 .cs-lead-row{display:flex;gap:var(--cs-lead-row-gap);align-items:flex-start}
 .cs-lead-row .cs-lead{flex:1 1 0;min-width:0}
-.cs-num{font:var(--type-stat-card);color:var(--c-acc)}
-.cs-card-title{font:var(--type-h3);color:var(--c-ink)}
-.cs-result{font:var(--type-stat);color:var(--c-ink)}
+.cs-num{font:var(--cs-type-label);color:var(--c-acc)}
+.cs-card-title{font:var(--cs-type-feature);color:var(--c-ink)}
+.cs-result{font:var(--cs-type-metric);color:var(--c-ink)}
 
 /* images: bordered in the tint, rounded */
 .cs-img{box-sizing:border-box;border:1px solid var(--c-tint);background:var(--c-tint)}
 .cs-img img{border-radius:inherit}
 .cs-img--side{flex:none;width:var(--cs-side-w,380px);height:var(--cs-side-h,322px);border-radius:var(--cs-side-r,18px)}
-.cs-screens{display:flex;gap:12px}
-.cs-img--small{flex:1 1 0;min-width:0;height:170px;border-radius:14px}
+/* existing screens: a Marquee strip (Marquee.css), 287 px tall (200 on phones), each shot 16 px round */
+.cs-screens{height:287px}
+.cs-screen{border-radius:16px;background:var(--c-tint)}
 .cs-img--wide{aspect-ratio:910.5 / 661;border-radius:20px}
 .cs-img--screen{aspect-ratio:910.5 / 588;border-radius:20px}
 
 /* an action: number + title, the screenshot, then problem / what I designed / why in a row of three */
 .cs-block--action .cs-group{gap:var(--cs-action-gap)}
-.cs-action-title{display:flex;align-items:center;gap:12px;font:var(--type-h2);color:var(--c-ink)}
+.cs-action-title{display:flex;align-items:center;gap:12px;font:var(--cs-type-feature);color:var(--c-ink)}
 .cs-row--action{gap:var(--cs-action-row-gap)}
 /* problem / what I designed / why: all three as tall as the tallest, tops aligned (the why bubble fills its column) */
 .cs-row--action{align-items:stretch}
@@ -226,14 +219,13 @@
 /* the why note (Figma "Why note", style B): a white speech bubble, accent outline, the "why?" sticker, then the reason */
 .cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-why-gap);padding:var(--cs-why-pad);
   border:1px solid color-mix(in srgb,var(--c-acc) 25%,transparent);border-radius:20px 20px 20px 6px;background:var(--c-card)}
-.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--type-h3);transform:none;color:var(--c-card)}
-.cs-why-bubble p{font:var(--type-body);color:var(--c-ink)}
+.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--cs-type-label);color:var(--c-card)}
+.cs-why-bubble p{font:var(--cs-type-card-body);color:var(--c-body)}
 
 /* the bigger labelled cards (cards kind, size: "lg") */
 .cs-row--lg{gap:var(--cs-grid-gap)}
 .cs-card--lg{gap:12px;padding:var(--cs-card-pad-outline);border-radius:16px}
-.cs-label--lg{font:var(--type-h3);color:var(--c-ink)}
-.cs-card--lg .cs-text{color:var(--c-body)}
+.cs-label--lg{font:var(--cs-type-feature);color:var(--c-ink)}
 
 /* figures: pictures and diagrams at the column's width, scaled down (never cropped, never wider than the column) */
 .cs-img--fig{width:100%;max-width:100%;height:auto;border:0;background:none;border-radius:var(--cs-img-r,16px)}
@@ -241,32 +233,32 @@
 /* an image slot waiting for its file: a dashed box with the label, until the image loads */
 .cs-img--slot{border:1px dashed var(--c-acc);background:var(--c-tint)}
 .cs-img--slot.is-filled{border-color:transparent;background:none}
-.cs-slot-label{padding:0 16px;text-align:center;font:var(--type-body);color:var(--c-acc)}
+.cs-slot-label{padding:0 16px;text-align:center;font:var(--cs-type-caption);color:var(--c-acc)}
 .cs-img--slot.is-filled .cs-slot-label{visibility:hidden}
 
 /* counts: a photo strip, then each outlet's name over its count */
 .cs-counts-fig{display:flex;flex-direction:column;gap:18.7px}
 .cs-counts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cs-counts li{display:flex;flex-direction:column;align-items:center;gap:17px;text-align:center}
-.cs-count-label{font:var(--type-h3);text-transform:uppercase;color:var(--c-ink)}
+.cs-count-label{font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
 .cs-count-value{box-sizing:border-box;display:grid;place-items:center;min-width:86px;height:41.4px;padding:0 10px;
   border:1px solid color-mix(in srgb,var(--c-ink) 25%,transparent);border-radius:5.8px;background:var(--c-card);
-  font:var(--type-body-strong);color:var(--c-ink)}
+  font:var(--cs-type-feature);color:var(--c-ink)}
 
 /* rings: a photo, then three percentage rings (lime = the share, ink = the rest) over what they mean */
 .cs-rings{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:45px}
 .cs-rings li{display:flex;flex-direction:column;align-items:center;gap:50px;text-align:center}
-.cs-ring{position:relative;width:138px;aspect-ratio:1;display:grid;place-items:center;font:var(--type-h3);color:var(--c-ink)}
+.cs-ring{position:relative;width:138px;aspect-ratio:1;display:grid;place-items:center;font:var(--cs-type-feature);color:var(--c-ink)}
 .cs-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
   background:conic-gradient(var(--c-lime) calc(var(--v) * 1%),var(--c-ink) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 22px),var(--c-ink) calc(100% - 21px));
   mask:radial-gradient(farthest-side,transparent calc(100% - 22px),var(--c-ink) calc(100% - 21px))}
-.cs-ring-text{font:var(--type-body);color:var(--c-ink)}
+.cs-ring-text{font:var(--cs-type-body);color:var(--c-body)}
 .cs-ring-text strong{font-weight:600}
 
 /* priorities: the diagram beside an intro and a bullet list */
 .cs-priorities{display:grid;grid-template-columns:minmax(0,383.5fr) minmax(0,500fr);gap:16.3px;align-items:center}
-.cs-priorities-text{font:var(--type-body);color:var(--c-ink)}
+.cs-priorities-text{font:var(--cs-type-body);color:var(--c-body)}
 .cs-priorities-text ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px}
 .cs-priorities-text p + ul{margin-top:calc(30px + 1.5em)}   /* under the intro, when there is one */
 .cs-priorities-text li{display:flex;gap:.6em}
@@ -276,8 +268,8 @@
 .cs-testing{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 27px}
 .cs-test{box-sizing:border-box;min-height:177px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:12px;
   padding:24px;border-radius:10px}
-.cs-test p{align-self:stretch;font:var(--type-body);color:var(--c-ink)}
-.cs-test-tag{padding:0 8px;font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);text-transform:uppercase;color:var(--c-acc)}
+.cs-test p{align-self:stretch;font:var(--cs-type-card-body);color:var(--c-body)}
+.cs-test-tag{padding:0 8px;font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-acc)}
 .cs-test--improvement{background:var(--c-tint)}
 .cs-test--friction{border:1px solid var(--c-line,color-mix(in srgb,var(--c-body) 18%,transparent));background:var(--c-card)}
 .cs-test--friction .cs-test-tag{color:var(--c-body)}
@@ -288,7 +280,7 @@
   border-radius:99px;background:var(--c-tint)}
 .cs-tablist::-webkit-scrollbar{display:none}
 .cs-tab{flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
-  font:var(--type-body-strong);color:var(--c-ink);transition:background-color .2s,color .2s}
+  font:var(--cs-type-chip);color:var(--c-ink);transition:background-color .2s,color .2s}
 .cs-tab:hover:not([aria-selected="true"]):not([aria-disabled="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
 /* a tab whose panel isn't built yet: muted, not clickable (caseTabs / initTabs skip it) */
 .cs-tab[aria-disabled="true"]{cursor:default;color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
@@ -306,8 +298,8 @@
 .cs-phones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cs-phones li{display:flex;flex-direction:column;gap:10px}
 .cs-phones .cs-img--fig{border-radius:0}
-.cs-phone-title{font:var(--type-body-strong);color:var(--c-ink)}
-.cs-phone-text{font:var(--type-small);color:var(--c-body)}
+.cs-phone-title{font:var(--cs-type-feature);color:var(--c-ink)}
+.cs-phone-text{font:var(--cs-type-caption);color:var(--c-body)}
 
 /* palette (a "swatches" tab panel): key colours, a neutral bar and a gradient strip; the colours themselves come from the
    case file as --sw / --g1 / --g2 */
@@ -316,13 +308,13 @@
 .cs-palette-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px}
 .cs-palette-key li{display:flex;flex-direction:column;gap:8px}
 .cs-palette-dot{width:84px;height:84px;border-radius:50%;background:var(--sw)}
-.cs-palette-name,.cs-palette-label{font:var(--type-body-strong);color:var(--c-ink)}
-.cs-palette-hex{font:var(--type-small);color:var(--c-body)}
-.cs-palette-role{font:var(--type-small);color:var(--c-body)}
+.cs-palette-name{font:var(--cs-type-feature);color:var(--c-ink)}
+.cs-palette-label{font:var(--cs-type-label);color:var(--c-acc)}
+.cs-palette-hex,.cs-palette-role{font:var(--cs-type-caption);color:var(--c-body)}
 .cs-palette-neutrals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;
   border:1px solid var(--c-line,var(--c-tint));border-radius:12px}
 .cs-palette-neutrals li{box-sizing:border-box;display:flex;align-items:flex-end;height:64px;padding:0 0 8px 10px;background:var(--sw);
-  font:var(--type-small);color:var(--c-ink)}
+  font:var(--cs-type-caption);color:var(--c-ink)}
 .cs-palette-neutrals li.is-dark{color:var(--c-card)}
 .cs-palette-gradient{height:28px;border-radius:8px;background:linear-gradient(90deg,var(--g1),var(--g2))}
 
@@ -339,22 +331,22 @@
   background:linear-gradient(color-mix(in srgb,var(--c-lime) 55%,var(--c-card)),var(--c-tint))}
 .cs-date--second .cs-date-avatars{background:color-mix(in srgb,var(--c-body) 10%,var(--c-card))}
 .cs-date-avatar{box-sizing:border-box;width:84px;height:84px;display:grid;place-items:center;border:4px solid var(--c-card);border-radius:50%;
-  background:var(--c-card);font:400 40px/1 'Archivo',sans-serif}
+  background:var(--c-card);font:400 40px/1 var(--font-text)}   /* an emoji avatar: an icon size, not text */
 .cs-date-avatar + .cs-date-avatar{margin-left:-18px}
 .cs-date-avatar--food{background:color-mix(in srgb,var(--c-orange,var(--c-lime)) 12%,var(--c-card))}
 .cs-date--second .cs-date-avatar--food{background:color-mix(in srgb,var(--c-body) 10%,var(--c-card));opacity:.5}
 .cs-date-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 22px 22px;text-align:center}
-.cs-date-title{font:var(--type-h2);color:var(--c-ink)}
+.cs-date-title{font:var(--cs-type-feature);color:var(--c-ink)}
 .cs-date--second .cs-date-title{color:color-mix(in srgb,var(--c-body) 70%,var(--c-card))}
 .cs-date-emoji{display:inline-block}
-.cs-date-text{font:var(--type-small);color:var(--c-body)}
+.cs-date-text{font:var(--cs-type-caption);color:var(--c-body)}
 .cs-date-buttons{align-self:stretch;display:flex;flex-direction:column;gap:8px;padding-top:10px}
-.cs-date-btn{box-sizing:border-box;display:block;padding:12px;border-radius:12px;text-align:center;font:var(--type-body-strong);color:var(--c-ink)}
+.cs-date-btn{box-sizing:border-box;display:block;padding:12px;border-radius:12px;text-align:center;font:var(--cs-type-label);color:var(--c-ink)}
 .cs-date-btn--dark{background:var(--c-ink);color:var(--c-card)}
 .cs-date-btn--outline{padding:11px;border:1px solid var(--c-line,var(--c-tint))}
 .cs-date-btn--lime{background:var(--c-lime)}
-.cs-opener-later{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;font:var(--type-small);color:var(--c-body)}
-.cs-opener-arrow{font:400 22px/1 'Archivo',sans-serif}
+.cs-opener-later{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;font:var(--cs-type-caption);color:var(--c-body)}
+.cs-opener-arrow{font:var(--cs-type-feature)}
 
 .cs-opener.is-live .cs-opener-stage{display:grid;justify-items:center;gap:12px;perspective:1200px;cursor:pointer}
 .cs-opener.is-live .cs-opener-faces{display:grid;grid-row:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
@@ -378,9 +370,9 @@
 .cs-burst-bit,.cs-burst-heart{position:absolute;font-style:normal;animation:cs-burst 1s ease-out var(--delay) both}
 .cs-burst-bit{width:8px;height:12px;border-radius:2px;background:var(--c-lime)}
 .cs-burst-bit--acc{background:var(--c-acc)}
-.cs-burst-heart{font:400 18px/1 'Archivo',sans-serif}
+.cs-burst-heart{font:400 18px/1 var(--font-text)}   /* an emoji: an icon size */
 .cs-opener.is-live .cs-opener-replay{display:inline-flex;padding:6px 12px;border:1px solid var(--c-line,var(--c-tint));border-radius:99px;
-  background:var(--c-card);cursor:pointer;font:var(--type-small);color:var(--c-body);opacity:0;transition:opacity .3s}
+  background:var(--c-card);cursor:pointer;font:var(--cs-type-caption);color:var(--c-body);opacity:0;transition:opacity .3s}
 .cs-opener.is-done .cs-opener-replay,.cs-opener-replay:focus-visible{opacity:1}
 .cs-opener-replay:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
 @keyframes cs-spring{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}80%{transform:scale(.98)}100%{opacity:1;transform:none}}
@@ -391,9 +383,9 @@
   to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}}
 
 @media (max-width:1100px){ .cs-meta{grid-template-columns:repeat(4,minmax(0,1fr))} .cs-about{grid-column:1 / -1} }
-/* below 900: one column, 16 px sides, sections 72 apart; the side menu becomes a sticky row of pills on top of the body */
+/* below 900: one column, 16 px sides, sections 80 apart; the side menu becomes a sticky row of pills on top of the body */
 @media (max-width:900px){
-  .page[data-view="case"]{padding-inline:16px;--cs-part-gap:72px;--cs-content-gap:72px;--cs-body-gap:32px;--cs-chat-pad:28px 20px}
+  .page[data-view="case"]{padding-inline:16px;--cs-part-gap:72px;--cs-content-gap:80px;--cs-body-gap:32px}
   .cs-body{grid-template-columns:minmax(0,1fr)}
   .cs-menu{top:calc(var(--head-h) + var(--case-sticky-gap));z-index:5;flex-direction:row;gap:8px;margin-inline:-16px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;
     background:var(--c-bg)}
@@ -401,14 +393,11 @@
   .cs-menu a{flex:none;height:36px;padding:0 16px;border:1px solid color-mix(in srgb,var(--c-ink) 15%,transparent);border-radius:999px}
   .cs-menu a[aria-current]{border-color:var(--c-ink)}
   .cs-section{scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap) + 64px)}   /* + the pill row */
-  .cs-row,.cs-lead-row,.cs-screens{flex-direction:column}
+  .cs-row,.cs-lead-row{flex-direction:column}
   .cs-row > *{flex:none}
   .cs-grid--2{grid-template-columns:minmax(0,1fr)}
   .cs-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs-img--side{width:100%;height:auto;aspect-ratio:var(--cs-side-ratio,380 / 322)}
-  .cs-img--small{flex:none;height:auto;aspect-ratio:295 / 170}
-  .cs-chat{border-radius:24px}
-  .cs-bubble{font:var(--type-h3)}
   .cs-counts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
   .cs-rings{grid-template-columns:minmax(0,1fr);gap:40px}
   .cs-rings li{gap:24px}
@@ -423,6 +412,7 @@
   .cs-opener-arrow{transform:rotate(90deg)}
 }
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:767px){ .cs-screens{height:200px} }
 
 /* ---------- About (Figma 1044:179) ----------
    The page is now just the carousel (below), starting --content-top below the sticky header like Work and Playground.
@@ -703,6 +693,8 @@
 /* ---------- page ⇄ page (shell.js swap): the old content fades out in a layer pinned where it was on screen ---------- */
 .page-ghost{position:absolute;left:0;right:0;bottom:0;z-index:1;overflow:hidden;pointer-events:none}
 .page-ghost>.page{position:absolute;box-sizing:border-box;max-width:none;margin:0;padding:0}
+/* the card ⇄ cover morph's flying copy (shell.js fly): above the fading content, under the sticky header (z-index 50) */
+.is-flying{position:absolute;z-index:40;box-sizing:border-box;margin:0;transform:none;transition:none;pointer-events:none}
 @media (prefers-reduced-motion: reduce){
   .shell,.shell-head{transition:none}
   .card-img,.cs-menu a,.chip--link,.btn{transition:none}

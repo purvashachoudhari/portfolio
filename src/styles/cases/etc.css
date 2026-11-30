@@ -1,7 +1,7 @@
 /* ---------- Case study: ETC ColorSource PAR (src/content/cases/etc.js; Figma 3147:12637) ----------
    ETC blue on a plain white page; the variables are the ones every case style reads (see cases/dining.css).
    The cover meta runs in five equal columns, as in the Figma Case Intro. */
-[data-case="etc"]{--c-acc:#007DB8;--c-tint:#E6F2F8;--c-ink:#1E1838;--c-body:#4D4766;--c-line:#D5E7F1;--c-bg:#FFFFFF;--c-card:#FFFFFF;
+[data-case="etc"]{--c-acc:#007DB8;--c-tint:#E6F2F8;--c-ink:#1E1838;--c-body:#4D4766;--c-line:#D5E7F1;--c-bg:#FFFFFF;--c-card:#FFFFFF;--c-chip-bg:#DCEBF7;--c-chip-fg:#027DB8;
   --cs-meta-cols:repeat(5,minmax(0,1fr))}
 /* no drop shadows on this page: the sticky header stays flat when the page scrolls under it */
 .shell[data-case="etc"] .shell-head.scrolled{box-shadow:none}

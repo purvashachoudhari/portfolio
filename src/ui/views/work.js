@@ -3,14 +3,20 @@ import { CASES } from "../../content/cases/index.js";
 import { esc, media } from "../html.js";
 import { comingSoonTag } from "../../components/case/ComingSoon.js";
 import { etcCover, initEtcCovers } from "../../components/case/EtcCover.js";
+import { chatCover, initChatCovers } from "../../components/case/ChatCover.js";
 
 /* /work: 2-column grid of project cards. A card with a case study links to /work/<slug>; its image carries
-   data-case so the card → case-study transition can morph it into the case's cover. A case with a video cover (ETC)
-   shows that cover on its card too, playing on hover (src/components/case/EtcCover.js). */
+   data-slug, so the card → case-study transition can find it and morph it into the case's cover, and data-case = the
+   case's theme, so it has the case's colours (the [data-case="<theme>"] variables; a theme isn't always the slug:
+   Mera's is "mera", its slug "meramonitor"). A case with a video cover (ETC)
+   shows that cover on its card too, playing on hover (src/components/case/EtcCover.js); Mera's chat cover shows on its
+   card with only its typing dots (src/components/case/ChatCover.js). */
 function card(p) {
   const linked = p.case && CASES[p.case];
-  const shared = linked ? `data-case="${esc(p.case)}"` : "";
-  const image = linked?.hero.video ? etcCover(linked.hero, "card", shared) : media({ image: p.image, alt: p.alt, width: p.width, height: p.height }, "card-img", shared);
+  const shared = linked ? `data-slug="${esc(p.case)}" data-case="${esc(linked.theme)}"` : "";
+  const image = linked?.hero.video ? etcCover(linked.hero, "card", shared)
+    : linked?.hero.chat ? chatCover(linked.hero, "card", shared)
+    : media({ image: p.image, alt: p.alt, width: p.width, height: p.height, eager: true }, "card-img", shared);   // eager: in place the moment Work shows
   const inner = `${image}
     <ul class="chips">${p.tag ? comingSoonTag(p.tag) : ""}${p.chips.map((c) => `<li class="chip">${esc(c)}</li>`).join("")}</ul>
     <div class="card-text"><h2 class="card-title">${esc(p.title)}</h2><p class="card-desc">${esc(p.summary)}</p></div>`;
@@ -22,6 +28,10 @@ function card(p) {
 export default () => ({
   title: WORK.title,
   bg: "#FFFFFF",
+  keep: true,   // the same markup every time: parsed once (shell.js)
   html: `<ul class="work-grid">${WORK.projects.map(card).join("")}</ul>`,
-  mount: (page, scroller) => initEtcCovers(page, scroller)
+  mount: (page, scroller) => {
+    const stops = [initEtcCovers(page, scroller), initChatCovers(page)];
+    return () => stops.forEach((f) => f());
+  }
 });

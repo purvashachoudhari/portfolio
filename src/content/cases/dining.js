@@ -18,7 +18,6 @@
                                                             here to switch it on.
      testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
      cards      size: "lg"                                 the bigger labelled cards
-   tight: true puts a block's content 24 px under its title (Figma), instead of 28.
    Images: public/assets/cases/dining/ (webp, 2× the size they show at). The cover is the Work banner
    (public/assets/banners/dining-banner.webp). wireframes.webp isn't there yet: drop it in and it replaces the slot. */
 const IMG = "/assets/cases/dining";
@@ -36,10 +35,10 @@ export default {
     text: "Academic project at Karnavati University. Our team added pre-ordering, a token pickup system and live food availability to the university app, so students could skip the food court queue."
   },
   meta: [
-    { label: "Tools", value: ["Figma", "Miro", "Adobe suite"] },
+    { label: "Tools", value: ["Figma", "Miro", "Adobe suite"], chips: true },
     { label: "Timeline", value: ["3 weeks"] },
     { label: "Team", value: ["Project manager", "UX designer", "Visual designer", "Development lead"] },
-    { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"] }
+    { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"], chips: true }
   ],
 
   opener: {
@@ -71,7 +70,7 @@ export default {
         { kind: "lead", attach: true,
           text: "College students on large campuses often struggle at the food court: long waits, confusion over orders, and trouble finding a suitable meal or a seat. Karnavati University's food court had all three, and students were frustrated with the experience.",
           image: { image: `${IMG}/campus.webp`, alt: "The Karnavati University food court building", width: 700, height: 648 } },
-        { kind: "counts", tight: true, title: "Daily customer count",
+        { kind: "counts", title: "Daily customer count",
           image: { image: `${IMG}/customer-count.webp`, alt: "The four food outlets: Anticlock, Clockwise, Container 1 and Container 2", width: 1820, height: 335 },
           items: [
             { label: "Anticlock", value: "448" },
@@ -79,7 +78,7 @@ export default {
             { label: "Container 1", value: "180" },
             { label: "Container 2", value: "84" }
           ] },
-        { kind: "rings", tight: true, title: "Research insights",
+        { kind: "rings", title: "Research insights",
           image: { image: `${IMG}/research-photo.webp`, alt: "Students queueing at the Anticlock counter", width: 1820, height: 822 },
           items: [
             { value: 82, before: "of customers say that sometimes the ", bold: "food item is not available", after: ", so one has to buy an alternative within the same budget or not buy at all" },
@@ -87,7 +86,7 @@ export default {
             { value: 68, before: "of customers say that ", bold: "long wait times at the food dining service can be frustrating", after: ", especially if they are already short on time." }
           ],
           why: "We counted customers at each outlet and surveyed students to see what hurt most. Anticlock and Clockwise were the busiest, and waiting, order mix-ups and sold-out items all came up often, so the app had to solve all three." },
-        { kind: "figures", tight: true, title: "Journey map",
+        { kind: "figures", title: "Journey map",
           images: [
             { image: `${IMG}/storyboard.webp`, alt: "Storyboard: a hungry student walks to the food court, finds the item sold out, and waits", width: 1813, height: 335 },
             { image: `${IMG}/journey-map.webp`, alt: "Journey map: the phases, actions, feelings and opportunities from planning to eat to ordering and eating", width: 1820, height: 606 }
@@ -99,7 +98,7 @@ export default {
       id: "task", menu: "Task", heading: "Fitting dining into the university app",
       blocks: [
         { kind: "text", attach: true, text: "We added a campus dining section to the existing university app." },
-        { kind: "priorities", attach: true, tight: true, title: "Feature prioritisation",
+        { kind: "priorities", attach: true, title: "Feature prioritisation",
           image: { image: `${IMG}/feature-priority.webp`, alt: "Feature priorities in rings: pre-ordering, tokens and food availability at the centre; pickup time, notifications and cooking instructions next; favourites, bestsellers, past orders, student ID payment and academia integration outside", width: 813, height: 768 },
           items: [
             "Pre-ordering, so students skip the queue",
@@ -107,7 +106,7 @@ export default {
             "Daily food availability, so nobody walks over for a sold-out item",
             "Alerts for freshly baked items and new menu additions"
           ] },
-        { kind: "figures", attach: true, tight: true, title: "Site map",
+        { kind: "figures", attach: true, title: "Site map",
           images: [
             { image: `${IMG}/site-map.webp`, alt: "Site map: Campus Dining Service sits inside the Academia app's home screen, with dining services, freshly baked, bestsellers and cart", width: 1820, height: 794 }
           ],

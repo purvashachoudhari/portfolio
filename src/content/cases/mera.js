@@ -3,21 +3,26 @@
 
    theme:    the case's colour set; page.css defines it on [data-case="<theme>"] (accent, tint, ink, body, background).
              The header band and ticker take the accent while the case is open.
-   hero:     the cover image (it morphs from the Work card). about: the title + paragraph under it. meta: the four columns.
-   chat:     the "said no one ever" text thread: messages pop in one by one (from "them" = left, white; "me" = right,
-             accent), then typing dots stay on, then the caption.
+   hero:     the chat cover (src/components/case/ChatCover.js): the exported cover frame (the laptop on the tint) and the
+             "said no one ever" thread over it (chat: messages from "them" = left, white, then "me" = right, accent, then
+             the caption). The Work card shows the same cover with only the typing dots, and morphs into it. about: the title + paragraph under it. meta: the four columns
+             (chips: true shows the values as chips, Chip.js).
    glance:   the three "at a glance" cards. numbers: the key numbers row.
    sections: Situation / Task / Action / Result. menu = the side-menu label, also shown in caps above the heading;
              heading = the title.
-             blocks run 72 px apart; attach: true puts a block 20 px under the item before it (the heading, or the
+             blocks run 64 px apart; attach: true puts a block 32 px under the item before it (the heading, or the
              block above) instead. Every block can carry a
-             title (a 24 px group heading), a lead paragraph, its content (one of the kinds below) and a why note.
+             title (a group subheading), a lead paragraph, its content (one of the kinds below) and a why note.
      kinds:  lead     { text, image }                     paragraph with an image on the right
              insights { arrival, pinAt, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
                                                            arrival: "sequential" = they arrive one by one on scroll,
                                                            pinned under the header at pinAt ("center" / "top")
                                                            (src/components/case/InsightCards.js)
-             screens  { images: [...] }                   a row of small screenshots
+             competitors { board, arrival, pinAt, competitors: [{ source, title: [...], points: [...] }], carried: { label, items } }
+                                                           the research board as a sliding strip, the pointer cards (the
+                                                           insight cards with bullets; arrival / pinAt as insights), then
+                                                           the carried-over chips (src/components/case/CompetitorAnalysis.js)
+             screens  { images: [...] }                   screenshots sliding sideways in a loop (Marquee.js)
              tasks    { arrival, pin, pinAt, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival and
                                                            pinAt as insights; pin: "section" pins the section's label,
                                                            heading and the block's lead with the cards
@@ -35,32 +40,31 @@ export default {
   slug: "meramonitor",
   theme: "mera",
   title: "Mera Monitor",
-  /* the same banner as its Work card (src/content/work.js), so the card ⇄ cover morph shows one picture */
-  hero: { image: "/assets/banners/mm-banner.webp", alt: "Mera Monitor dashboard on a laptop", width: 2400, height: 1350, eager: true },
+  /* its Work card shows this same cover (src/ui/views/work.js), so the card ⇄ cover morph shows one picture */
+  hero: { image: `${IMG}/cover-laptop.png`, alt: "Mera Monitor dashboard on a laptop", width: 2880, height: 1800,
+    chat: {
+      label: "Mera Monitor dashboard on a laptop, under a text exchange: “I love complicated, unorganized dashboards.” Reply: “…said no one, ever.”",
+      messages: [
+        { from: "them", text: "I love complicated, unorganized dashboards" },
+        { from: "me", text: "…said no one, ever." }
+      ],
+      caption: "Read · the reason this project exists"
+    } },
   about: {
     title: "Improving onboarding and user activation",
     text: "A B2B time-tracking platform. I redesigned onboarding, first-run guidance and the dashboard to turn sign-ups into active users."
   },
   meta: [
-    { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics", "Amplitude"] },
+    { label: "Tools", value: ["Figma", "Microsoft Clarity", "Google Analytics", "Amplitude"], chips: true },
     { label: "Timeline", value: ["6 weeks"] },
-    { label: "Team", value: ["Product owner, project manager, growth lead, design intern, 2 developers"] },
-    { label: "Role", value: ["UX research & audit", "Data-driven prioritisation", "Interaction design"] }
+    { label: "Team", value: ["Product owner", "Project manager", "Growth lead", "Design intern", "2 developers"], chips: true },
+    { label: "Role", value: ["UX research & audit", "Data-driven prioritisation", "Interaction design"], chips: true }
   ],
-
-  chat: {
-    label: "A text exchange: “I love complicated, unorganized dashboards.” Reply: “…said no one, ever.”",
-    messages: [
-      { from: "them", text: "I love complicated, unorganized dashboards" },
-      { from: "me", text: "…said no one, ever." }
-    ],
-    caption: "Read · the reason this project exists"
-  },
 
   glance: [
     { label: "The problem", text: "64% of new users churned within 48 hours. Managers signed up, but never finished setup or found what mattered on the dashboard." },
     { label: "What I did", text: "Reworked three moments: a step-by-step onboarding flow, contextual tool tips for first-time users, and a dashboard that leads with the KPIs that matter." },
-    { label: "The outcome", text: "Active users grew from 248 to 3.9K and average engagement rose from a few minutes to 20+ minutes." }
+    { label: "The impact", text: "Active users grew from 248 to 3.9K and average engagement rose from a few minutes to 20+ minutes." }
   ],
   numbers: [
     { value: "64%", label: "churn in the first 48h (before)" },
@@ -84,8 +88,29 @@ export default {
             { source: "Microsoft Clarity", title: ["App never", "installed"], text: "After signing up on the website, many users never downloaded the desktop app, so tracking never started." }
           ],
           why: "Analytics showed where users dropped off; session recordings and interviews showed why. Pairing the numbers with real behaviour stopped me from redesigning based on opinion." },
+        { kind: "competitors", title: "Competitor analysis", arrival: "sequential", pinAt: "center",
+          board: { image: `${IMG}/competitor-board.png`, alt: "The competitor research board: Time Champ, Hubstaff and our V1 screens with sticky notes", width: 1821, height: 600 },
+          competitors: [
+            { source: "Competitor", title: ["Time", "Champ"], points: [
+              "Pause timer asks for a reason for the break",
+              "Idle-time and timer alerts keep people focused",
+              "Screenshots, recordings and live view in one place"] },
+            { source: "Competitor", title: ["Hubstaff"], points: [
+              "Employees land on only the projects they're on",
+              "Me and Team tabs avoid dashboard mix-ups",
+              "Roles and projects are set in the invite itself",
+              "Date picker and filters on every report"] },
+            { source: "Audit", title: ["Our", "V1"], points: [
+              "One colour meant many things (green = present, active and productive)",
+              "Vague headings and no date on the dashboard",
+              "Several primary buttons on one screen",
+              "No confirmation after adding a member"] }
+          ],
+          carried: { label: "What we carried into the redesign", items: [
+            "One primary button per screen", "Me / Team dashboard tabs", "Today's date always visible", "Date picker on reports",
+            "One colour, one meaning", "Success message after key actions", "Break and idle nudges"] } },
         { kind: "screens", title: "Existing interface",
-          images: [1, 2, 3].map((n) => ({ image: `${IMG}/existing-0${n}.webp`, alt: `The old Mera Monitor interface, screen ${n}` })),
+          images: [[1, 605], [2, 613], [3, 693]].map(([n, width]) => ({ image: `${IMG}/existing-0${n}.webp`, alt: `The old Mera Monitor interface, screen ${n}`, width, height: 340 })),
           why: "The features weren't missing. Managers just couldn't find their way to value in the first session, so the fix was the first-run experience, not more features." }
       ]
     },

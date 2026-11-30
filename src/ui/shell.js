@@ -1,7 +1,7 @@
 import { TICKER, NOT_FOUND, SITE_NAME } from "../content/site.js";
 import { CASES } from "../content/cases/index.js";
 import { ui } from "../state.js";
-import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
+import { reduce, EASE_OUT, EASE_IN, EASE_BACK, T } from "../motion.js";
 import { esc } from "./html.js";
 import { navigate } from "../router.js";
 import { closeStory } from "./story.js";
@@ -19,10 +19,12 @@ import playgroundView from "./views/playground.js";
                      the page title slides in from the left and the nav from the right. Covered: the island's loop pauses (ui.covered)
      leave(resume)   page → island: the exact reverse; resume() restarts the island loop before the sheet drops
      swap(from, to)  page → page: the title rolls in its one-line frame (up when moving right in the nav, down when moving left),
-                     the content crossfades; the nav stays put (only its highlight glides). Work card ⇄ case cover morphs.
+                     the content crossfades; the nav stays put (only its highlight glides). Work card ⇄ case cover morphs:
+                     the cover flies out of the card (450 ms) and back into it (300 ms; the Work page shows at once, at its
+                     old scroll, and the case page fades off it)
                      Into / out of a case study, its round back button grows in / shrinks away left of the title
      show(route)     direct load of a page: no animation
-   prefers-reduced-motion: every one of these is a 150ms fade. */
+   prefers-reduced-motion: every one of these is a 150ms fade (back from a case study to Work: no animation). */
 const html = document.documentElement;
 const shell = document.getElementById("shell");
 shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-row"><div class="title-frame"></div></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
@@ -69,12 +71,21 @@ const VIEWS = {
 const ORDER = { work: 1, case: 1.5, playground: 2, resume: 3, about: 4, notfound: 5 };
 
 let cleanup = null;
+/* views with keep: true (Work) build the same markup every time: it's parsed once and copied after that, so coming back
+   to them is instant */
+const parsed = new Map();
+function fill(route, v) {
+  if (!v.keep) { content.innerHTML = v.html; return; }
+  let t = parsed.get(route.name);
+  if (!t) { t = document.createElement("template"); t.innerHTML = v.html; parsed.set(route.name, t); }
+  content.replaceChildren(t.content.cloneNode(true));
+}
 /* the page's content (the title is set separately, so it can roll) */
 function render(route) {
   cleanup?.(); cleanup = null;
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
-  content.innerHTML = v.html;
+  fill(route, v);
   shell.style.setProperty("--page-bg", v.bg);
   document.title = `${v.title} — ${SITE_NAME}`;
   cleanup = v.mount?.(page, scroller) || null;
@@ -270,7 +281,7 @@ export async function leave(resumeIsland) {
 /* the image that carries over between the Work grid and a case study */
 function sharedEl(route, slug) {
   if (route.name === "case") return content.querySelector(".case-hero");
-  if (route.name === "work") return content.querySelector(`.card-img[data-case="${CSS.escape(slug)}"]`);
+  if (route.name === "work") return content.querySelector(`.card-img[data-slug="${CSS.escape(slug)}"]`);
   return null;
 }
 /* everything in `root` except `keep` and the elements that contain it (those fade; `keep` morphs instead) */
@@ -279,6 +290,22 @@ function allBut(root, keep) {
   const out = [];
   for (let n = keep; n && n !== root; n = n.parentElement) for (const s of n.parentElement.children) if (s !== n) out.push(s);
   return out;
+}
+
+/* the shared cover flies from where it was (from: its rect and corner radius) to where it is now: a copy of it, laid
+   over the page under the header, resized (not scaled) frame by frame from one box to the other, so what's inside keeps
+   its proportions and places (a cover's laptop and chat bubble just get bigger). The real one waits hidden underneath */
+function fly(el, from, { duration, easing }) {
+  const s = shell.getBoundingClientRect(), to = el.getBoundingClientRect();
+  const copy = el.cloneNode(true);
+  copy.querySelectorAll("video").forEach((v) => v.remove());   // the poster stands in for a video cover
+  copy.removeAttribute("tabindex"); copy.setAttribute("aria-hidden", "true"); copy.inert = true;
+  copy.classList.add("is-flying"); copy.style.margin = "0";   // e.g. the full-width cover's negative side margins
+  const box = (r, radius) => ({ left: `${r.left - s.left}px`, top: `${r.top - s.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: radius });
+  shell.append(copy);
+  el.style.visibility = "hidden";
+  return finished(play(copy, [box(from.rect, from.radius), box(to, getComputedStyle(el).borderRadius)], { duration, easing }))
+    .then(() => { copy.remove(); el.style.visibility = ""; });
 }
 
 /* the old content moves into a fixed layer, exactly where it was on screen, and fades out over the new one */
@@ -315,7 +342,14 @@ async function roll(v, dir) {
 export async function swap(from, to, { pop = false } = {}) {
   remember();
   const y = pop ? scrollMem.get(to.path) || 0 : 0;
+  /* the work card ⇄ case cover pair, if this is that kind of move; back = cover → card */
+  const slug = from.name === "case" && to.name === "work" ? from.slug : from.name === "work" && to.name === "case" ? to.slug : null;
+  const backToCard = slug && from.name === "case";
 
+  if (reduce && backToCard) {   // reduced motion, back to Work: straight there
+    const v = render(to); setTitle(v); setBack(to, false); shownPath = to.path; ui.page = to.name; scroller.scrollTop = y; shade();
+    return focusTitle();
+  }
   if (reduce) {
     const half = { duration: T.reduced / 2 };
     await Promise.all([row, page].map((el) => finished(play(el, [{ opacity: 1 }, { opacity: 0 }], half))));
@@ -325,9 +359,8 @@ export async function swap(from, to, { pop = false } = {}) {
     return focusTitle();
   }
 
-  /* the work card ⇄ case cover pair, if this is that kind of move */
-  const slug = from.name === "case" && to.name === "work" ? from.slug : from.name === "work" && to.name === "case" ? to.slug : null;
-  const oldShared = slug && sharedEl(from, slug), a = oldShared?.getBoundingClientRect();
+  const oldShared = slug && sharedEl(from, slug);
+  const a = oldShared && { rect: oldShared.getBoundingClientRect(), radius: getComputedStyle(oldShared).borderRadius };
 
   /* old content → a fading ghost; a fresh content box takes its place */
   const oldContent = content;
@@ -336,26 +369,23 @@ export async function swap(from, to, { pop = false } = {}) {
   const ghost = ghostOf(oldContent);
   if (oldShared) oldShared.style.visibility = "hidden";
 
+  /* the page and its scroll are in place before anything is measured, so the cover flies into where the card really is */
   const v = render(to); shownPath = to.path; ui.page = to.name;
   scroller.scrollTop = y; shade();
   const newShared = slug && sharedEl(to, slug);
-  const fadeIn = allBut(content, newShared);
-  const opts = { duration: T.swap, easing: "ease" };
+  /* back to the card: the Work page is there at once and the case page fades off it (no dip through the background);
+     otherwise the two crossfade */
+  const fadeIn = backToCard ? [] : allBut(content, newShared);
+  const opts = { duration: backToCard ? T.back : T.swap, easing: "ease" };
   const jobs = [
     roll(v, ORDER[to.name] >= ORDER[from.name] ? 1 : -1),
     setBack(to, true),
     finished(play(ghost, [{ opacity: 1 }, { opacity: 0 }], opts)),
     ...fadeIn.map((el) => finished(play(el, [{ opacity: 0 }, { opacity: 1 }], opts)))
   ];
-  if (newShared && a) {
-    const b = newShared.getBoundingClientRect();
-    jobs.push(finished(play(newShared, [
-      { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
-      { transformOrigin: "0 0", transform: "none" }
-    ], { duration: T.shared, easing: EASE_OUT })));
-  }
+  if (newShared && a) jobs.push(fly(newShared, a, backToCard ? { duration: T.back, easing: EASE_BACK } : { duration: T.shared, easing: "ease-in-out" }));
   await Promise.all(jobs);
   ghost.remove();
-  [...fadeIn, newShared].forEach((el) => el?.getAnimations().forEach((x) => x.cancel()));
+  fadeIn.forEach((el) => el.getAnimations().forEach((x) => x.cancel()));
   focusTitle();
 }
