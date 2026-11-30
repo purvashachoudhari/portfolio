@@ -1,0 +1,23 @@
+/* InsightCards (InsightCards.js; Figma 3236:35437): four equal cards in one row in the content column, 16 px apart,
+   all as tall as the tallest. The case's colours: --c-tint card, --c-acc number / tag text / heading, --c-body text,
+   --c-tag the tag pill (falls back to the tint with a touch of the accent).
+   Type from the scale (typography.css): number eyebrow, tag small, text body. The heading is Figma's Archivo Black 28,
+   at most two lines: the scale's stat (34) would not fit "installed" in a quarter of the column. */
+.ic-wrap{container-type:inline-size}
+.ic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;margin:0;padding:0;list-style:none}
+.ic-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:24px;border-radius:20px;background:var(--c-tint);
+  transform:translateX(calc((1 - var(--in,1)) * var(--ic-shift,120px)));opacity:var(--in,1)}
+.ic-num{margin:0;font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);color:var(--c-acc)}
+.ic-source{margin:0;padding:5px 12px;border-radius:99px;background:var(--c-tag,color-mix(in srgb,var(--c-acc) 9%,var(--c-tint)));
+  font:var(--type-small);color:var(--c-acc);white-space:nowrap}
+.ic-title{margin:0;font:400 28px/1.2 var(--font-display);color:var(--c-acc);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.ic-text{margin:0;font:var(--type-body);color:var(--c-body)}
+
+/* when the row is under 900 px wide (phones, and laptops where the side menu narrows the column): a swipe row, each card
+   ~80 % of the column, snapping card by card */
+@container (max-width:899px){
+  .ic{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ic::-webkit-scrollbar{display:none}
+  .ic-card{flex:0 0 80%;scroll-snap-align:start}
+}

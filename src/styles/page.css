@@ -81,7 +81,7 @@
    plus the few fixed tones the Figma uses: --c-card (white cards), --c-muted ("Business goal"), --c-note ("Why first"),
    --c-shadow (the accent chat bubble's shadow) */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
-  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08)}
+  --c-card:#FFFFFF;--c-muted:#6B7685;--c-note:#8A5A00;--c-shadow:rgba(51,26,102,.08);--c-tag:#E4DEFA}   /* --c-tag: the insight cards' source pill */
 /* the other cases' themes live in src/styles/cases/<case>.css */
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
@@ -199,7 +199,6 @@
 .cs-lead{font:var(--type-body);color:var(--c-body)}
 .cs-lead-row{display:flex;gap:var(--cs-lead-row-gap);align-items:flex-start}
 .cs-lead-row .cs-lead{flex:1 1 0;min-width:0}
-.cs-source{padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--c-acc) 10%,transparent);font:var(--type-small);color:var(--c-acc)}
 .cs-num{font:var(--type-stat-card);color:var(--c-acc)}
 .cs-card-title{font:var(--type-h3);color:var(--c-ink)}
 .cs-result{font:var(--type-stat);color:var(--c-ink)}

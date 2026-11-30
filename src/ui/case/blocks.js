@@ -2,11 +2,12 @@ import { esc, media } from "../html.js";
 import { label, card, fig, slot, whyNote } from "./parts.js";
 import { caseTabs } from "./tabs.js";
 import { phones, renderPanel } from "./panels.js";
+import { insightCards } from "../../components/case/InsightCards.js";
 
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
-  insights: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((i) => card(`<p class="cs-text">${esc(i.text)}</p><span class="cs-source">${esc(i.source)}</span>`)).join("")}</div>`,
+  insights: (b) => insightCards(b.items),
   screens: (b) => `<div class="cs-screens">${b.images.map((m) => media(m, "cs-img cs-img--small")).join("")}</div>`,
   tasks: (b, L) => `<div class="cs-row">${b.items.map((t) => card(`<p class="cs-num">${esc(t.num)}</p><h4 class="cs-card-title">${esc(t.title)}</h4>` +
     `${label(L.goal, "muted")}<p class="cs-text cs-text--body">${esc(t.goal)}</p>${label(L.whyFirst, "note")}<p class="cs-text cs-text--small">${esc(t.whyFirst)}</p>`)).join("")}</div>`,
