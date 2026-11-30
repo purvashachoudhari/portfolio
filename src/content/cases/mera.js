@@ -17,7 +17,7 @@
                                                            arrival: "sequential" = they arrive one by one on scroll
                                                            (src/components/case/InsightCards.js)
              screens  { images: [...] }                   a row of small screenshots
-             tasks    { items: [{ num, title, goal, whyFirst }] }
+             tasks    { arrival, items: [{ num, title, goal, whyFirst }] }   cards in a row; arrival as insights
              image    { image }                           one wide picture
              action   { num, title, image, problem, solution }   screenshot + problem / solution / why in a row
              results  { items: [{ value, text }] }       a big number and what it means
@@ -87,7 +87,7 @@ export default {
     {
       id: "task", menu: "Task", heading: "Areas of improvement",
       blocks: [
-        { kind: "tasks", attach: true, lead: "I mapped each problem to the business goal it was blocking.",
+        { kind: "tasks", attach: true, arrival: "sequential", lead: "I mapped each problem to the business goal it was blocking.",
           items: [
             { num: "01", title: "Onboarding flow", goal: "Reduce friction and drop-off in setup to boost completion of critical activation tasks.",
               whyFirst: "It's the first thing every new user sees, and the biggest drop-off happened here." },

@@ -1,31 +1,11 @@
-/* InsightCards (InsightCards.js; Figma 3236:35437): a group title, then four equal cards in one row in the content
-   column, 16 px apart, all as tall as the tallest. Each card sits in a fixed slot with a faint dashed outline (only seen
-   while the slot is empty). The case's colours: --c-tint card and slot outline, --c-acc number / tag text / heading,
-   --c-body text, --c-tag the tag pill (falls back to the tint with a touch of the accent).
+/* InsightCards (InsightCards.js; Figma 3236:35437): the card itself; the row, slots and arrival are ArrivalRow.css.
+   The case's colours: --c-tint card, --c-acc number / tag text / heading, --c-body text, --c-tag the tag pill (falls
+   back to the tint with a touch of the accent).
    Type from the scale (typography.css): number eyebrow, tag small, text body. The heading is Figma's Archivo Black 28,
-   always two lines (a <br> from the content): the scale's stat (34) would not fit "installed" in a quarter of the column.
-   --ic-mode tells the script which arrival to run: "pin" (the wide row) or "stack" (under 900 px wide). */
-.ic-pin{container-type:inline-size}
-.ic-stick{display:flex;flex-direction:column;gap:var(--cs-group-gap,28px)}
-.ic{--ic-mode:pin;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch;margin:0;padding:0;list-style:none}
-.ic-slot{box-sizing:border-box;min-width:0;display:flex;border-radius:20px;outline:2px dashed var(--c-tint);outline-offset:-2px}
-.ic-card{box-sizing:border-box;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:24px;border-radius:20px;background:var(--c-tint)}
+   always two lines (a <br> from the content): the scale's stat (34) would not fit "installed" in a quarter of the column. */
+.ic-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:24px;border-radius:20px;background:var(--c-tint)}
 .ic-num{margin:0;font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);color:var(--c-acc)}
 .ic-source{margin:0;padding:5px 12px;border-radius:99px;background:var(--c-tag,color-mix(in srgb,var(--c-acc) 9%,var(--c-tint)));
   font:var(--type-small);color:var(--c-acc);white-space:nowrap}
 .ic-title{margin:0;font:400 28px/1.2 var(--font-display);color:var(--c-acc)}
 .ic-text{margin:0;font:var(--type-body);color:var(--c-body)}
-
-/* .is-pinned (the script, wide row): the title and row stick under the page header, at the side menu's height, while
-   the cards arrive (--case-sticky-gap: page.css); .ic-pin is then taller by the cards' scroll. A card on its way in runs past the column to the right
-   (the page's scroller clips it at the screen edge) */
-.ic-pin.is-pinned .ic-stick{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap,40px))}
-.ic-pin.is-pinned .ic-card{will-change:transform,opacity}
-
-/* under 900 px wide (phones, and laptops where the side menu narrows the column): the cards stack */
-@container (max-width:899px){
-  .ic{--ic-mode:stack;grid-template-columns:minmax(0,1fr)}
-}
-/* .is-stacking (the script, narrow row): each card waits below and see-through until it comes into view (.is-in) */
-.ic-pin.is-stacking .ic-card{opacity:0;transform:translate3d(0,24px,0);transition:opacity .5s ease-out,transform .6s cubic-bezier(.22,1,.36,1)}
-.ic-pin.is-stacking .ic-card.is-in{opacity:1;transform:none}

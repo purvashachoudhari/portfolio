@@ -218,7 +218,10 @@
 .cs-block--action .cs-group{gap:var(--cs-action-gap)}
 .cs-action-title{display:flex;align-items:center;gap:12px;font:var(--type-h2);color:var(--c-ink)}
 .cs-row--action{gap:var(--cs-action-row-gap)}
-.cs-row--action .cs-why{display:flex;align-items:flex-end}
+/* problem / what I designed / why: all three as tall as the tallest, tops aligned (the why bubble fills its column) */
+.cs-row--action{align-items:stretch}
+.cs-row--action .cs-why{display:flex;align-items:stretch}
+.cs-row--action .cs-why-bubble{height:100%}
 
 /* the why note (Figma "Why note", style B): a white speech bubble, accent outline, the "why?" sticker, then the reason */
 .cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-why-gap);padding:var(--cs-why-pad);
