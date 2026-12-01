@@ -10,7 +10,7 @@ import { esc } from "../html.js";
    Content: src/content/playground.js. Styles: .pg in src/styles/page.css */
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
-const GAP = 16, OUT_MS = 250, HOLD_MS = 2500, FADE_MS = 600, STAGGER = 70, FIRST_DELAY = 150;
+const GAP = 16, OUT_MS = 250, HOLD_MS = 1500, FADE_MS = 400, STAGGER = 70, FIRST_DELAY = 150;
 const colsFor = () => (matchMedia("(min-width: 1200px)").matches ? 4 : matchMedia("(min-width: 900px)").matches ? 3 : matchMedia("(min-width: 600px)").matches ? 2 : 1);
 const count = (n) => `${n} ${n === 1 ? "project" : "projects"}`;
 const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src || "");
@@ -133,7 +133,7 @@ function mount(page) {
   }), { threshold: 0.25 });
   vids.forEach((v) => playIO.observe(v));
 
-  /* ---------- slideshows (items with an "images" list): hold 2.5s, crossfade 0.6s, loop; only while on screen, never with reduced motion.
+  /* ---------- slideshows (items with an "images" list): hold 1.5s, crossfade 0.4s, loop; only while on screen, never with reduced motion.
      The next image is loaded and decoded while the current one shows; if it isn't ready on time, the switch waits for it ---------- */
   const shows = [...grid.querySelectorAll(".pg-slides")].map((el) => ({ el, slides: [...el.querySelectorAll(".pg-slide")], i: 0, t: 0, on: false, gen: 0 }));
   const load = (img) => {
