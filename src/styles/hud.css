@@ -16,7 +16,7 @@
 /* hover = the nav pill's hover: a touch of white over the glass */
 .gate-pill:hover,.gate-pill:focus-visible{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)),rgba(17,17,17,.5)}
 .gate-pill:focus-visible{outline:4px solid #FFFFFF;outline-offset:4px}
-.gate-arrow{font-size:32px}
+.gate-arrow{font-size:calc(var(--fs-body) * 2)}
 
 /* each standee's data card + button: HTML in 3D (hud.js), in the board's plane. Sizes are CSS px before the
    world scale (hud.js: a 560 px card is 1.68 avatar heights wide; every card uses that same scale). The box is a clip frame whose left edge is the

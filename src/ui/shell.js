@@ -31,9 +31,6 @@ const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelecto
 const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
 /* the header's real height (a long case title can wrap to two lines and make the band taller): sticky offsets use it */
 new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
-/* a shadow under the header once the page has scrolled */
-const shade = () => head.classList.toggle("scrolled", scroller.scrollTop > 0);
-scroller.addEventListener("scroll", shade, { passive: true });
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
 const phone = window.matchMedia("(max-width:768px)");   // the nav is the bottom tab bar there: it doesn't slide
@@ -194,7 +191,7 @@ export function show(route) {
   const v = render(route); setTitle(v); setBack(route); shownPath = route.path;
   shell.hidden = false; shell.inert = false;
   ui.page = route.name; ui.covered = true;
-  pageMode(true); navOnBand(true); hudOff(true); relayout(); shade();
+  pageMode(true); navOnBand(true); hudOff(true); relayout();
 }
 
 export async function enter(route) {
@@ -204,7 +201,7 @@ export async function enter(route) {
   if (reduce) {
     pageMode(true); navOnBand(true);
     shell.hidden = false; shell.inert = true; relayout();
-    scroller.scrollTop = 0; shade();
+    scroller.scrollTop = 0;
     const a = play(shell, [{ opacity: 0 }, { opacity: 1 }], { duration: T.reduced });
     await Promise.all([finished(a), pillsOut()]); a.cancel();
   } else {
@@ -214,7 +211,7 @@ export async function enter(route) {
     /* 2. the sheet rises, the ticker and blue band on its top edge; the page title waits off screen to the left */
     pageMode(true);
     shell.hidden = false; shell.inert = true; relayout();
-    scroller.scrollTop = 0; shade();
+    scroller.scrollTop = 0;
     const title = row, off = offPair(title);   // the title (and a case study's back button) slide in together
     park(title, off.left); if (navSlides()) park(nav, off.right);
     const sheet = play(shell, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: T.sheet, easing: EASE_OUT });
@@ -306,7 +303,7 @@ export async function swap(from, to, { pop = false } = {}) {
   remember();
   const y = pop || (from.name === "case" && to.name === "work") ? scrollMem.get(to.path) || 0 : 0;
   const v = render(to); shownPath = to.path; ui.page = to.name;
-  scroller.scrollTop = y; shade();
+  scroller.scrollTop = y;
   if (reduce) { setTitle(v); setBack(to); return focusTitle(); }   // reduced motion: the title swaps at once too
   await titleSwap(v, from, to);
   focusTitle();

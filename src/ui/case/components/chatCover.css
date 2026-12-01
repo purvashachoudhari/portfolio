@@ -16,8 +16,6 @@
 /* the card's caption: the cover's 14 px scaled by the card's size against the 1200 px cover (14 / (1200 / 1440) = 16.8
    Figma px), not under 8 px */
 .chat-cover--card .chat > .chat-caption{font-size:max(8px,calc(16.8 * var(--u)))}
-/* the card: no lift shadow on hover (it lifts like the others) */
-.card--link:hover .card-img.chat-cover,.card--link:focus-visible .card-img.chat-cover{box-shadow:none}
 
 /* phones (Figma 3286:14392): the cover is a 300 px box (page.css .case-hero). The thread sits at the top, 16 px in, its
    rows 8 px apart, at the Figma's fixed sizes (15 px bubbles, the 10 px caption); the laptop is 300 px wide, centred,

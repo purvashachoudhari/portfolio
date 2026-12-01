@@ -5,9 +5,8 @@
 .shell [tabindex="-1"]:focus{outline:none}
 .shell a:focus-visible{outline:2px solid var(--brand-blue);outline-offset:4px}
 
-/* the sticky header: ticker + band, one unit; a shadow under it once the page has scrolled */
-.shell-head{position:sticky;top:0;z-index:50;transition:box-shadow .2s ease}
-.shell-head.scrolled{box-shadow:0 6px 18px rgba(0,0,0,.18)}
+/* the sticky header: ticker + band, one unit; flat (no shadow) */
+.shell-head{position:sticky;top:0;z-index:50}
 
 /* ---------- Announcement Bar (inverted): white, blue text, seamless slow marquee, pauses on hover ---------- */
 .ticker{flex:none;height:var(--ticker-h);overflow:hidden;display:flex;align-items:center;background:var(--ticker-bg);border-bottom:1px solid var(--ticker-border);
@@ -72,11 +71,11 @@
 /* ---------- Work (Figma 1025:192): 2 columns of Project Cards ---------- */
 .work-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 40px}
 .card{display:flex;flex-direction:column;gap:15.2px;color:inherit;text-decoration:none}
-.card-img{aspect-ratio:16 / 9;border-radius:19px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.card-img{aspect-ratio:16 / 9;border-radius:19px;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .card-text{display:flex;flex-direction:column;gap:1.9px}
 .card-title{margin:0;font:var(--type-stat);color:var(--navy)}
 .card-desc{margin:0;font:var(--type-body);color:var(--slate)}
-.card--link:hover .card-img,.card--link:focus-visible .card-img{transform:translateY(-4px);box-shadow:0 14px 30px rgba(14,27,43,.12)}
+.card--link:hover .card-img,.card--link:focus-visible .card-img{transform:translateY(-4px)}
 .card--link:hover .card-title{color:var(--brand-blue)}
 .card--link:focus-visible{outline:none}
 .card--link:focus-visible .card-img{outline:2px solid var(--brand-blue);outline-offset:4px}
@@ -86,7 +85,7 @@
    One template for every case study (views/caseStudy.js). Each case brings its own colours on [data-case="<theme>"]:
    case studies don't use the site blue, and every rule below uses only these variables.
    --c-acc accent · --c-tint soft cards · --c-ink headings / text · --c-body secondary text · --c-bg the sticky pill row on phones (white, like every page);
-   plus the few fixed tones the Figma uses: --c-card (white cards), --c-shadow (the accent chat bubble's shadow) */
+   plus the fixed tone the Figma uses: --c-card (white cards) */
 /* each case's palette is in src/styles/cases/<case>.css; the case type scale is in src/styles/tokens.css */
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
@@ -486,14 +485,14 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cc-stage.is-dragging{cursor:grabbing}
 .cc-cards{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,480px) / 2);width:0;height:0}
 .cc-card{position:absolute;left:0;top:0;box-sizing:border-box;overflow:hidden;border-radius:18px;background:var(--ph);
-  box-shadow:0 18px 40px -10px rgba(13,20,38,.16);cursor:pointer;will-change:transform,width,height}
+  cursor:pointer;will-change:transform,width,height}
 .cc-card img,.cc-slide img,.cc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 /* the iPad, landscape: dark navy, an even bezel (--cc-bezel: a --cc-rim of #596380 round the edge, navy inside it), the
    camera dot centred in the left bezel */
 .cc-ipad{position:absolute;left:50%;top:calc(var(--cc-top) + var(--cc-ph,480px) / 2);z-index:200;box-sizing:border-box;width:var(--cc-pw,680px);height:var(--cc-ph,480px);
   transform:translate(-50%,-50%);border-radius:var(--cc-r,36px);background:#171C2B;
-  box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380,0 24px 48px rgba(13,26,51,.3)}
-.cc-stage:focus-visible .cc-ipad{box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380,0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 24px 48px rgba(13,26,51,.3)}
+  box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380}
+.cc-stage:focus-visible .cc-ipad{box-shadow:inset 0 0 0 var(--cc-rim,5px) #596380,0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue)}
 /* the screen: 22 px corners, clipping everything in it; translateZ + isolation + the mask make Safari clip a playing <video>
    to the curve too. The slides carry the same radius as well */
 .cc-screen{position:absolute;inset:var(--cc-bezel,16px);overflow:hidden;border-radius:var(--cc-sr,22px);background:#0B0F1A;
@@ -614,10 +613,10 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
   .cc-fade{width:14px}
   .cc-fade--l{background:linear-gradient(to right,var(--page-bg,#F4F7FB),transparent)}
   .cc-fade--r{background:linear-gradient(to left,var(--page-bg,#F4F7FB),transparent)}
-  /* the iPhone (Figma 3119:12384): navy, no rim, a soft shadow; the camera dot gives way to the dynamic island, a black
+  /* the iPhone (Figma 3119:12384): navy, no rim, no shadow; the camera dot gives way to the dynamic island, a black
      84 × 24 pill 12 px below the top of the screen (scaled with the phone, --cc-s) */
-  .cc-ipad{box-shadow:0 24px 44px -16px rgba(13,20,38,.3)}
-  .cc-stage:focus-visible .cc-ipad{box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue),0 24px 44px -16px rgba(13,20,38,.3)}
+  .cc-ipad{box-shadow:none}
+  .cc-stage:focus-visible .cc-ipad{box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue)}
   .cc-camera{display:none}
   .cc-island{display:block;position:absolute;left:50%;top:calc(var(--cc-bezel,10px) + 12px * var(--cc-s,1));z-index:2;width:calc(84px * var(--cc-s,1));
     height:calc(24px * var(--cc-s,1));transform:translateX(-50%);border-radius:999px;background:#000000;pointer-events:none}
@@ -659,8 +658,8 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .pg-reveal.is-in{opacity:1;transform:none}
 /* the tile: 16px corners; lifts 4px on hover, the media zooms a touch */
 .pg-tile{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:16px;overflow:hidden;background:var(--ph);cursor:pointer;
-  text-align:left;color:#FFFFFF;transition:transform .3s ease,box-shadow .3s ease}
-.pg-tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(14,27,43,.14)}
+  text-align:left;color:#FFFFFF;transition:transform .3s ease}
+.pg-tile:hover{transform:translateY(-4px)}
 .pg-tile:focus-visible{outline:2px solid var(--brand-blue);outline-offset:3px}
 .pg-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
 .pg-tile:hover .pg-media{transform:scale(1.03)}

@@ -2,5 +2,5 @@
    The reference case: its purple on a plain white page. The variables are the ones every case style reads (see
    cases/dining.css). */
 [data-case="mera"]{--c-acc:#5B3FD9;--c-tint:#F1EEFC;--c-ink:#1E1838;--c-body:#4D4766;--c-bg:#FFFFFF;
-  --c-card:#FFFFFF;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
+  --c-card:#FFFFFF;--c-line:#E4DEFA;
   --c-shade:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-shade: the light shade of the accent (chips, section numbers); --c-chip-fg: chip text */

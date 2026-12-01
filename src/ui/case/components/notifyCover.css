@@ -14,8 +14,6 @@
 .notify-group{--k:var(--s,.73);position:absolute;left:calc(923 * var(--u));top:calc(311 * var(--u));width:335px;height:302px;
   transform:scale(var(--k));transform-origin:0 0;pointer-events:none}
 .notify-group > *{position:absolute}
-/* the card: no lift shadow on hover (it lifts like the others) */
-.card--link:hover .card-img.notify-cover,.card--link:focus-visible .card-img.notify-cover{box-shadow:none}
 
 /* the bell (Figma 3302:14807): a white 120 px button with the card's edge, the app's green circle, the outline bell,
    the orange "1" badge; the two thin rings around it */

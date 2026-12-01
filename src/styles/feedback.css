@@ -7,7 +7,7 @@
   display:flex;align-items:center;justify-content:center;padding:14px 16px 14px 10px;margin:0;cursor:pointer;
   color:#FFFFFF;border-right:none;border-radius:12px 0 0 12px;
   transition:transform .2s ease-out,opacity .6s ease}
-.fb-tab-text{writing-mode:vertical-rl;transform:rotate(180deg);line-height:1;font:var(--type-body-strong);white-space:nowrap}
+.fb-tab-text{writing-mode:vertical-rl;transform:rotate(180deg);font:var(--type-body-strong);white-space:nowrap}
 .fb-tab:hover,.fb-tab:focus-visible,.fb-tab[aria-expanded="true"]{transform:translate(-4px,-50%)}
 .fb-tab:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
 /* hidden while the landing's intro flies in, like the other HUD pieces */
@@ -28,7 +28,7 @@ html.intro .fb-tab{opacity:0;pointer-events:none}
 .fb-form{display:flex;flex-direction:column}
 .fb-form[hidden]{display:none}
 .fb-label{display:block;margin:0 0 8px;padding:0;font:var(--type-body-strong);color:rgba(255,255,255,.86)}
-.fb-opt{font-weight:400;color:rgba(255,255,255,.55)}
+.fb-opt{font:var(--type-body);color:rgba(255,255,255,.55)}
 .fb-types{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0}
 .fb-chip{position:relative;display:inline-flex}
 .fb-chip input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}

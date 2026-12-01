@@ -5,7 +5,7 @@
    and its width eases to fit (the script sets it). Off on inner pages and during the intro, like the race stats */
 .run-comment{position:fixed;z-index:1;right:var(--comment-right,var(--edge));bottom:var(--comment-bottom,calc(84px + env(safe-area-inset-bottom)));box-sizing:border-box;
   margin:0;max-width:360px;padding:8px 14px;border-radius:999px;overflow:hidden;pointer-events:none;white-space:nowrap;
-  font:500 14px/1.3 var(--font-text);color:#FFFFFF;opacity:0;transition:opacity .3s ease,width .25s cubic-bezier(.22,1,.36,1)}
+  font:var(--type-comment);color:#FFFFFF;opacity:0;transition:opacity .3s ease,width .25s cubic-bezier(.22,1,.36,1)}
 .run-comment.is-on{opacity:1}
 .run-comment.is-bump{animation:run-comment-bump .2s ease-out}
 @keyframes run-comment-bump{50%{scale:1.04}}
@@ -15,7 +15,7 @@ html.hud-off .run-comment,html.intro .run-comment{visibility:hidden}
 /* phones: above the bottom tab bar on the right, clear of the story button on the left; two lines at most, 13 px */
 @media (max-width:768px){
   .run-comment{right:16px;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
-    max-width:calc(100vw - 32px - 64px);white-space:normal;border-radius:16px;font-size:13px}
+    max-width:calc(100vw - 32px - 64px);white-space:normal;border-radius:16px;font-size:var(--fs-comment-phone)}
   .run-comment-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 }
 @media (prefers-reduced-motion: reduce){
