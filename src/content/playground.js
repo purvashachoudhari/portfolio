@@ -25,7 +25,7 @@ export const PLAYGROUND = [
   { category: "designs", title: "Google Dev Fest", description: "", media: `${DESIGNS}/google-dev-fest.mp4`, poster: `${DESIGNS}/google-dev-fest.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Halloween game", description: "", media: `${AR}/halloween-game.mp4`, poster: `${AR}/halloween-game.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Music AR", description: "", media: `${AR}/music-ar.mp4`, poster: `${AR}/music-ar.jpg`, width: 608, height: 1080 },
-  { category: "ar", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Shaam shaandar", description: "", media: `${AR}/shaam-shaandar.mp4`, poster: `${AR}/shaam-shaandar.jpg`, width: 608, height: 1080 },
+  { category: "ar", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg`, width: 608, height: 1080 },
   { category: "diary", title: "Rass mandal", description: "", media: `${DIARY}/rass-mandal.mp4`, poster: `${DIARY}/rass-mandal.jpg`, width: 1080, height: 616 }
 ];
