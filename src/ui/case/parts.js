@@ -1,7 +1,6 @@
 import { esc, media } from "../html.js";
 
 /* small pieces every case study part uses */
-export const lines = (v) => v.map(esc).join("<br>");
 export const label = (text) => `<p class="cs-label">${esc(text)}</p>`;
 export const card = (inner, mod = "") => `<div class="cs-card${mod ? ` cs-card--${mod}` : ""}">${inner}</div>`;
 

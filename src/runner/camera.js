@@ -26,7 +26,6 @@ const VIEW = {
 };
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), want = new THREE.Vector3(), look = new THREE.Vector3(), dir = new THREE.Vector3();
 let camReady = false;
-export function resetCamera() { camReady = false; }
 
 /* intro state: plays on every load, skipped entirely with reduced motion */
 const html = document.documentElement;

@@ -15,4 +15,3 @@ export const stations = STATIONS.map((st, i) => {
   const { group, bannerBottom } = gantry(st, q, s);
   return { ...st, s, board: group, anchorY: bannerBottom, idx: i };
 });
-export const finishGate = stations[stations.length - 1];
