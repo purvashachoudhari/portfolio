@@ -30,14 +30,11 @@ export default {
   bg: "#FFFFFF",
   title: "Dining at Karnavati",
   /* the notification cover, also on its Work card */
-  hero: { image: `${IMG}/cover-phones.png`, alt: "Karnavati campus dining ordering app on two phones", width: 1440, height: 900,
+  hero: { image: `${IMG}/cover-phones.png`, alt: "Karnavati campus dining ordering app on three phones", width: 1440, height: 900,
     notify: {
-      label: "Two phones with the dining app and a notification bell that opens into a food dating app: “It's a match!” with Aloo Paratha, then, two minutes later, Aloo Paratha has left the chat because it sold out.",
-      first: { you: "🙋‍♀️", food: "🫓", title: "It's a match!", emoji: "💚", text: "You and Aloo Paratha both like each other.",
-        buttons: [{ label: "Send a message", style: "dark" }, { label: "Keep swiping", style: "outline" }] },
-      later: "2 minutes later…",
-      second: { you: "🙋‍♀️", food: "🫓", title: "Aloo Paratha has left the chat", emoji: "💔", text: "Reason: sold out at 12:52 pm.",
-        buttons: [{ label: "Try Gobhi Paratha?", style: "lime" }] }
+      label: "Three phones with the dining app and a notification bell that opens into a food dating app: “It's a match!” with Aloo Paratha, then Aloo Paratha has left the chat because it sold out.",
+      first: { you: "🙋‍♀️", food: "🫓", title: "It's a match!", emoji: "💚", text: "You and Aloo Paratha both like each other." },
+      second: { you: "🙋‍♀️", food: "🫓", title: "Aloo Paratha has left the chat", emoji: "💔", text: "Reason: sold out at 12:52 pm." }
     } },
   about: {
     title: "Pre-ordering for campus dining",

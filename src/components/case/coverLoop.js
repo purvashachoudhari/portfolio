@@ -5,16 +5,16 @@
      card (the Work card's banner): idle; while the card is hovered (a mouse or trackpad) or focused (the keyboard) the
            loop, back to idle when that ends. Touch screens: idle only; a tap opens the case (the card's link).
    Reduced motion is the player's to handle (its loop() and idle() do nothing).
-   scale: true also keeps --s on the root, the root's width over the 1440 px Figma frame (a plain number, for
-   transform: scale()), so a cover can draw fixed-size parts at the frame's scale. Returns the cleanup. */
+   scale: an element (the cover's 1440 px wide Figma frame, as drawn) also keeps --s on the root: its width over 1440,
+   a plain number for transform: scale(), so a cover can draw fixed-size parts at the frame's scale. Returns the cleanup. */
 const pointer = matchMedia("(hover: hover) and (pointer: fine)");   // a mouse or trackpad: the card plays on hover
 const FRAME = 1440;
 
-export function coverLoop(root, player, { hero, delay = 0, scale = false }) {
+export function coverLoop(root, player, { hero, delay = 0, scale = null }) {
   const offs = [];
   if (scale) {
     const fit = new ResizeObserver(([e]) => root.style.setProperty("--s", e.contentRect.width / FRAME));
-    fit.observe(root);
+    fit.observe(scale);
     offs.push(() => fit.disconnect());
   }
   if (hero) {

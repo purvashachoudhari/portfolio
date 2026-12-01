@@ -1,64 +1,78 @@
-/* NotifyCover (NotifyCover.js; Figma 3293:14710 / 3297:14385). The box clips a 1440 × 900 stage: the exported frame
-   (cover-phones.png: the tint and the phones, x 166 / y 282, 774 wide, cut off at the bottom) with the card slot in its
-   Figma place (x 940 / y 141, 270 × 348). Like Mera's chat cover, the stage is the box's full width, anchored at the
-   top, and both boxes crop the phones at the bottom. --u is one Figma pixel of it.
-   The slot is drawn at the Figma's own pixels and scaled as one (--k): the bell, the morph and the opener's card
-   (page.css .cs-opener) keep their proportions at any size. --s: the box's width / 1440 (coverLoop.js).
+/* NotifyCover (NotifyCover.js; Figma 3302:14805 idle / 3302:14816 hover). The box shows the whole 1440 × 900 frame,
+   fitted to its height and centred (both boxes are wider than 16:10: the tint shows at the sides), so the phones are
+   never cropped: cover-phones.png is the exported frame (the tint and the phones, at x 183 / y 59, 703 × 782). --u is
+   one Figma pixel of it.
+   The bell and the card are one group, drawn at the Figma's own pixels and scaled as one (--s, the frame's width /
+   1440, kept by coverLoop.js): the group is the card's rect (x 923 / y 311, 335 × 302), the bell centred at 1115 / 450
+   inside it, its rings 160 and 200 around it. The card is the opener's (page.css .cs-opener) at 1.24×: its 270 px is the
+   Figma's 335.
    The size and radius come from where it is used: .case-hero (the case cover) or .card-img (the Work card). */
-.notify-cover{--notify-badge:#F26B3A;position:relative;overflow:hidden;container-type:inline-size;background:var(--c-tint)}
-.notify-cover-stage{--u:calc(100cqw / 1440);position:absolute;top:0;left:0;width:100%;aspect-ratio:1440 / 900}
+.notify-cover{position:relative;overflow:hidden;container-type:inline-size;background:var(--c-tint)}
+.notify-cover-stage{--u:calc(100cqw / 1440);position:absolute;top:0;left:50%;height:100%;aspect-ratio:1440 / 900;translate:-50% 0;
+  container-type:inline-size}
 .notify-cover-art{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.notify-slot{--k:var(--s,.8333);position:absolute;left:calc(940 * var(--u));top:calc(141 * var(--u));width:270px;height:348px;
+.notify-group{--k:var(--s,.73);position:absolute;left:calc(923 * var(--u));top:calc(311 * var(--u));width:335px;height:302px;
   transform:scale(var(--k));transform-origin:0 0;pointer-events:none}
-.notify-slot > *{position:absolute}
-.notify-slot > .cs-opener{top:0;left:0;z-index:1;transition:opacity .2s ease}
+.notify-group > *{position:absolute}
 /* the card: no lift shadow on hover (it lifts like the others) */
 .card--link:hover .card-img.notify-cover,.card--link:focus-visible .card-img.notify-cover{box-shadow:none}
 
-/* the bell: a 120 px green button on a soft ring, centred on the slot, the white outline bell, the orange "1" badge */
-.notify-bell{top:114px;left:75px;z-index:2;box-sizing:border-box;width:120px;height:120px;display:grid;place-items:center;border-radius:50%;
-  background:var(--c-acc);box-shadow:0 0 0 14px color-mix(in srgb,var(--c-acc) 16%,transparent);color:var(--c-card);
-  transition:opacity .25s ease}
-.notify-bell::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--c-acc);opacity:0}   /* the pulse */
-.notify-icon{width:52px;height:52px;transform-origin:50% 8%}   /* rings from its top */
-.notify-badge{position:absolute;top:-4px;right:-4px;box-sizing:border-box;min-width:38px;height:38px;display:grid;place-items:center;
-  border:3px solid var(--c-card);border-radius:99px;background:var(--notify-badge);font:700 16px/1 var(--font-text);color:#FFFFFF;
-  transition:scale .3s cubic-bezier(.34,1.56,.64,1) .3s}   /* back in: after the card has shrunk into the bell */
-/* the morph: a shape behind the bell, the bell's circle, that opens into the card's outline (and turns from the
-   bell's green to the card's white), then fades out under the card */
-.notify-blob{inset:0;background:var(--c-acc);clip-path:inset(114px 75px round 60px);
-  transition:clip-path .35s cubic-bezier(.34,1.56,.64,1),background-color .35s ease,opacity .2s ease}
+/* the bell (Figma 3302:14807): a white 120 px button with the card's edge, the app's green circle, the outline bell,
+   the orange "1" badge; the two thin rings around it */
+.notify-rings{inset:0;transition:opacity .3s ease .3s}
+.notify-ring{position:absolute;display:block}
+.notify-ring--200{left:92px;top:39px;width:200px;height:200px}
+.notify-ring--160{left:112px;top:59px;width:160px;height:160px}
+.notify-bell{left:132px;top:79px;z-index:2;box-sizing:border-box;width:120px;height:120px;border:2px solid var(--c-line);border-radius:50%;
+  background:var(--c-card);transition:opacity .2s ease .25s}
+.notify-bell > *{position:absolute}
+.notify-bell-fill{left:12px;top:12px;width:92px;height:92px}
+.notify-bell-icon{left:34px;top:34px;width:48px;height:48px;transform-origin:50% 12%}   /* rings from its top */
+.notify-badge{left:82px;top:-6px;box-sizing:border-box;width:40px;height:40px;display:grid;place-items:center;border:3px solid var(--c-card);
+  border-radius:20px;background:#F26B3A;font:700 20px/normal var(--font-text);color:#FFFFFF;
+  transition:scale .3s cubic-bezier(.34,1.56,.64,1) .35s}   /* back in: once the card has shrunk into the bell */
+/* the card grows from the bell's centre (1115 / 450: 154.75 / 112.03 of the 270 px card) and back into it */
+.notify-card{left:0;top:0;z-index:1;transform:scale(1.2407);transform-origin:0 0}
+.notify-card .cs-opener{transform-origin:154.75px 112.03px;scale:.3;opacity:0;
+  transition:scale .35s cubic-bezier(.36,0,.66,-.56),opacity .15s ease .25s}
+.notify-card .cs-date{border-radius:50%;transition:border-radius .35s ease}
+.notify-card .cs-date > *{opacity:0;transition:opacity .15s ease}
 
-/* idle: every 2 s the button pops, the bell swings three times, the badge bounces and a ring pulses out */
+/* idle: every 2 s the button pops, the bell swings three times, the badge bounces and the inner ring pulses out */
 .notify-bell{animation:notify-pop 2s ease-in-out infinite}
-.notify-icon{animation:notify-ring 2s ease-in-out infinite}
+.notify-bell-icon{animation:notify-ring 2s ease-in-out infinite}
 .notify-badge{animation:notify-bounce 2s ease-out infinite}
-.notify-bell::after{animation:notify-pulse 2s ease-out infinite}
+.notify-ring--160{animation:notify-pulse 2s ease-out infinite}
 
 /* the phases */
-.notify-cover:is([data-phase="badge-off"],[data-phase="open"],[data-phase="closing"]) .notify-badge{scale:0;transition:scale .15s ease-in}
-.notify-cover:is([data-phase="open"],[data-phase="closing"]) .notify-bell{opacity:0;transition-duration:.15s}
-.notify-cover:is([data-phase="open"],[data-phase="closing"]) .notify-blob{clip-path:inset(0 round 28px);background-color:var(--c-card)}
-.notify-cover[data-phase="open"] .notify-blob{opacity:0;transition-delay:0s,0s,.6s}   /* gone once the card is in */
-.notify-cover:not([data-phase="open"]) .notify-slot > .cs-opener{opacity:0}
+.notify-cover:is([data-phase="badge-off"],[data-phase="open"]) .notify-badge{scale:0;transition:scale .15s ease-in}
+.notify-cover:is([data-phase="badge-off"],[data-phase="open"]) .notify-rings{opacity:0;transition-delay:0s;transition-duration:.15s}
+.notify-cover[data-phase="open"] .notify-bell{opacity:0;transition-delay:0s;transition-duration:.15s}
+.notify-cover[data-phase="open"] .notify-card .cs-opener{scale:1;opacity:1;transition:scale .35s cubic-bezier(.34,1.56,.64,1),opacity .1s ease}
+.notify-cover[data-phase="open"] .notify-card .cs-date{border-radius:28px}
+.notify-cover[data-phase="open"] .notify-card .cs-date > *{opacity:1;transition-delay:.12s;transition-duration:.2s}
 /* back to idle (the pointer left the card): everything at once, quickly */
-.notify-cover.is-leaving :is(.notify-blob,.notify-bell,.notify-badge,.notify-slot > .cs-opener){transition-duration:.25s;transition-delay:0s}
+.notify-cover.is-leaving :is(.notify-rings,.notify-bell,.notify-badge,.cs-opener,.cs-date,.cs-date > *){transition-duration:.25s;transition-delay:0s;
+  transition-timing-function:ease}
 
 @keyframes notify-pop{0%,30%,100%{scale:1}15%{scale:1.08}}
 @keyframes notify-ring{0%,30%,100%{rotate:0deg}5%{rotate:12deg}10%{rotate:-12deg}15%{rotate:12deg}20%{rotate:-12deg}25%{rotate:6deg}}
 @keyframes notify-bounce{0%,30%,100%{translate:0 0}10%{translate:0 -7px}20%{translate:0 0}25%{translate:0 -2px}}
-@keyframes notify-pulse{0%{scale:1;opacity:.5}50%,100%{scale:1.6;opacity:0}}
+@keyframes notify-pulse{0%{scale:1;opacity:1}45%{scale:1.25;opacity:0}46%{scale:1;opacity:0}75%,100%{scale:1;opacity:1}}
 
-/* phones (the cover is a 300 px box, page.css .case-hero): the phones fit the bottom-left (62% of the box wide, no
-   taller than ~260 px), the bell / card on the right, 16 px in, scaled so the card keeps to the box and covers no more
-   than ~20% of the phones. The stage stops being the frame: the art and the slot place themselves in the box */
+/* phones (the cover is a 300 px box, page.css .case-hero): the frame at the box's height (the phones the same size
+   relative to it), its phones 8 px from the left; the bell / card group on the right, 16 px in and centred, scaled down
+   on narrower phones so the card covers no more than ~20% of the phones (k ≤ (box − 253) / 268: the phones' right edge
+   is 237 px in). The stage stops being the container, so the group is placed in the box */
 @media (max-width:768px){
-  .notify-cover--hero .notify-cover-stage{position:static}
-  .notify-cover--hero .notify-cover-art{--w:min(115.35%,606px);inset:auto auto 0 calc(var(--w) * -166 / 1440);width:var(--w);height:auto}   /* 115.35% = 62% × 1440 / 774 */
-  .notify-cover--hero .notify-slot{--k:min(calc(var(--s,.25) * 2.2),.62);left:auto;right:16px;top:16px;transform-origin:100% 0}
+  .notify-cover--hero .notify-cover-stage{left:calc(8px - 183px / 3);translate:none;container-type:normal}
+  .notify-cover--hero .notify-group{--k:.4;left:calc(100cqw - 16px - 335px * var(--k) + 183px / 3 - 8px);top:calc(150px - 151px * var(--k))}
+  @container (max-width:360px){ .notify-cover--hero .notify-group{--k:.3} }
+  @container (max-width:332px){ .notify-cover--hero .notify-group{--k:.24} }
+  @container (min-width:420px){ .notify-cover--hero .notify-group{--k:.5} }
 }
 
 @media (prefers-reduced-motion: reduce){
-  .notify-bell,.notify-icon,.notify-badge,.notify-bell::after,.notify-cover .cs-opener .cs-date--first{animation:none}
-  .notify-cover :is(.notify-blob,.notify-bell,.notify-badge,.cs-opener){transition:none}
+  .notify-bell,.notify-bell-icon,.notify-badge,.notify-ring--160{animation:none}
+  .notify-cover :is(.notify-rings,.notify-bell,.notify-badge,.cs-opener,.cs-date,.cs-date > *){transition:none}
 }
