@@ -692,24 +692,101 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .message-heading{margin:0;font:var(--type-h1);color:var(--navy)}
 .message-body{margin:0 0 8px;font:var(--type-body);color:var(--slate)}
 
-/* ---------- Resume ---------- */
-.resume{display:flex;flex-direction:column;gap:20px}
-.resume-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
-.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border-radius:999px;background:var(--brand-blue);color:#FFFFFF;
-  font:var(--type-body-strong);text-decoration:none;transition:background-color .15s}
-.btn:hover{background:#25639A}
-.resume-open{font:var(--type-small);color:var(--brand-blue);text-decoration:none}
-.resume-open:hover{text-decoration:underline}
-/* the viewer: the full column wide, tall enough to read a page, never taller than the screen below the title */
-.resume-frame{display:block;width:100%;height:max(520px,calc(100dvh - var(--nav-top) - 220px));border:1px solid rgba(14,27,43,.12);border-radius:19px;background:#F4F7FB}
-.resume-frame--loading{border:none}
-.resume-missing{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-height:360px;padding:40px;border-radius:19px;text-align:left}
-.resume-missing .message-body{margin:0}
-@media (max-width:768px){ .resume-frame{height:max(420px,calc(100dvh - 260px - var(--tabbar-h))) } .resume-missing{padding:28px} }
+/* ---------- Resume (src/ui/views/resume.js; Figma "Resume — Option B · Editorial", 3362:14592). White, flat (no shadows) ---------- */
+.page[data-view="resume"]{padding-top:72px;padding-bottom:140px}
+.rs{--rs-ink:#111111;--rs-body:#4D4D4D;--rs-muted:#7A7A7A;--rs-line:#E6E6E6;
+  display:flex;flex-direction:column;gap:96px;color:var(--rs-ink)}
+.rs p,.rs h2,.rs h3{margin:0}
+.rs ul,.rs ol{margin:0;padding:0;list-style:none}
+/* section heading + one-liner (the heading = the case studies' section titles: Archivo Black 40, 28 on phones) */
+.rs-head{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rs-title{font:400 40px/1.1 var(--font-display);letter-spacing:-0.02em}
+.rs-intro{font:400 16px/normal var(--font-text);color:var(--rs-muted)}
+
+/* Experience: heading row (Download right-aligned on the same line), then the rows */
+.rs-exp{display:flex;flex-direction:column;gap:32px}
+.rs-exp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.rs-get{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.rs-meta{font:500 13px/normal var(--font-text);color:var(--rs-muted);white-space:nowrap}
+.rs-dl{box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;height:48px;padding:14px 24px 14px 20px;border-radius:999px;
+  background:#000000;color:#FFFFFF;font:600 15px/normal var(--font-text);white-space:nowrap;text-decoration:none;transition:background-color .15s}
+.rs-dl:hover{background:#2A2A2A}
+.rs-dl--light{background:#FFFFFF;color:var(--rs-ink)}
+.rs-dl--light:hover{background:#E6E6E6}
+.rs-dl-icon{flex:none;display:block;width:18px;height:18px}
+.shell .rs-foot .rs-dl:focus-visible{outline-color:#FFFFFF}
+
+.rs-row{display:flex;align-items:flex-start;gap:48px;padding:28px 0;border-top:1px solid var(--rs-line)}
+.rs-when{flex:none;width:220px;display:flex;flex-direction:column;gap:6px}
+.rs-date{font:600 16px/normal var(--font-text)}
+.rs-place{font:400 14px/normal var(--font-text);color:var(--rs-muted)}
+.rs-what{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.rs-role-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.rs-role{font:600 22px/normal var(--font-text)}
+.rs-line{font:400 16px/1.5 var(--font-text);color:var(--rs-body)}
+
+/* chips, one spec everywhere: 24 tall, 5 / 12 padding, Archivo Medium 13 */
+.rs-chip{box-sizing:border-box;display:inline-flex;align-items:center;height:24px;padding:5px 12px;border-radius:999px;
+  font:500 13px/normal var(--font-text);white-space:nowrap}
+.rs-chip--co{background:var(--chip-bg);color:var(--chip-fg)}
+.rs-chip--skill{background:#F2F2F2;color:var(--rs-ink)}
+.rs-chip--tool{border:1px solid var(--rs-line);color:var(--rs-ink)}
+
+/* Education + Awards & research: two equal cards */
+.rs-cards{display:flex;align-items:stretch;gap:24px}
+.rs-card{box-sizing:border-box;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px;padding:32px;border:1px solid var(--rs-line);border-radius:20px}
+.rs-card--awards{gap:14px}
+.rs-card-title{font:400 28px/normal var(--font-display)}
+.rs-edu{display:flex;flex-direction:column;gap:4px}
+.rs-degree{font:600 18px/normal var(--font-text)}
+.rs-school{font:400 15px/1.5 var(--font-text);color:var(--rs-body)}
+.rs-edu-meta{font:500 14px/normal var(--font-text);color:var(--rs-muted)}
+.rs-awards{display:flex;flex-direction:column;gap:14px}
+.rs-awards li{display:flex;align-items:center;gap:12px;font:400 16px/1.45 var(--font-text);color:var(--rs-body)}
+.rs-dot{flex:none;display:block;width:8px;height:8px}
+
+/* Skills & tools: label column (80) + wrapping chips */
+.rs-kit{display:flex;flex-direction:column;gap:20px}
+.rs-kit-row{display:flex;align-items:flex-start;gap:24px}
+.rs-kit-label{flex:none;width:80px;padding-top:5px;font:600 12px/normal var(--font-text);letter-spacing:1.2px;text-transform:uppercase;color:var(--rs-muted)}
+.rs-chips{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:10px}
+
+/* footer: black block, the white Download button right */
+.rs-foot{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:40px;border-radius:24px;background:#000000;color:#FFFFFF}
+.rs-foot-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rs-foot-title{font:400 32px/normal var(--font-display)}
+.rs-foot-email{font:500 16px/normal var(--font-text);color:#BDBDBD;overflow-wrap:anywhere}
+
+/* motion: fade up 12px as each enters (resume.js adds .rs--anim and .is-in; never with reduced motion) */
+.rs--anim .rs-in{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.rs--anim .rs-in.is-in{opacity:1;transform:none}
+
+@media (max-width:900px){ .rs-when{width:160px} .rs-row{gap:32px} }
+/* phones: date / location above the role; the top Download is a 44px icon-only circle; cards and footer stack */
+@media (max-width:768px){
+  .page[data-view="resume"]{padding-top:32px;padding-bottom:calc(64px + var(--tabbar-h) + env(safe-area-inset-bottom))}
+  .rs{gap:72px}
+  .rs-title{font-size:28px}
+  .rs-exp-top{align-items:center}
+  .rs-meta{display:none}
+  .rs-dl--round{width:44px;height:44px;padding:0;justify-content:center}
+  .rs-dl--round .rs-dl-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rs-row{flex-direction:column;gap:12px;padding:24px 0}
+  .rs-when{width:auto;gap:4px}
+  .rs-role{font-size:20px}
+  .rs-cards{flex-direction:column;gap:16px}
+  .rs-card{padding:24px}
+  .rs-card-title{font-size:24px}
+  .rs-kit-row{flex-direction:column;gap:10px}
+  .rs-kit-label{padding-top:0}
+  .rs-foot{flex-direction:column;align-items:flex-start;padding:28px 24px}
+  .rs-foot-title{font-size:26px}
+}
+@media (prefers-reduced-motion: reduce){ .rs-in{opacity:1!important;transform:none!important;transition:none!important} .rs-dl{transition:none} }
 
 /* ---------- page ⇄ page (shell.js swap): the old content fades out in a layer pinned where it was on screen ---------- */
 @media (prefers-reduced-motion: reduce){
   .shell,.shell-head{transition:none}
-  .card-img,.cs-menu a,.chip--link,.btn{transition:none}
+  .card-img,.cs-menu a,.chip--link{transition:none}
   .card--link:hover .card-img,.card--link:focus-visible .card-img{transform:none}
 }

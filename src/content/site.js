@@ -12,7 +12,7 @@ export const TICKER = ["Product designer", "8× hackathon winner", "3 registered
 
 /* the top-right nav, in order (page ⇄ page, the title rolls up when moving right in this list, down when moving left).
    icon = a file in public/icons/. Contact opens the pop-up. */
-export const RESUME = "/resume.pdf";   // put the file at public/resume.pdf; the /resume page shows it
+export const RESUME = "/assets/resume/Purvasha_Choudhari_Resume.pdf";   // the PDF the /resume page and the island's Resume card download
 export const NAV = [
   { key: "island", label: "Island", href: "/", icon: "/icons/island.svg" },
   { key: "work", label: "Work", href: "/work", icon: "/icons/work.svg" },
@@ -63,15 +63,7 @@ export const FEEDBACK = {
 
 /* /playground: see content/playground.js */
 
-/* /resume */
-export const RESUME_PAGE = {
-  title: "Resume",
-  download: "Download resume",
-  open: "Open in a new tab",
-  frameTitle: "Resume (PDF)",
-  missingHeading: "Resume coming soon",
-  missingBody: "The PDF isn't up yet. Check back soon, or say hello through Contact."
-};
+/* /resume: see content/resume.js */
 
 /* any address that isn't a page */
 export const NOT_FOUND = { title: "Not found", heading: "This page doesn't exist", body: "The link may be old or mistyped." };
