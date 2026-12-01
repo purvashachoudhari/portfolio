@@ -8,8 +8,6 @@ import { reduce } from "../motion.js";
    or Esc closes it. Focus moves into the card on open and back to the button on close. Copy: src/content/story.js */
 const btn = document.getElementById("storyBtn");
 const panel = document.getElementById("story");
-/* placeholder copy: the button stays hidden until the paragraphs are real */
-if (STORY.paragraphs.some((p) => /lorem ipsum|sed ut perspiciatis/i.test(p))) btn.style.display = "none";
 panel.innerHTML = `<h2 class="story-title" id="storyTitle">${esc(STORY.title)}</h2>${STORY.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}`;
 
 const LABEL = { closed: "Why a running track?", open: "Close story" };

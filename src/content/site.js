@@ -29,9 +29,9 @@ export const isSet = (v) => typeof v === "string" && v.trim() !== "";
 /* the contact addresses: the one source for the Contact pop-up (below) and the Contact banner's card (src/content/stations.js).
    Empty = that link is hidden in both. email: "mailto:you@example.com"; instagram: the profile URL */
 export const CONTACT_URLS = {
-  email: "",
+  email: "mailto:purvasha.choudhari@gmail.com",
   linkedin: "https://www.linkedin.com/in/purvashachoudhari/",
-  instagram: ""
+  instagram: "https://www.instagram.com/pc_2504/"
 };
 /* the Contact pop-up's links, in order (src/ui/contact.js). Only the label shows, never the address, followed by the ↗
    arrow (an inline SVG, src/ui/html.js arrowNE). external: opens in a new tab; otherwise (mailto) the mail app.
