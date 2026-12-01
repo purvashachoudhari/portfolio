@@ -1,38 +1,15 @@
-:root{--ink:#1C2230;--coral:#FF6B57;--cream:#FFF8EF;--sea:#2F7FA8;
-  /* inner pages (Figma "New Portfolio"): 1200px content column, 120px side margins at 1440 */
-  --brand-blue:#1F5A8E;--brand-blue-rgb:31,90,142;   /* the one brand blue; use rgba(var(--brand-blue-rgb),a) for see-through tints */
-  --navy:#0E1B2B;--slate:#4A5565;--ph:#DDE5EE;
-  --margin:clamp(16px,8.333vw,120px);--gutter:max(var(--margin),calc((100vw - 1200px) / 2));
-  /* inner pages' sticky header: the 34px ticker + the black band holding the title (and, on laptops, the nav pill) */
-  --nav-strip:#000000;   /* the band under the ticker (title + nav) on every inner page, case studies included */
-  --header-bg:var(--nav-strip);   /* swap these to recolour the header */
-  /* the ticker: black and white on every page, case studies included (it doesn't follow any accent) */
-  --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
-  --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
-  --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
+/* the site's colour and spacing tokens are in src/styles/tokens.css */
 /* THE glass: the Figma nav pill's dark glass (1025:59), shared by every glass surface: the nav pill, the stats
    pill, the Feedback tab and panel, the Contact pop-up, the story (i) button and pop-up, and the standee data cards and
    CTA pills. Add class="glass-dark" (it carries only the surface; each component keeps its own shape, spacing and
    hover), so they always stay identical. No drop shadow, no inset highlight */
 .glass-dark{background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(9.5px);backdrop-filter:blur(9.5px);box-shadow:none}
-/* THE site font set (the sizes: src/styles/typography.css):
+/* THE site font set (the sizes: src/styles/tokens.css):
      Archivo        all text: body, labels, chips, cards, tabs, why notes, buttons, form fields
      Archivo Black  display headlines: the hero title, every page title in the header, the Work card titles, the big
                     case study numbers. It comes in one weight only (400): never set it bolder, or browsers fake the bold
-   Every size, weight and line height comes from the one type scale: src/styles/typography.css */
-/* landing (island): one right margin shared by the nav pill and the stats pill */
-:root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
-  /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.
-     (Only the page content sits in the centered 1200px column.)
-       --nav-top      the landing: the nav pill's top = the hero title's top (inner pages centre both in the blue band instead)
-       --frame-left   the title's left edge (the landing hero's left margin)
-       --frame-right  the nav pill's right edge (= the stats pill's right edge) */
-  --nav-top:54px;--frame-left:var(--top-pad);--frame-right:var(--edge);
-  /* phones: the bottom tab bar's height (without the safe area) */
-  --tabbar-h:53px}
-@media (max-width:820px){ :root{--edge:12px} }
-@media (max-width:768px){ :root{--hero-shift:45px;--band-h:76px} }
+   Every size, weight and line height comes from the one type scale: src/styles/tokens.css */
 *{box-sizing:border-box}
 /* browser bars: sky blue at the top (theme-color + .safe-top), black at the bottom toolbar and in any overscroll (html background);
    while loading, the page is sky blue on top and black below */

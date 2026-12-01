@@ -4,12 +4,12 @@ import { caseIntro, caseStats, playStats } from "../case/intro.js";
 import { caseMenu, spyMenu } from "../case/menu.js";
 import { caseSection } from "../case/blocks.js";
 import { initTabs } from "../case/tabs.js";
-import { initEtcCovers } from "../../components/case/EtcCover.js";
-import { initChatCovers } from "../../components/case/ChatCover.js";
-import { initNotifyCovers } from "../../components/case/NotifyCover.js";
-import { comingSoon } from "../../components/case/ComingSoon.js";
-import { initArrivalRows } from "../../components/case/ArrivalRow.js";
-import { initCaseMedia } from "../../components/case/CaseMedia.js";
+import { initEtcCovers } from "../case/components/etcCover.js";
+import { initChatCovers } from "../case/components/chatCover.js";
+import { initNotifyCovers } from "../case/components/notifyCover.js";
+import { comingSoon } from "../case/components/comingSoon.js";
+import { initArrivalRows } from "../case/components/arrivalRow.js";
+import { initCaseMedia } from "../case/components/caseMedia.js";
 
 /* /work/<slug>: the case study template (Figma "Case Study — Mera Monitor", 3133:12546). It only renders the case's data
    (src/content/cases/<case>.js) with the shared parts in src/ui/case/: the cover + about/meta, at a glance + key numbers, then a sticky side menu beside the Situation / Task / Action / Result

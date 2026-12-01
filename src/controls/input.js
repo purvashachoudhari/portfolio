@@ -2,7 +2,7 @@ import { canvas } from "../scene/renderer.js";
 import { run, ui } from "../state.js";
 import { openSection } from "../ui/actions.js";
 import { activePill } from "../ui/hud.js";
-import { introActive, skipIntro } from "../runner/camera.js";
+import { introActive, skipIntro } from "../scene/runner/camera.js";
 import { finishTyping } from "../ui/hero.js";
 
 /* ---------- tuning: how far she moves for a given input ---------- */

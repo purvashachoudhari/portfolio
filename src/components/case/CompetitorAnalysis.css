@@ -1,8 +1,0 @@
-/* CompetitorAnalysis (CompetitorAnalysis.js; Figma 3249:25810): the board window and the carried box. The cards are the
-   research insight cards (InsightCards.css, ArrivalRow.css), the chips Chip.css. The parts sit --cs-group-gap apart,
-   like the title above them. No shadows. */
-.ca-board{flex:none;height:300px;border-radius:16px;background:var(--c-tint)}   /* pinned on a short screen: the script trims it, 200 px at least */
-@media (max-width:768px){ .ca-board{height:200px} }   /* phones (Figma 3286:14511): not pinned, 200 px */
-/* what went into the redesign: an outlined box, the label, then the chips */
-.ca-carried{display:flex;flex-direction:column;gap:var(--cs-group-gap);padding:24px;border:1px solid var(--c-line);border-radius:20px}
-.ca-carried-label{font:var(--cs-type-feature);color:var(--c-ink)}

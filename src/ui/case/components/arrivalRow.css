@@ -1,0 +1,46 @@
+/* ArrivalRow (arrivalRow.js): the pinned head (a group title, or a section top), then --ar-n cards in one row, 16 px apart, equal widths, all as
+   tall as the tallest. Each card fills a fixed slot, its corners --ar-r; no placeholder outline, so there's never an
+   empty card. --ar-mode tells the script which arrival to run: "pin" (the wide row), "stack" or "swipe". */
+.ar-pin{container-type:inline-size}
+.ar-stick{display:flex;flex-direction:column;gap:var(--cs-group-gap,28px)}
+/* a whole section top pinned with the cards: heading → (attach gap) → subheading → (group gap) → row, as unpinned */
+.ar-stick--section > .cs-head{margin-bottom:calc(var(--cs-attach-gap,20px) - var(--cs-group-gap,24px))}
+/* (the snap settings only take effect when the row swipes, below) */
+.ar-row{--ar-mode:pin;display:grid;grid-template-columns:repeat(var(--ar-n,4),minmax(0,1fr));gap:16px;align-items:stretch;margin:0;padding:0;list-style:none;
+  scroll-snap-type:x mandatory;scroll-padding-inline:16px;overscroll-behavior-x:contain;scrollbar-width:none}
+.ar-row::-webkit-scrollbar{display:none}
+.ar-slot{box-sizing:border-box;min-width:0;display:flex;border-radius:var(--ar-r,20px);scroll-snap-align:start}
+.ar-slot > *{flex:1 1 auto;min-width:0}
+
+/* .is-pinned (the script, wide row): the head and row stick under the page header while the cards arrive (the script
+   sets the exact top from pinAt; this is the fallback: --case-sticky-gap below it, page.css); .ar-pin is then taller by
+   the cards' scroll. A card on its way in runs
+   past the column to the right (the page's scroller clips it at the screen edge) */
+.ar-pin.is-pinned .ar-stick{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap,40px))}
+.ar-pin.is-pinned .ar-slot > *{will-change:transform,opacity}
+/* a photo in the pinned head (.ar-photo, e.g. Dining's research insights): while pinned it is clamped, cropped to fill,
+   so the photo and the whole card row fit on the screen together */
+.ar-pin.is-pinned .ar-photo .cs-img--fig{height:min(320px,34vh)}
+.ar-pin.is-pinned .ar-photo img{object-fit:cover}
+
+/* under 900 px wide (phones, and laptops where the side menu narrows the column): the cards stack */
+@container (max-width:899px){
+  .ar-row{--ar-mode:stack;grid-template-columns:minmax(0,1fr)}
+}
+/* .is-stacking (the script, narrow row): each card waits below and see-through until it comes into view (.is-in) */
+.ar-pin.is-stacking .ar-slot > *{opacity:0;transform:translate3d(0,24px,0);transition:opacity .5s ease-out,transform .6s cubic-bezier(.22,1,.36,1)}
+.ar-pin.is-stacking .ar-slot > .is-in{opacity:1;transform:none}
+
+/* .ar-pin--swipe (narrow: "swipe"), under 900 px wide instead of stacking: no pin, the cards in one row that swipes
+   sideways, each snapping to the left edge, the next one peeking in at the right. The row runs to the screen's edges
+   (the page's 16 px sides below 900 px, page.css) */
+@container (max-width:899px){
+  .ar-pin--swipe .ar-row{--ar-mode:swipe;display:flex;margin-inline:-16px;padding-inline:16px;overflow-x:auto}
+  .ar-pin--swipe .ar-slot{flex:0 0 min(82%,340px)}
+}
+/* phones (≤768 px, Figma 3286:14472): every row swipes (no pin, no arrival), the cards 264 px wide, 12 px apart, all
+   as tall as the tallest, the next one peeking in */
+@media (max-width:768px){
+  .ar-pin .ar-row{--ar-mode:swipe;display:flex;gap:12px;margin-inline:-16px;padding-inline:16px;overflow-x:auto}
+  .ar-pin .ar-slot{flex:0 0 264px}
+}

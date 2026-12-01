@@ -19,7 +19,7 @@ Edit copy in `src/content/`:
 
 Images are light-blue placeholders until you set an `image` path (put files under `public/`). The resume link expects `public/resume.pdf`.
 
-Routes use the History API (`/`, `/work`, `/work/<slug>`, `/about`, `/ar`). The build copies `index.html` to `404.html` so deep links work on GitHub Pages. The 3D island (`src/island.js`, `src/scene/`, `src/runner/`) loads only on `/` or when Island is clicked; inner pages live in `src/ui/` (`shell.js` has the transitions, tuning in `src/motion.js`) and `src/styles/page.css`.
+Routes use the History API (`/`, `/work`, `/work/<slug>`, `/about`, `/ar`). The build copies `index.html` to `404.html` so deep links work on GitHub Pages. The 3D island (`src/scene/island.js`, `src/scene/`, `src/scene/runner/`) loads only on `/` or when Island is clicked; inner pages live in `src/ui/` (`shell.js` has the transitions, tuning in `src/motion.js`) and `src/styles/page.css`.
 
 ## Deploy (GitHub Pages + custom domain)
 

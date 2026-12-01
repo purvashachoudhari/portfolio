@@ -1,17 +1,17 @@
 import { WORK } from "../../content/work.js";
 import { CASES } from "../../content/cases/index.js";
 import { esc, media } from "../html.js";
-import { comingSoonTag } from "../../components/case/ComingSoon.js";
-import { etcCover, initEtcCovers } from "../../components/case/EtcCover.js";
-import { chatCover, initChatCovers } from "../../components/case/ChatCover.js";
-import { notifyCover, initNotifyCovers } from "../../components/case/NotifyCover.js";
+import { comingSoonTag } from "../case/components/comingSoon.js";
+import { etcCover, initEtcCovers } from "../case/components/etcCover.js";
+import { chatCover, initChatCovers } from "../case/components/chatCover.js";
+import { notifyCover, initNotifyCovers } from "../case/components/notifyCover.js";
 
 /* /work: 2-column grid of project cards. A card with a case study links to /work/<slug>; its image carries data-case =
    the case's theme, so it has the case's colours (the [data-case="<theme>"] variables; a theme isn't always the slug:
    Mera's is "mera", its slug "meramonitor"). A case with a video cover (ETC)
-   shows that cover on its card too, playing on hover (src/components/case/EtcCover.js); Mera's chat cover shows on its
-   card with only its typing dots (src/components/case/ChatCover.js), Dining's notification cover with only its bell
-   (src/components/case/NotifyCover.js). */
+   shows that cover on its card too, playing on hover (src/ui/case/components/etcCover.js); Mera's chat cover shows on its
+   card with only its typing dots (src/ui/case/components/chatCover.js), Dining's notification cover with only its bell
+   (src/ui/case/components/notifyCover.js). */
 function card(p) {
   const linked = p.case && CASES[p.case];
   const themed = linked ? `data-case="${esc(linked.theme)}"` : "";

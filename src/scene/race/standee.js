@@ -4,7 +4,7 @@ import { textTex } from "../textures.js";
 import { at, WALL } from "../course.js";
 import { std, reduce, PI } from "../../utils.js";
 import { nightFaces } from "./gantries.js";
-import { avatarHeight, AVATAR_FALLBACK_H } from "../../runner/avatar.js";
+import { avatarHeight, AVATAR_FALLBACK_H } from "../runner/avatar.js";
 
 /* A CHECKPOINT POLE BANNER (every station with style "standee"): a slim graphite pole planted straight in the outer
    lawn on the sea side (the runner's left), with a fabric banner hung from it on two short arms, top

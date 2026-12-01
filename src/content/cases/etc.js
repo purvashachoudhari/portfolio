@@ -3,7 +3,7 @@
 
    comingSoon: true shows only the cover (Case Intro) and the "Coming soon" block (soon), with no side menu. To publish
              the full case study, add its glance, numbers, sections and labels as in mera.js and set it to false.
-   hero:     a video cover (src/components/case/EtcCover.js, also on the Work card): the video, its poster, and colors, the light's hue /
+   hero:     a video cover (src/ui/case/components/etcCover.js, also on the Work card): the video, its poster, and colors, the light's hue /
              saturation over the video's time, which drives the fixture screen drawn over it.
    Files: public/assets/cases/etc/. */
 const DIR = "/assets/cases/etc";

@@ -3,11 +3,11 @@
    same template as Mera Monitor: see src/content/cases/mera.js for the fields every case shares).
 
    theme:  "dining" — src/styles/cases/dining.css: the app's greens on a white page. bg repeats its --c-bg.
-   hero:   the notification cover (src/components/case/NotifyCover.js): the exported cover frame (the phones on the
+   hero:   the notification cover (src/ui/case/components/notifyCover.js): the exported cover frame (the phones on the
            tint) and notify, the "food dating app" cards (src/ui/case/opener.js) the bell opens into. The Work card
            shows the same cover (src/ui/views/work.js).
    Mera's kinds used here: lead, insights (with image: a photo between the subheading and the cards; items with stat:
-   the lime-band research cards, InsightCards.js), cards. Kinds used here beyond Mera's:
+   the lime-band research cards, insightCards.js), cards. Kinds used here beyond Mera's:
      counts     { image, items: [{ label, value }] }       a photo strip, then a name + count per column
      figures    { images: [...] }                          pictures / diagrams at the column's width, one under another
      priorities { image, lead?, items: [...] }             the priority diagram beside bullet points
@@ -17,7 +17,7 @@
                                                             shows its label until the file exists) or icons. scroll: true pins the tabs and steps through them as the page
                                                             scrolls (tabs.js). A tab without
                                                             a panel shows disabled: add its panel here to switch it on.
-     testing    { image, items: [{ type, title, text }] }  the testing picture, then the findings cards (FindingCards.js)
+     testing    { image, items: [{ type, title, text }] }  the testing picture, then the findings cards (findingCards.js)
      cards      size: "lg"                                 the bigger labelled cards
    Images: public/assets/cases/dining/ (webp, 2× the size they show at; the icons are the Figma SVGs). */
 const IMG = "/assets/cases/dining";

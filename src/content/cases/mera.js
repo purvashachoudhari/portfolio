@@ -3,7 +3,7 @@
 
    theme:    the case's colour set; page.css defines it on [data-case="<theme>"] (accent, tint, ink, body, background).
              The header band and ticker take the accent while the case is open.
-   hero:     the chat cover (src/components/case/ChatCover.js): the exported cover frame (the laptop on the tint) and the
+   hero:     the chat cover (src/ui/case/components/chatCover.js): the exported cover frame (the laptop on the tint) and the
              "said no one ever" thread over it (chat: messages from "them" = left, white, then "me" = right, accent, then
              the caption). The Work card shows the same cover (typing dots; the thread plays on hover). about: the title + paragraph under it. meta: the four columns
              (each value on its own line).
@@ -17,21 +17,21 @@
              insights { arrival, pinAt, items: [{ source, title: [line 1, line 2], text }] }   numbered cards in a row;
                                                            arrival: "sequential" = they arrive one by one on scroll,
                                                            pinned under the header at pinAt ("center" / "top")
-                                                           (src/components/case/InsightCards.js)
+                                                           (src/ui/case/components/insightCards.js)
              competitors { board, arrival, pinAt, hold, competitors: [{ source, title: [...], points: [...] }], carried: { label, items } }
                                                            one pinned scene: the subheading, the research board as a
                                                            sliding strip and the pointer cards (the insight cards with
                                                            bullets; arrival / pinAt as insights; hold = extra pinned scroll
                                                            after the last card, in card steps), then the carried-over chips
-                                                           (src/components/case/CompetitorAnalysis.js)
-             screens  { images: [...] }                   screenshots sliding sideways in a loop (Marquee.js)
+                                                           (src/ui/case/components/competitorAnalysis.js)
+             screens  { images: [...] }                   screenshots sliding sideways in a loop (marquee.js)
              tasks    { arrival, pin, pinAt, items: [{ title: [line 1, line 2], goal, whyFirst }] }   the insight cards,
                                                            goal and whyFirst under their Chips; arrival and pinAt as insights; pin: "section" pins the section heading
                                                            and the block's subheading with the cards
              image    { image }                           one wide picture
              action   { title, lead, media, problem, solution }   its subheading, the screen recording (or image), then problem / solution / why
                                                            in a row; media: an image, or { type: "video", src, poster?,
-                                                           alt, width, height } (src/components/case/CaseMedia.js)
+                                                           alt, width, height } (src/ui/case/components/caseMedia.js)
              results  { items: [{ value, text }] }       a big number and what it means
              cards    { items: [{ label, text }] }        plain labelled cards side by side
    Images: public/assets/cases/mera/ (the cover is the Work banner, in public/assets/banners/; webp, 2× the size they show at). The three actions are screen

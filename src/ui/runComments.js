@@ -1,13 +1,13 @@
 import { COMMENTS } from "../content/comments.js";
 import { lap } from "../scene/course.js";
 import { stations } from "../scene/race/stations.js";
-import { introActive } from "../runner/camera.js";
+import { introActive } from "../scene/runner/camera.js";
 import { cardSettledAt } from "./hud.js";
 import { reduce } from "../motion.js";
 import "./runComments.css";
 
 /* RunComments: the comment pill just above the race stats (runComments.css; copy in src/content/comments.js). Only
-   loaded with COMMENTS_ENABLED, by src/island.js, which calls updateComments(s) every frame.
+   loaded with COMMENTS_ENABLED, by src/scene/island.js, which calls updateComments(s) every frame.
    Hidden while the intro camera flies in, then always on. Its line is the stretch she's on (by her lap position, so it
    follows her both ways and a new lap is "start" again): "start" up to the first flag, then from just past each
    station's flag (the same flags as the banner cards) that station's line. While a banner card is sliding in, a new

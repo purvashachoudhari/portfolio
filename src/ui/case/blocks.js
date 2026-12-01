@@ -2,20 +2,20 @@ import { esc, media } from "../html.js";
 import { label, card, fig, slot, whyNote, sectionHeading, subheading } from "./parts.js";
 import { caseTabs } from "./tabs.js";
 import { phones, renderPanel } from "./panels.js";
-import { insightCards } from "../../components/case/InsightCards.js";
-import { caseMedia } from "../../components/case/CaseMedia.js";
-import { competitorAnalysis } from "../../components/case/CompetitorAnalysis.js";
-import { marquee } from "../../components/case/Marquee.js";
-import { findingCards } from "../../components/case/FindingCards.js";
+import { insightCards } from "./components/insightCards.js";
+import { caseMedia } from "./components/caseMedia.js";
+import { competitorAnalysis } from "./components/competitorAnalysis.js";
+import { marquee } from "./components/marquee.js";
+import { findingCards } from "./components/findingCards.js";
 
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
   /* the research cards; with image, the photo sits between the subheading and the cards, and all three pin together
-     as one scene (the photo is clamped while pinned, ArrivalRow.css .ar-photo) */
+     as one scene (the photo is clamped while pinned, arrivalRow.css .ar-photo) */
   insights: (b) => insightCards(b, b.image ? { head: `${subheading(b.title, b.lead)}<div class="ar-photo">${fig(b.image)}</div>` } : null),
   competitors: (b) => competitorAnalysis(b),
-  /* the screenshots slide sideways in a loop (Marquee.js), each as tall as the strip */
+  /* the screenshots slide sideways in a loop (marquee.js), each as tall as the strip */
   screens: (b) => marquee({ className: "cs-screens", speed: "35s", gap: "24px", items: b.images.map((m) =>
     `<img class="cs-screen" src="${esc(m.image)}" alt="${esc(m.alt)}"${m.width ? ` width="${+m.width}" height="${+m.height}"` : ""} loading="lazy" decoding="async">`) }),
   /* the task cards are the insight cards (one by one on scroll with arrival: "sequential"), each with its business goal

@@ -1,8 +1,8 @@
 import { esc, media } from "../html.js";
 import { label } from "./parts.js";
-import { etcCover } from "../../components/case/EtcCover.js";
-import { chatCover } from "../../components/case/ChatCover.js";
-import { notifyCover } from "../../components/case/NotifyCover.js";
+import { etcCover } from "./components/etcCover.js";
+import { chatCover } from "./components/chatCover.js";
+import { notifyCover } from "./components/notifyCover.js";
 import { reduce } from "../../motion.js";
 
 /* CaseIntro: the cover (the Work card's banner; or the cover component the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is, Dining's notification cover when hero.notify is), then the about +

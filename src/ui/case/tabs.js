@@ -1,6 +1,6 @@
 import { esc } from "../html.js";
 import { reduce } from "../../motion.js";
-import { pinScene } from "../../components/case/pinScene.js";
+import { pinScene } from "./components/pinScene.js";
 
 /* CaseTabs: ARIA tabs. items: [{ label, panel }]; panel is drawn by renderPanel(panel). An item without a panel yet is a
    disabled tab (aria-disabled, muted, skipped by clicks and arrow keys), so adding a panel later is only content.

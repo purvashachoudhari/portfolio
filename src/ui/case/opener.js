@@ -1,7 +1,7 @@
 import { esc } from "../html.js";
 
 /* CaseOpener: Dining's food dating app card, two faces (avatars, a title, one line), shown one at a time in the same
-   spot. It lives in Dining's cover (src/components/case/NotifyCover.js), which drives it:
+   spot. It lives in Dining's cover (src/ui/case/components/notifyCover.js), which drives it:
    openerPlayer(el).play(): a confetti burst around the card (lime and accent bits, 💚 ✨ 🫓), a hold, then the card
    flips (Y axis) to the second face; on it the food avatar fades and slides away and the emoji drops in, then a hold
    (page.css .cs-opener). reset() turns it back to the first face at once; stop() cancels a play.

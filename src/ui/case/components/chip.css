@@ -1,0 +1,6 @@
+/* Chip (chip.js; Figma 3236:35445 "Source tag"): 24 px tall, the case's --c-shade behind its --c-chip-fg (the case
+   theme sets both), no border or shadow, in its own case. Rows wrap, 8 px apart. A chip wider than its column wraps its
+   text rather than running out of it */
+.cs-chip{box-sizing:border-box;display:inline-flex;align-items:center;min-height:24px;max-width:100%;padding:5px 12px;border-radius:999px;
+  background:var(--c-shade,var(--c-tint));font:var(--cs-type-chip);color:var(--c-chip-fg,var(--c-acc))}
+.cs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}

@@ -1,8 +1,9 @@
-import "./styles/typography.css";
+import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/hud.css";
 import "./styles/nav.css";
 import "./styles/page.css";
+import "./styles/cases/mera.css";
 import "./styles/cases/dining.css";
 import "./styles/cases/etc.css";
 import "./styles/feedback.css";
@@ -17,7 +18,7 @@ import "./ui/feedback.js";
    chunk, loaded only on / or when Island is clicked from a page. */
 let island = null;
 function bootIsland({ fromPage }) {
-  island ??= import("./island.js").then(async (m) => {
+  island ??= import("./scene/island.js").then(async (m) => {
     if (fromPage) m.skipIntroNow();   // arriving from a page: no long fly-in
     await m.firstFrame;
     return m;

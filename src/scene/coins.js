@@ -6,10 +6,10 @@ import { L, LANE, at, faceFwd } from "./course.js";
 import { stations } from "./race/stations.js";
 import { COIN_LAYOUT } from "../content/coins.js";
 import { reduce } from "../motion.js";
-import { introActive } from "../runner/camera.js";
+import { introActive } from "./runner/camera.js";
 
 /* COINS: three gold coins in the runner's lane on every station's stretch (layout: src/content/coins.js), loaded by
-   src/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows): the stretch
+   src/scene/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows): the stretch
    runs from the previous station's flag to this one's; past `clearAfter` m after the one and short of `clearBefore` m
    before the other, the coins are spread evenly (3 coins: at 25%, 50% and 75% of what's left).
    The coin (built once, shared): a chunky cartoon game coin, 0.8 m across and 0.12 m thick: a thick pillow-edged rim,
