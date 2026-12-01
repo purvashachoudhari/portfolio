@@ -1,7 +1,7 @@
 import { esc } from "../html.js";
 import { reduce } from "../../motion.js";
 
-/* the sticky side menu (a sticky pill row on phones): one link per section */
+/* the sticky side menu (a sticky pill row on tablets, a tab bar under the page header on phones, page.css): one link per section */
 export const caseMenu = (c, L) => `<nav class="cs-menu" aria-label="${esc(L.menu)}">${c.sections.map((s) => `<a href="#${esc(s.id)}">${esc(s.menu)}</a>`).join("")}</nav>`;
 
 /* the spot in the scroller (from its top) that decides which section is "current" */
@@ -16,7 +16,7 @@ export function spyMenu(page, scroller) {
   const setActive = (i) => {
     if (i === active) return; active = i;
     links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    /* the phone pill row scrolls sideways: keep the current pill in view */
+    /* the pill row / tab bar may scroll sideways: keep the current item in view */
     const row = links[i]?.parentElement;
     if (row && row.scrollWidth > row.clientWidth) row.scrollTo({ left: links[i].offsetLeft - 16, behavior: reduce ? "auto" : "smooth" });
   };

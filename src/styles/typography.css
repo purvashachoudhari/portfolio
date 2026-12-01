@@ -2,12 +2,13 @@
    Use a token as the whole font:  font:var(--type-body)  (and, where it has one, its tracking  letter-spacing:var(--type-eyebrow-ls)).
    Archivo for all text, Archivo Black (one weight, 400: never bolder) for display. The only other fonts are product
    content: Roboto inside the ETC fixture screen (components/case/HueSatScreen.css).
-   index.html loads Archivo 400, 500, 600, italic 400, and 800 (the runner's bib texture only, src/runner/avatar.js).
+   index.html loads Archivo 400, 500, 600, italic 400, 700 (the phone cover's reply bubble only, ChatCover.css) and 800
+   (the runner's bib texture only, src/runner/avatar.js).
    Sizes live in --fs-*, so a surface drawn at a scale can multiply them (the landing's 3D cards and gate pills, hud.css).
    display-xl, display-l, h1 and stat shrink on small screens; body never goes below 16px.
 
      token              font                   size / leading   tracking   used for
-     display-xl         Archivo Black          72 / 1.0         -0.02em    page band titles (Work, About, Mera Monitor…)
+     display-xl         Archivo Black          72 / 1.0         -0.02em    page band titles (Work, About, Mera Monitor…); 34 on phones
      display-l          Archivo Black          42 / 1.15        -0.04em    the landing headline
      h1                 Archivo SemiBold       32 / 1.2                    section headings
      h2                 Archivo SemiBold       22 / 1.3                    subheadings, group titles
@@ -48,5 +49,7 @@
   --type-stat:400 var(--fs-stat)/1.1 var(--font-display);
   --type-stat-card:400 var(--fs-stat-card)/1.2 var(--font-display);
 }
+/* phones: the band title is 34 px (Figma mobile 3286:14386), on every page */
+@media (max-width:768px){ :root{--fs-display-xl:34px} }
 /* bold inside text is the scale's SemiBold (600; 700 isn't loaded) */
 strong,b{font-weight:600}

@@ -18,3 +18,17 @@
 .chat-cover--card .chat > .chat-caption{font-size:max(8px,calc(16.8 * var(--u)))}
 /* the card: no lift shadow on hover (it lifts like the others) */
 .card--link:hover .card-img.chat-cover,.card--link:focus-visible .card-img.chat-cover{box-shadow:none}
+
+/* phones (Figma 3286:14392): the cover is a 300 px box (page.css .case-hero). The thread sits at the top, 16 px in, its
+   rows 8 px apart, at the Figma's fixed sizes (15 px bubbles, the 10 px caption); the laptop is 300 px wide, centred,
+   on the bottom edge and cropped there, its top clear below the thread. The stage stops being the frame: the art and
+   the thread place themselves in the box */
+@media (max-width:768px){
+  .chat-cover--hero .chat-cover-stage{position:static}
+  .chat-cover--hero .chat-cover-art{inset:auto auto 0 50%;width:calc(300px * 1440 / 1133);height:auto;transform:translateX(-50%)}   /* the laptop is 1133 of the art's 1440 */
+  .chat-cover--hero .chat{--chat-u:.44px;top:16px;left:16px;right:16px;width:auto;gap:8px}   /* --chat-u: the typing dots */
+  .chat-cover--hero :is(.chat-row--them,.chat-row--me){min-height:0;margin:0}
+  .chat-cover--hero .chat-bubble{padding:10px 14px;border-radius:16px 16px 16px 4px;font:600 15px/normal var(--font-text)}
+  .chat-cover--hero .chat-bubble--me{border-radius:16px 16px 4px 16px;font-weight:700}
+  .chat-cover--hero .chat > .chat-caption{margin:0;font:italic 400 10px/normal var(--font-text)}
+}

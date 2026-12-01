@@ -107,7 +107,8 @@ document.addEventListener("keydown", (e) => {
 });
 /* it stays in the title row; only on case studies is it shown (.is-shown), elsewhere it collapses to nothing so the
    title sits at the gutter (page.css .back-btn). setBack shows / hides it at once (page ⇄ page animates it in titleSwap) */
-const BACK_W = 48, ROW_GAP = 16;   // the button, and the title row's gap (page.css .title-row)
+/* the button's size and the title row's gap, read from page.css (.title-row --back-w / --title-gap: 48 / 16, 44 / 14 on phones) */
+const rowVar = (name, fallback) => parseFloat(getComputedStyle(row).getPropertyValue(name)) || fallback;
 row.prepend(back);
 const setBack = (route) => back.classList.toggle("is-shown", route?.name === "case");
 
@@ -280,11 +281,11 @@ async function roll(v, dir) {
   frame.classList.remove("rolling");
 }
 
-/* the back button's slot opens (0 → 48 px + the row's gap, the title sliding right by as much) as its arrow fades and
+/* the back button's slot opens (0 → its width + the row's gap, the title sliding right by as much) as its arrow fades and
    scales in, or the reverse */
 const slot = (open) => finished(play(back, [
-  { width: "0px", marginRight: `${-ROW_GAP}px`, opacity: 0, transform: "scale(.6)" },
-  { width: `${BACK_W}px`, marginRight: "0px", opacity: 1, transform: "none" }
+  { width: "0px", marginRight: `${-rowVar("--title-gap", 16)}px`, opacity: 0, transform: "scale(.6)" },
+  { width: `${rowVar("--back-w", 48)}px`, marginRight: "0px", opacity: 1, transform: "none" }
 ], { duration: T.slot, easing: EASE_OUT, direction: open ? "normal" : "reverse" }));
 const settle = () => back.getAnimations().forEach((a) => a.cancel());
 

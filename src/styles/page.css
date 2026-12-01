@@ -22,8 +22,9 @@
 /* ---------- blue band: full width under the ticker; the title vertically centred at the landing's left margin (--frame-left),
    the nav pill (fixed, nav.css) centred at the right margin. The content starts below the header, in the 1200px column ---------- */
 .band{box-sizing:border-box;min-height:var(--band-h);display:flex;align-items:center;background:var(--header-bg);padding:12px calc(var(--frame-right) + 310px) 12px var(--frame-left)}   /* right: clear of the nav pill. Grows if a long title wraps */
-/* the title, and on case studies the back button left of it (shell.js), 16 px apart, centred on each other */
-.title-row{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:16px}
+/* the title, and on case studies the back button left of it (shell.js), --title-gap apart, centred on each other.
+   --back-w / --title-gap: the button's size and the gap (44 / 14 on phones); shell.js reads them for the slot animation */
+.title-row{--back-w:48px;--title-gap:16px;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--title-gap)}
 .page{box-sizing:content-box;max-width:1200px;margin:0 auto;padding:var(--head-gap,53px) var(--margin) 120px}
 /* the title's one-line frame: clips vertically (page ⇄ page the title rolls up / down inside it), not sideways (island ⇄ page it slides in from the left) */
 .title-frame{flex:1 1 auto;min-width:0;position:relative;overflow-x:visible;overflow-y:clip}
@@ -36,10 +37,10 @@
 /* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow. It stays in the title row, but off
    case studies (no .is-shown, shell.js) it collapses to nothing (no width, and the row's 16 px gap taken back), so the
    title sits at the gutter; it's invisible and can't be used */
-.back-btn{flex:none;box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
+.back-btn{flex:none;box-sizing:border-box;width:var(--back-w);height:var(--back-w);display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
   border-radius:50%;color:#FFFFFF;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);transition:background-color .15s}
 .back-btn svg{flex:none;display:block}
-.back-btn:not(.is-shown){width:0;margin-right:-16px;visibility:hidden;pointer-events:none}
+.back-btn:not(.is-shown){width:0;margin-right:calc(-1 * var(--title-gap));visibility:hidden;pointer-events:none}
 .back-btn:hover,.back-btn:focus-visible{background:rgba(70,70,70,.6)}
 .back-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 /* inner pages (Work, Playground, About) start their content the same distance below the header band */
@@ -48,8 +49,12 @@
 @media (max-width:768px){ :root{--content-top:40px} }
 .page:is([data-view="work"],[data-view="playground"]){padding-top:var(--content-top)}
 @media (max-width:768px){
-  /* no top nav on phones (it's the bottom tab bar): the 64px band holds the title only; the page clears the tab bar and the home indicator */
-  .band{padding:0 var(--frame-left)}   /* the 64px band: it only grows if a title wraps */
+  /* no top nav on phones (it's the bottom tab bar): the 76px band (Figma 3286:14386) holds the title only, 16 px all
+     round: the 44 px back button, 14 px, the title at 34 px on one line (typography.css) on every page; the page
+     clears the tab bar and the home indicator */
+  .band{padding:16px}
+  .title-row{--back-w:44px;--title-gap:14px}
+  .page-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   .page{padding-top:32px;padding-bottom:calc(64px + var(--tabbar-h) + env(safe-area-inset-bottom))}
 }
 
@@ -106,8 +111,8 @@
   --cs-type-eyebrow-ls:0.06em;                                                                       /* the few uppercase labels */
   --cs-type-caption:400 14px/1.5 var(--font-text);                                                   /* captions, meta */
   --cs-type-chip:500 13px/normal var(--font-text)}                                                   /* Chip.css */
-@media (max-width:767px){
-  [data-case]{--cs-fs-index:60px;--cs-fs-section:28px;--cs-fs-sub:20px;--cs-fs-card:22px;--cs-fs-feature:18px;--cs-fs-metric:28px;
+@media (max-width:768px){
+  [data-case]{--cs-fs-index:56px;--cs-fs-section:28px;--cs-fs-sub:20px;--cs-fs-card:24px;--cs-fs-feature:18px;--cs-fs-metric:24px;
     --cs-fs-card-body:15px}
 }
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
@@ -129,7 +134,7 @@
   --cs-why-pad:14px 18px;--cs-why-gap:4px;
   padding-top:var(--cs-main-top);padding-bottom:var(--cs-main-bottom)}
 /* --case-sticky-gap: the space between the sticky page header and anything that sticks under it on a case page (the
-   side menu, its phone pill row, the pinned research insights), so they all line up */
+   side menu, its pill row, the pinned research insights), so they all line up. Phones: the tab bar + 16 (below) */
 .cs{--case-sticky-gap:40px;display:flex;flex-direction:column;gap:var(--cs-part-gap);color:var(--c-ink)}
 .cs p,.cs h2,.cs h3,.cs h4,.cs dl,.cs dd{margin:0}
 
@@ -416,6 +421,39 @@
 }
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:767px){ .cs-screens{height:200px} }
+
+/* ---------- Case study, phones (Figma "Case Study — Mera Monitor (mobile 393)", 3286:14350) ----------
+   The same markup as the desktop, restyled: one column at the 16 px sides (≤900 above), cover → glance → body 48 apart,
+   sections 72, blocks 48. The card rows (research insights, task cards, competitors) swipe sideways (ArrivalRow.css),
+   the board strip is 200 tall (CompetitorAnalysis.css), the cover's thread and laptop are laid out for the phone
+   (ChatCover.css). The type steps down with the case scale above */
+@media (max-width:768px){
+  .page[data-view="case"]{--cs-main-top:24px;--cs-part-gap:48px;--cs-content-gap:72px;--cs-section-gap:48px;
+    --cs-grid-gap:16px;--cs-intro-gap:24px}
+  .case-hero{aspect-ratio:auto;height:300px;border-radius:20px}
+  /* the intro: the title, the summary, then Tools | Timeline over Team | Role */
+  .cs-about h2{margin-bottom:8px;font:600 24px/1.25 var(--font-text)}
+  .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+  /* key numbers: 2 × 2, the number 24 px (the case scale), its label Medium 14 */
+  .cs-numbers{gap:16px}
+  .cs-number dt{font:500 14px/normal var(--font-text);color:var(--c-body)}
+  /* the glance plays as one: everything fades up together (no sideways swipe, no stagger) */
+  .cs-glance.is-armed :is(.cs-card,.cs-number){transform:translate3d(0,24px,0);transition-delay:0s}
+  /* section headings: the number, 12 px, the label over the title */
+  .cs-head{gap:12px}
+  .cs-screens{height:173px}
+  /* the side menu becomes a tab bar stuck right under the page header (--head-h: its measured height, shell.js), from
+     the end of the intro to the end of the case: a full-width white 48 px bar, a hairline under it, the four items in
+     one row spread evenly (auto margins: if they ever don't fit, the row scrolls sideways instead). Anything else that
+     sticks, and a section scrolled to from the menu, sits below it: --case-sticky-gap = the bar + 16 px */
+  .cs{--cs-tabbar-h:48px;--case-sticky-gap:calc(var(--cs-tabbar-h) + 16px)}
+  .cs-menu{box-sizing:border-box;top:var(--head-h);z-index:49;height:var(--cs-tabbar-h);align-items:center;gap:4px;
+    margin-inline:-16px;padding:0 16px;border-bottom:1px solid #ECEAF3;background:#FFFFFF}
+  .cs-menu a{height:auto;margin-inline:auto;padding:6px 12px;border:0;border-radius:8px;white-space:nowrap;
+    font:500 14px/normal var(--font-text);color:var(--c-body)}
+  .cs-menu a[aria-current]{background:#F1F1F3;font-weight:600;color:var(--c-ink)}
+  .cs-section{scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
+}
 
 /* ---------- About (Figma 1044:179) ----------
    The page is now just the carousel (below), starting --content-top below the sticky header like Work and Playground.
