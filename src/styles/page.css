@@ -661,6 +661,10 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .pg-tile{position:relative;margin:0;border-radius:16px;overflow:hidden}
 .pg-media{display:block;width:100%;height:auto;background:var(--ph)}
 /* no media: the light-blue placeholder with a dashed border inside and a centred label */
+.pg-slides{position:relative;overflow:hidden;isolation:isolate}   /* a slideshow: every image stacked in the card's shape; .is-on ones show, .is-top fades in over the rest */
+.pg-slide{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .6s ease}
+.pg-slide.is-on{opacity:1}
+.pg-slide.is-top{z-index:1}
 .pg-ph{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px dashed rgba(31,90,142,.4);background:#DDE5EE}
 .pg-ph-label{font:var(--type-small);color:var(--brand-blue)}
 /* the gradient runs to .65; at rest it shows at .85 of that (= .55), on hover in full */
@@ -678,7 +682,7 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 /* reduced motion: no movement anywhere; cards only fade in (200ms); filters swap at once */
 @media (prefers-reduced-motion: reduce){
   .pg-bar{animation:none}
-  .pg-grid,.pg-cell,.pg-scrim,.pg-text{transition:none}
+  .pg-grid,.pg-cell,.pg-scrim,.pg-text,.pg-slide{transition:none}
   .pg-tile:hover .pg-text{transform:none}
   .pg-reveal{transform:none;transition:opacity .2s ease}
 }

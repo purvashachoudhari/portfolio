@@ -7,6 +7,9 @@
      description  one line under the title ("" for none)
      media        the file in public/ (.mp4 / .webm plays as a muted looping video; anything else shows as an image)
      poster       a video's still, same shape as the video, shown until it plays ("" for images)
+     images       (instead of media) a list of image files that play one after the other inside the card: each shows for 2.5s,
+                  then crossfades to the next (0.6s), looping, only while on screen; the first one alone with reduced motion.
+                  All of them must share one shape (width/height below)
      width/height the file's real pixel size: the card takes exactly this shape, and its space is held before it loads
    Sources live in media-src/playground/ (not committed); the web copies are in public/assets/playground/<section>/. */
 export const PLAYGROUND_PAGE = { title: "Playground" };
@@ -27,5 +30,6 @@ export const PLAYGROUND = [
   { category: "ar", title: "Music AR", description: "", media: `${AR}/music-ar.mp4`, poster: `${AR}/music-ar.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Shaam shaandar", description: "", media: `${AR}/shaam-shaandar.mp4`, poster: `${AR}/shaam-shaandar.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg`, width: 608, height: 1080 },
-  { category: "diary", title: "Rass mandal", description: "", media: `${DIARY}/rass-mandal.mp4`, poster: `${DIARY}/rass-mandal.jpg`, width: 1080, height: 616 }
+  { category: "diary", title: "Rass mandal", description: "", media: `${DIARY}/rass-mandal.mp4`, poster: `${DIARY}/rass-mandal.jpg`, width: 1080, height: 616 },
+  { category: "designs", title: "Stericleanze", description: "", images: [1, 2, 3, 4, 5, 6, 7].map((n) => `${DESIGNS}/stericleanze/0${n}.webp`), width: 450, height: 496 }
 ];

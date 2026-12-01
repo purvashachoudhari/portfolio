@@ -10,7 +10,7 @@ import { esc } from "../html.js";
    Content: src/content/playground.js. Styles: .pg in src/styles/page.css */
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
-const GAP = 16, OUT_MS = 250, STAGGER = 70, FIRST_DELAY = 150;
+const GAP = 16, OUT_MS = 250, HOLD_MS = 2500, FADE_MS = 600, STAGGER = 70, FIRST_DELAY = 150;
 const colsFor = () => (matchMedia("(min-width: 1200px)").matches ? 4 : matchMedia("(min-width: 900px)").matches ? 3 : matchMedia("(min-width: 600px)").matches ? 2 : 1);
 const count = (n) => `${n} ${n === 1 ? "project" : "projects"}`;
 const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src || "");
@@ -20,6 +20,11 @@ const TABS = Object.entries(CATEGORIES).filter(([k]) => PLAYGROUND.some((p) => p
 
 function mediaHTML(p) {
   const shape = `style="aspect-ratio:${+p.width || 4} / ${+p.height || 3}"`;
+  const imgs = Array.isArray(p.images) ? p.images.filter(has) : [];
+  if (imgs.length > 1)                                             /* a slideshow: only the first loads up front; the rest load one ahead of their turn */
+    return `<span class="pg-media pg-slides" ${shape} role="img" aria-label="${esc(p.title)}">${imgs.map((src, n) =>
+      `<img class="pg-slide${n ? "" : " is-on"}" ${n ? `data-src="${esc(src)}"` : `src="${esc(src)}" loading="lazy"`} alt="" width="${+p.width || ""}" height="${+p.height || ""}" decoding="async">`).join("")}</span>`;
+  if (imgs.length) p = { ...p, media: imgs[0] };
   if (!has(p.media)) return `<span class="pg-media pg-ph" ${shape}><span class="pg-ph-label">Image / video</span></span>`;
   if (isVideo(p.media))
     return `<video class="pg-media" ${shape} src="${esc(p.media)}"${has(p.poster) ? ` poster="${esc(p.poster)}"` : ""} width="${+p.width || ""}" height="${+p.height || ""}" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
@@ -128,13 +133,41 @@ function mount(page) {
   }), { threshold: 0.25 });
   vids.forEach((v) => playIO.observe(v));
 
+  /* ---------- slideshows (items with an "images" list): hold 2.5s, crossfade 0.6s, loop; only while on screen, never with reduced motion.
+     The next image is loaded and decoded while the current one shows; if it isn't ready on time, the switch waits for it ---------- */
+  const shows = [...grid.querySelectorAll(".pg-slides")].map((el) => ({ el, slides: [...el.querySelectorAll(".pg-slide")], i: 0, t: 0, on: false, gen: 0 }));
+  const load = (img) => {
+    if (!img.dataset.src) return img.complete ? Promise.resolve() : img.decode().catch(() => {});
+    img.src = img.dataset.src; img.removeAttribute("data-src");
+    return img.decode().catch(() => {});
+  };
+  const next = (s) => {
+    const cur = s.slides[s.i], j = (s.i + 1) % s.slides.length, nxt = s.slides[j], gen = s.gen;
+    load(nxt).then(() => {
+      if (!s.on || gen !== s.gen) return;                          // paused (or paused and resumed) while it loaded
+      s.slides.forEach((im) => im.classList.remove("is-top"));
+      nxt.classList.add("is-on", "is-top");                       // the new one fades in on top of the old, which stays fully shown underneath
+      later(() => { if (s.slides[s.i] !== cur) cur.classList.remove("is-on"); }, FADE_MS);
+      s.i = j;
+      load(s.slides[(j + 1) % s.slides.length]);
+      s.t = setTimeout(() => next(s), FADE_MS + HOLD_MS);
+    });
+  };
+  const play = (s) => { if (s.on || RM.matches) return; s.on = true; s.gen++; load(s.slides[(s.i + 1) % s.slides.length]); s.t = setTimeout(() => next(s), HOLD_MS); };
+  const stop = (s) => { s.on = false; s.gen++; clearTimeout(s.t); };
+  const showIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const s = shows.find((x) => x.el === e.target);
+    if (e.isIntersecting && !e.target.closest(".pg-cell").hidden) play(s); else stop(s);
+  }), { threshold: 0.25 });
+  shows.forEach((s) => showIO.observe(s.el));
+
   const ro = new ResizeObserver(() => layout(false));
   ro.observe(grid);
   apply(fromHash(), false);
   layout(false);
 
   return () => {
-    reveal.disconnect(); playIO.disconnect(); ro.disconnect();
+    reveal.disconnect(); playIO.disconnect(); showIO.disconnect(); shows.forEach(stop); ro.disconnect();
     window.removeEventListener("hashchange", onHash);
     timers.forEach(clearTimeout); timers.clear();
     vids.forEach((v) => v.pause());
