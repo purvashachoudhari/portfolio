@@ -1,5 +1,6 @@
 import { esc } from "../../ui/html.js";
 import { chatBubbles, chatThread } from "./ChatBubbles.js";
+import { coverLoop } from "./coverLoop.js";
 import "./ChatCover.css";
 
 /* ChatCover: Mera's cover (Figma "cover", 3261:14631): the laptop on the tint with the chat thread above it
@@ -21,22 +22,10 @@ export const chatCover = (h, mode, attrs = "") => {
   </div>`;
 };
 
-const pointer = matchMedia("(hover: hover) and (pointer: fine)");   // a mouse or trackpad: the card plays on hover
-
-function playCover(root) {
-  const thread = chatThread(root.querySelector(".chat"));
-  if (root.classList.contains("chat-cover--hero")) { thread.loop(); return thread.stop; }
-  /* the whole card (its link) is the hover / focus target. The check is made on each hover, so it follows a change of
-     device (a tablet gaining a trackpad) */
-  const target = root.closest("a") || root;
-  const on = (e) => { if (pointer.matches || e.type === "focusin") thread.loop(); }, off = () => thread.idle();
-  const pairs = [["pointerenter", on], ["pointerleave", off], ["focusin", on], ["focusout", off]];
-  pairs.forEach(([n, f]) => target.addEventListener(n, f));
-  return () => { thread.stop(); pairs.forEach(([n, f]) => target.removeEventListener(n, f)); };
-}
-
-/* starts every chat cover in a page (the case cover, the Work card); returns the cleanup */
+/* starts every chat cover in a page (the case cover, the Work card) on the shared controller (coverLoop.js); returns
+   the cleanup */
 export function initChatCovers(page) {
-  const stops = [...page.querySelectorAll(".chat-cover")].map(playCover);
+  const stops = [...page.querySelectorAll(".chat-cover")].map((root) =>
+    coverLoop(root, chatThread(root.querySelector(".chat")), { hero: root.classList.contains("chat-cover--hero") }));
   return () => stops.forEach((f) => f());
 }

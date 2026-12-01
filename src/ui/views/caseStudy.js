@@ -1,19 +1,18 @@
 import { esc } from "../html.js";
 import { initSlots } from "../case/parts.js";
 import { caseIntro, caseStats, playStats } from "../case/intro.js";
-import { caseOpener, playOpener } from "../case/opener.js";
 import { caseMenu, spyMenu } from "../case/menu.js";
 import { caseSection } from "../case/blocks.js";
 import { initTabs } from "../case/tabs.js";
 import { initEtcCovers } from "../../components/case/EtcCover.js";
 import { initChatCovers } from "../../components/case/ChatCover.js";
+import { initNotifyCovers } from "../../components/case/NotifyCover.js";
 import { comingSoon } from "../../components/case/ComingSoon.js";
 import { initArrivalRows } from "../../components/case/ArrivalRow.js";
 import { initCaseMedia } from "../../components/case/CaseMedia.js";
 
 /* /work/<slug>: the case study template (Figma "Case Study — Mera Monitor", 3133:12546). It only renders the case's data
-   (src/content/cases/<case>.js) with the shared parts in src/ui/case/: the cover + about/meta, an optional opener (the
-   app cards), at a glance + key numbers, then a sticky side menu beside the Situation / Task / Action / Result
+   (src/content/cases/<case>.js) with the shared parts in src/ui/case/: the cover + about/meta, at a glance + key numbers, then a sticky side menu beside the Situation / Task / Action / Result
    sections. Colours come from the case's theme ([data-case="<theme>"]). A case with comingSoon: true shows only its
    cover, then the "Coming soon" block. */
 
@@ -22,13 +21,12 @@ function mount(page, scroller) {
   const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
   if (theme) shell.dataset.case = theme;
   initSlots(page);
-  const stops = [spyMenu(page, scroller), playStats(page, scroller), playOpener(page, scroller), initTabs(page), initEtcCovers(page, scroller), initChatCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
+  const stops = [spyMenu(page, scroller), playStats(page, scroller), initTabs(page), initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
   return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 
-/* everything under the cover: the opener, at a glance + key numbers, then the side menu beside the sections */
-const caseBody = (c, L) => `${c.opener ? caseOpener(c.opener) : ""}
-  ${caseStats(c, L)}
+/* everything under the cover: at a glance + key numbers, then the side menu beside the sections */
+const caseBody = (c, L) => `${caseStats(c, L)}
   <div class="cs-body">
     ${caseMenu(c, L)}
     <div class="cs-content">${c.sections.map((s, i) => caseSection(s, L, i + 1)).join("")}</div>

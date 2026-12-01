@@ -2,12 +2,13 @@ import { esc, media } from "../html.js";
 import { label } from "./parts.js";
 import { etcCover } from "../../components/case/EtcCover.js";
 import { chatCover } from "../../components/case/ChatCover.js";
+import { notifyCover } from "../../components/case/NotifyCover.js";
 import { reduce } from "../../motion.js";
 
-/* CaseIntro: the cover (the Work card's banner; or the cover component the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is), then the about +
+/* CaseIntro: the cover (the Work card's banner; or the cover component the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is, Dining's notification cover when hero.notify is), then the about +
    meta columns */
 export const caseIntro = (c) => `<section class="cs-intro" aria-label="Overview">
-    ${c.hero.video ? etcCover(c.hero, "hero") : c.hero.chat ? chatCover(c.hero, "hero") : media(c.hero, "case-hero")}
+    ${c.hero.video ? etcCover(c.hero, "hero") : c.hero.chat ? chatCover(c.hero, "hero") : c.hero.notify ? notifyCover(c.hero, "hero") : media(c.hero, "case-hero")}
     <div class="cs-meta">
       <div class="cs-about"><h2>${esc(c.about.title)}</h2><p>${esc(c.about.text)}</p></div>
       ${c.meta.map((m) => `<div class="cs-meta-item"><h3>${esc(m.label)}</h3><ul class="cs-meta-list">${m.value.map((v) => `<li>${esc(v)}</li>`).join("")}</ul></div>`).join("")}

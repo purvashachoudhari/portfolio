@@ -327,15 +327,14 @@
 .cs-palette-neutrals li.is-dark{color:var(--c-card)}
 .cs-palette-gradient{height:28px;border-radius:8px;background:linear-gradient(90deg,var(--g1),var(--g2))}
 
-/* the opener (src/ui/case/opener.js): two app cards. Static (also reduced motion): side by side with the beat between,
-   as in Figma. Live (.is-live): one card at a time in one spot, flipping on the Y axis from the first to the second */
-.cs-opener{display:flex;flex-direction:column;align-items:center;gap:16px}
-.cs-opener-stage{position:relative;display:flex;align-items:center;justify-content:center;gap:28px}
-.cs-opener-faces{display:contents}
-.cs-date--first{order:1} .cs-opener-later{order:2} .cs-date--second{order:3}
-.cs-opener-typing,.cs-opener-burst,.cs-opener-replay{display:none}
-.cs-date{box-sizing:border-box;width:270px;display:flex;flex-direction:column;overflow:hidden;
+/* the opener (src/ui/case/opener.js): Dining's food dating app, inside its cover (NotifyCover.css). One card at a time in
+   one spot, flipping on the Y axis from the first to the second; the typing dots and "2 minutes later…" under it */
+.cs-opener{position:relative;display:grid;justify-items:center;gap:12px;perspective:1200px}
+.cs-opener-faces{display:grid;grid-row:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
+.cs-opener.is-reset .cs-opener-faces{transition:none}
+.cs-date{box-sizing:border-box;width:270px;display:flex;flex-direction:column;overflow:hidden;grid-area:1 / 1;-webkit-backface-visibility:hidden;backface-visibility:hidden;
   border:1px solid var(--c-line,var(--c-tint));border-radius:28px;background:var(--c-card)}
+.cs-date--second{transform:rotateY(180deg)}
 .cs-date-avatars{display:flex;justify-content:center;padding:28px 0;
   background:linear-gradient(color-mix(in srgb,var(--c-lime) 55%,var(--c-card)),var(--c-tint))}
 .cs-date--second .cs-date-avatars{background:color-mix(in srgb,var(--c-body) 10%,var(--c-card))}
@@ -354,36 +353,23 @@
 .cs-date-btn--dark{background:var(--c-ink);color:var(--c-card)}
 .cs-date-btn--outline{padding:11px;border:1px solid var(--c-line,var(--c-tint))}
 .cs-date-btn--lime{background:var(--c-lime)}
-.cs-opener-later{display:flex;flex-direction:column;align-items:center;gap:6px;white-space:nowrap;font:var(--cs-type-caption);color:var(--c-body)}
-.cs-opener-arrow{font:var(--cs-type-feature)}
-
-.cs-opener.is-live .cs-opener-stage{display:grid;justify-items:center;gap:12px;perspective:1200px;cursor:pointer}
-.cs-opener.is-live .cs-opener-faces{display:grid;grid-row:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.3,1)}
-.cs-opener.is-reset .cs-opener-faces{transition:none}
-.cs-opener.is-live .cs-date{grid-area:1 / 1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.cs-opener.is-live .cs-date--second{transform:rotateY(180deg)}
-.cs-opener.is-live:not(.is-in) .cs-opener-faces{opacity:0}
-.cs-opener.is-live .cs-opener-typing{grid-row:2;display:flex;align-items:center;justify-content:center;gap:4px;width:56px;height:28px;
+.cs-opener:not(.is-in) .cs-opener-faces{opacity:0}
+.cs-opener-typing{grid-row:2;display:flex;align-items:center;justify-content:center;gap:4px;width:56px;height:28px;
   border-radius:99px;background:var(--c-tint);opacity:0;transition:opacity .2s}
 .cs-opener-typing i{width:6px;height:6px;border-radius:50%;background:var(--c-body);animation:cs-bounce 1s ease-in-out infinite}
 .cs-opener-typing i:nth-child(2){animation-delay:.15s} .cs-opener-typing i:nth-child(3){animation-delay:.3s}
-.cs-opener.is-live .cs-opener-later{grid-row:3;opacity:0;transition:opacity .3s}
-.cs-opener.is-live .cs-opener-arrow{display:none}
+.cs-opener-later{grid-row:3;white-space:nowrap;font:var(--cs-type-caption);color:var(--c-body);opacity:0;transition:opacity .3s}
 .cs-opener.is-typing .cs-opener-typing,.cs-opener.is-typing .cs-opener-later,.cs-opener.is-flipped .cs-opener-later{opacity:1}
 .cs-opener.is-in .cs-date--first{animation:cs-spring .6s cubic-bezier(.34,1.56,.64,1) both}
 .cs-opener.is-flipped .cs-opener-faces{transform:rotateY(180deg)}
 .cs-opener.is-flipped .cs-date--second .cs-date-avatar--food{animation:cs-leave .5s ease-out .55s both}
 .cs-opener.is-flipped .cs-date--second .cs-date-emoji{animation:cs-drop .5s cubic-bezier(.34,1.56,.64,1) .8s both}
 .cs-opener.is-flipped .cs-date-btn--lime{animation:cs-wiggle .5s ease-in-out 1.2s both}
-.cs-opener.is-live .cs-opener-burst{display:block;position:absolute;top:70px;left:50%;width:0;height:0;pointer-events:none;z-index:2}
+.cs-opener-burst{position:absolute;top:70px;left:50%;width:0;height:0;pointer-events:none;z-index:2}
 .cs-burst-bit,.cs-burst-heart{position:absolute;font-style:normal;animation:cs-burst 1s ease-out var(--delay) both}
 .cs-burst-bit{width:8px;height:12px;border-radius:2px;background:var(--c-lime)}
 .cs-burst-bit--acc{background:var(--c-acc)}
 .cs-burst-heart{font:400 18px/1 var(--font-text)}   /* an emoji: an icon size */
-.cs-opener.is-live .cs-opener-replay{display:inline-flex;padding:6px 12px;border:1px solid var(--c-line,var(--c-tint));border-radius:99px;
-  background:var(--c-card);cursor:pointer;font:var(--cs-type-caption);color:var(--c-body);opacity:0;transition:opacity .3s}
-.cs-opener.is-done .cs-opener-replay,.cs-opener-replay:focus-visible{opacity:1}
-.cs-opener-replay:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
 @keyframes cs-spring{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}80%{transform:scale(.98)}100%{opacity:1;transform:none}}
 @keyframes cs-leave{from{opacity:1;transform:translateX(-12px)}to{opacity:.5;transform:none}}
 @keyframes cs-drop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
@@ -416,8 +402,6 @@
   .cs-phones{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
   .cs-palette{min-height:0;padding:20px}
   .cs-palette-neutrals{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .cs-opener-stage{flex-direction:column;gap:16px}
-  .cs-opener-arrow{transform:rotate(90deg)}
 }
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:767px){ .cs-screens{height:200px} }

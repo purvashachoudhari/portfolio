@@ -3,7 +3,9 @@
    same template as Mera Monitor: see src/content/cases/mera.js for the fields every case shares).
 
    theme:  "dining" — src/styles/cases/dining.css: the app's greens on a white page. bg repeats its --c-bg.
-   opener: the "food dating app" cards (src/ui/case/opener.js), in place of a chat banner.
+   hero:   the notification cover (src/components/case/NotifyCover.js): the exported cover frame (the phones on the
+           tint) and notify, the "food dating app" cards (src/ui/case/opener.js) the bell opens into. The Work card
+           shows the same cover (src/ui/views/work.js).
    Kinds used here beyond Mera's:
      text       { text }                                   a lead paragraph on its own
      counts     { image, items: [{ label, value }] }       a photo strip, then a name + count per column
@@ -18,8 +20,7 @@
                                                             here to switch it on.
      testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
      cards      size: "lg"                                 the bigger labelled cards
-   Images: public/assets/cases/dining/ (webp, 2× the size they show at). The cover is the Work banner
-   (public/assets/banners/dining-banner.webp). wireframes.webp isn't there yet: drop it in and it replaces the slot. */
+   Images: public/assets/cases/dining/ (webp, 2× the size they show at). wireframes.webp isn't there yet: drop it in and it replaces the slot. */
 const IMG = "/assets/cases/dining";
 const phone = (file, title, text) => ({ image: { image: `${IMG}/${file}.webp`, alt: `Phone screen: ${title}`, width: 431, height: 900 }, title, text });
 
@@ -28,8 +29,16 @@ export default {
   theme: "dining",
   bg: "#FFFFFF",
   title: "Dining at Karnavati",
-  /* the same banner as its Work card (src/content/work.js) */
-  hero: { image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", width: 2400, height: 1350, eager: true },
+  /* the notification cover, also on its Work card */
+  hero: { image: `${IMG}/cover-phones.png`, alt: "Karnavati campus dining ordering app on two phones", width: 1440, height: 900,
+    notify: {
+      label: "Two phones with the dining app and a notification bell that opens into a food dating app: “It's a match!” with Aloo Paratha, then, two minutes later, Aloo Paratha has left the chat because it sold out.",
+      first: { you: "🙋‍♀️", food: "🫓", title: "It's a match!", emoji: "💚", text: "You and Aloo Paratha both like each other.",
+        buttons: [{ label: "Send a message", style: "dark" }, { label: "Keep swiping", style: "outline" }] },
+      later: "2 minutes later…",
+      second: { you: "🙋‍♀️", food: "🫓", title: "Aloo Paratha has left the chat", emoji: "💔", text: "Reason: sold out at 12:52 pm.",
+        buttons: [{ label: "Try Gobhi Paratha?", style: "lime" }] }
+    } },
   about: {
     title: "Pre-ordering for campus dining",
     text: "Academic project at Karnavati University. Our team added pre-ordering, a token pickup system and live food availability to the university app, so students could skip the food court queue."
@@ -40,16 +49,6 @@ export default {
     { label: "Team", value: ["Project manager", "UX designer", "Visual designer", "Development lead"] },
     { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"] }
   ],
-
-  opener: {
-    label: "A food dating app: “It's a match!” with Aloo Paratha, then, two minutes later, Aloo Paratha has left the chat because it sold out.",
-    first: { you: "🙋‍♀️", food: "🫓", title: "It's a match!", emoji: "💚", text: "You and Aloo Paratha both like each other.",
-      buttons: [{ label: "Send a message", style: "dark" }, { label: "Keep swiping", style: "outline" }] },
-    later: "2 minutes later…",
-    second: { you: "🙋‍♀️", food: "🫓", title: "Aloo Paratha has left the chat", emoji: "💔", text: "Reason: sold out at 12:52 pm.",
-      buttons: [{ label: "Try Gobhi Paratha?", style: "lime" }] },
-    replay: "Replay ↻"
-  },
 
   glance: [
     { label: "The problem", text: "Long queues, mixed-up orders and sold-out items made the campus food court frustrating for students who were short on time." },
