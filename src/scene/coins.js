@@ -9,12 +9,14 @@ import { reduce } from "../motion.js";
 import { introActive } from "../runner/camera.js";
 import { coinCollected, lapStarted } from "../ui/coinMessage.js";
 
-/* COINS: a trio of gold coins in the runner's lane on the run-up to every station (layout: src/content/coins.js),
-   loaded by src/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows):
-   `perStation` coins `spacing` m apart, the last `before` m short of the station's flag.
+/* COINS: three gold coins in the runner's lane on every station's stretch (layout: src/content/coins.js), loaded by
+   src/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows): the stretch
+   runs from the previous station's flag to this one's; past `clearAfter` m after the one and short of `clearBefore` m
+   before the other, the coins are spread evenly (3 coins: at 25%, 50% and 75% of what's left).
    The coin (built once, shared): a lathe-turned disc with a raised rim and a recessed face, a small raised star on
    both faces, gold with a darker rim (two material groups), metal lit by a small room reflection made once (the scene
-   has no environment map of its own), and a faint additive glow behind it. No shadows.
+   has no environment map of its own, kept low so the gold never washes out to white or sky), a low warm emissive so it
+   stays gold in shade, and a faint warm glow behind it. No shadows.
    Arrival: none show (or can be collected) while the intro camera flies in (camera.js introActive, the same state that
    hands scroll to the runner); once it has landed they pop in as a wave along the track ahead of her, nearest first.
    Idle: a turn every TURN_S and a small bob, each coin on its own random phase, set every frame from the island loop
@@ -27,10 +29,14 @@ const POP_MS = 350, POP_UP = 0.5, POP_SCALE = 0.3, POP_SPIN = 3;
 const APPEAR_MS = 250, STAGGER_MS = 40, WAVE_M = 45, FADE_MS = 300;
 const SPARKS = 7, SPARK_MS = 450;
 
-/* ---------- the trios: by track distance, from each station's flag back ---------- */
-const { perStation, spacing, before, height: Y } = COIN_LAYOUT;
-const slots = stations.flatMap((st) => Array.from({ length: perStation }, (_, i) =>
-  ((st.s - before - (perStation - 1 - i) * spacing) % L + L) % L));
+/* ---------- the stretches: by track distance, each from the previous flag to this one ---------- */
+const { perStation, clearAfter, clearBefore, height: Y } = COIN_LAYOUT;
+const lapPos = (s) => ((s % L) + L) % L;
+const slots = stations.flatMap((st, k) => {
+  const prev = stations[(k - 1 + stations.length) % stations.length].s;
+  const from = prev + clearAfter, usable = lapPos(st.s - prev) - clearAfter - clearBefore;
+  return Array.from({ length: perStation }, (_, i) => lapPos(from + (usable * (i + 1)) / (perStation + 1)));
+});
 
 /* ---------- the coin, built once ---------- */
 /* half-profiles (radius, height), turned round the y axis: the face dips inside a raised rim with bevelled edges */
@@ -53,18 +59,18 @@ const geo = mergeGeometries([mergeGeometries([faceGeo, starTop, starBottom]), ri
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 pmrem.dispose();
-const gold = (color) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: 0.25, envMap, envMapIntensity: 1.1, emissive: "#5A3A00", emissiveIntensity: 0.35 });
-const MATS = [gold("#F2B035"), gold("#B9770E")];
+const gold = (color) => new THREE.MeshStandardMaterial({ color, metalness: 0.9, roughness: 0.3, envMap, envMapIntensity: 0.55, emissive: "#6B4300", emissiveIntensity: 0.3 });
+const MATS = [gold("#F5B82E"), gold("#C88A12")];   // the faces warm gold, the rim a deeper gold (not brown)
 
 /* the glow: a soft additive dot behind each coin */
 const glowTex = (() => {
   const c = document.createElement("canvas"); c.width = c.height = 64;
   const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, "rgba(255,224,130,1)"); r.addColorStop(1, "rgba(255,224,130,0)");
+  r.addColorStop(0, "rgba(255,211,107,1)"); r.addColorStop(1, "rgba(255,211,107,0)");
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 })();
-const glowMat = new THREE.SpriteMaterial({ map: glowTex, color: "#FFC94D", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
+const glowMat = new THREE.SpriteMaterial({ map: glowTex, color: "#FFD36B", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
 
 const coins = slots.map((s) => {
   const q = at(s), group = new THREE.Group(), mesh = new THREE.Mesh(geo, MATS), glow = new THREE.Sprite(glowMat);
