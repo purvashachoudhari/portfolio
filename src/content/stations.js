@@ -13,7 +13,7 @@ export const STATIONS = [
   {
     key: "work", km: 2, label: "Work", color: "#FF6B57", style: "standee",
     rows: [
-      { value: "10x", label: "active users" },
+      { value: "3.9K", label: "active users" },
       { value: "150M+", label: "views worldwide" },
       { value: "−15%", label: "dead clicks" },
       { value: "93.6%", label: "task success" }

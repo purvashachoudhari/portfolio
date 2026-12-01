@@ -4,7 +4,7 @@
    width grows leftwards. Hidden until the intro camera has landed, then always on; a new line crossfades in while the pill bumps (1 → 1.04 → 1, 200 ms)
    and its width eases to fit (the script sets it). Off on inner pages and during the intro, like the race stats */
 .run-comment{position:fixed;z-index:1;right:var(--comment-right,var(--edge));bottom:var(--comment-bottom,calc(84px + env(safe-area-inset-bottom)));box-sizing:border-box;
-  margin:0;max-width:360px;padding:8px 14px;border-radius:999px;overflow:hidden;pointer-events:none;white-space:nowrap;
+  margin:0;max-width:360px;padding:var(--comment-pad-y) 14px;border-radius:999px;overflow:hidden;pointer-events:none;white-space:nowrap;
   font:var(--type-comment);color:#FFFFFF;opacity:0;transition:opacity .3s ease,width .25s cubic-bezier(.22,1,.36,1)}
 .run-comment.is-on{opacity:1}
 .run-comment.is-bump{animation:run-comment-bump .2s ease-out}
