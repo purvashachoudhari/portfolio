@@ -73,19 +73,19 @@ export const ACHIEVEMENTS = {
 const AM = "/assets/about-me", BM = `${AM}/body-movement`, FD = `${AM}/food`;
 /* Keep titles under ~30 characters and notes under ~70 so they stay on one line. */
 export const CAROUSEL = [
-  { type: "image", src: `${AM}/me-landscape.jpg`, title: "Hi, I'm Purvasha", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.", alt: "Purvasha",
+  { type: "image", src: `${AM}/me-landscape.jpg`, title: "Hi, I'm Purvasha", note: "Product designer and MS HCI student at the University of Michigan.", alt: "Purvasha",
     phoneMedia: { src: `${AM}/image-1-phone.jpg` } },
-  { type: "bento", items: ACHIEVEMENTS, title: "8 hackathons, and counting", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+  { type: "bento", items: ACHIEVEMENTS, title: "8 hackathons, and counting", note: "A few laps I'm proud of.",
     phoneLayout: "portrait" },
-  { type: "wall", poster: `${AM}/video-wall.jpg`, title: "I love what I do", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+  { type: "wall", poster: `${AM}/video-wall.jpg`, title: "Catch me yapping at events", note: "15+ events hosted, 60+ students trained.",
     label: "Four clips from my week: running, nature, community and making things by hand",
     videos: [1, 2, 3, 4].map((n) => ({ src: `${AM}/video-${n}.mp4`, poster: `${AM}/video-${n}.jpg` })),
     phoneLayout: '"v1 v2" "v3 v4"', phoneMedia: { poster: `${AM}/video-wall-phone.jpg` } },
-  { type: "wall", poster: `${BM}/poster.jpg`, title: "Body movement keeps me going", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.",
+  { type: "wall", poster: `${BM}/poster.jpg`, title: "Happiest when I'm moving", note: "Running, cycling, dancing. 10× happier outside.",
     label: "Three clips of me moving: running, dancing on stage and cycling",
     videos: [1, 2, 3].map((n) => ({ src: `${BM}/video-${n}.mp4`, poster: `${BM}/video-${n}.jpg` })),   // video-1.mp4 is already cut to start at 0:02
     phoneLayout: '"v1 v3" "v2 v2"', phoneMedia: { poster: `${BM}/poster-phone.jpg` } },
-  { type: "plates", title: "Plating is UX too", note: "Lorem ipsum dolor sit amet, consectetur adipiscing.", label: "Dishes I plated",
+  { type: "plates", title: "I live for food", note: "I love to plate my food aesthetically. That's UX too.", label: "Dishes I plated",
     /* three scrolling rows (Figma 3122:12404), each a different order of the 11 photos (600×600 crops; originals in
        media-src/about-me/food/). Row 1 and 3 run right to left, row 2 left to right; dur = seconds per loop */
     rows: [
