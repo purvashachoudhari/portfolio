@@ -5,6 +5,8 @@ dist/
 
 # source originals: kept locally, never committed
 media-src/
+# the Playground originals (Augmented reality / Build diary / Designs); the web copies are in public/assets/playground/
+media-src/playground/
 # local notes, references and parked assets: kept on disk, never pushed
 marine-drive-update.md
 references/

@@ -1,28 +1,25 @@
 /* /playground — the gallery (src/ui/views/playground.js). Edit freely.
-   Each item: title; category (one of the CATEGORIES keys); ratio = the tile's width:height ("3:4", "9:16", …);
-   media (optional) = { type: "image" | "video", src, poster (videos, optional), alt (images) }, files in public/;
-   href (optional) = where a click goes. Without media the tile shows the light-blue "Image / video" placeholder. */
+   SECTIONS: the section headings, in page order. A section with no items is hidden, so it appears once it has one.
+   PLAYGROUND: one entry per card, shown in this order inside its section:
+     section      one of SECTIONS (exactly as written there)
+     title        the card's title
+     description  one line under the title ("" for none)
+     media        the file in public/ (.mp4 / .webm plays as a muted looping video; anything else shows as an image)
+     poster       a video's still, shown until it plays ("" for images)
+   Sources live in media-src/playground/ (not committed); the web copies are in public/assets/playground/<section>/. */
 export const PLAYGROUND_PAGE = { title: "Playground" };
 
-/* the filter buttons, in order after "All": key → button label, and the short tag shown on the tiles */
-export const CATEGORIES = {
-  ar: { label: "Augmented Reality", tag: "AR" },
-  diary: { label: "Build Diary", tag: "Build Diary" },
-  designs: { label: "Designs", tag: "Designs" }
-};
+export const SECTIONS = ["Augmented Reality", "Build Diary", "Designs"];
 
-/* the 12 sample tiles from the Figma, in reading order */
+const AR = "/assets/playground/augmented-reality", DIARY = "/assets/playground/build-diary";
+
 export const PLAYGROUND = [
-  { title: "Winner Takes All", category: "ar", ratio: "3:4" },
-  { title: "Raas Mandal", category: "diary", ratio: "9:16" },
-  { title: "Poster series", category: "designs", ratio: "4:5" },
-  { title: "Halloween lens", category: "ar", ratio: "2:3" },
-  { title: "Leaf Pile", category: "diary", ratio: "3:2" },
-  { title: "App concept", category: "designs", ratio: "9:16" },
-  { title: "FarmVille XR", category: "ar", ratio: "4:3" },
-  { title: "Diwali · Build Diary 03", category: "diary", ratio: "3:4" },
-  { title: "Brand identity", category: "designs", ratio: "3:2" },
-  { title: "Web Lens game", category: "ar", ratio: "9:16" },
-  { title: "Grateful letters", category: "diary", ratio: "4:5" },
-  { title: "Arc 90 tracker", category: "designs", ratio: "2:3" }
+  { section: "Augmented Reality", title: "Asset shipped", description: "", media: `${AR}/asset-shipped.mp4`, poster: `${AR}/asset-shipped.jpg` },
+  { section: "Augmented Reality", title: "Figma event", description: "", media: `${AR}/figma-event.mp4`, poster: `${AR}/figma-event.jpg` },
+  { section: "Augmented Reality", title: "Google Dev Fest", description: "", media: `${AR}/google-dev-fest.mp4`, poster: `${AR}/google-dev-fest.jpg` },
+  { section: "Augmented Reality", title: "Halloween game", description: "", media: `${AR}/halloween-game.mp4`, poster: `${AR}/halloween-game.jpg` },
+  { section: "Augmented Reality", title: "Music AR", description: "", media: `${AR}/music-ar.mp4`, poster: `${AR}/music-ar.jpg` },
+  { section: "Augmented Reality", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg` },
+  { section: "Augmented Reality", title: "Shaam shaandar", description: "", media: `${AR}/shaam-shaandar.mp4`, poster: `${AR}/shaam-shaandar.jpg` },
+  { section: "Build Diary", title: "Rass mandal", description: "", media: `${DIARY}/rass-mandal.mp4`, poster: `${DIARY}/rass-mandal.jpg` }
 ];
