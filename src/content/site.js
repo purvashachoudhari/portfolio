@@ -22,11 +22,16 @@ export const NAV = [
   { key: "contact", label: "Contact", icon: "/icons/contact.svg" }
 ];
 
-/* the contact addresses: the one source for the Contact pop-up (below) and the Contact banner's card (src/content/stations.js) */
+/* a value that's been filled in (not empty). Anything left empty here is hidden wherever it would show, and appears on
+   its own once filled */
+export const isSet = (v) => typeof v === "string" && v.trim() !== "";
+
+/* the contact addresses: the one source for the Contact pop-up (below) and the Contact banner's card (src/content/stations.js).
+   Empty = that link is hidden in both. email: "mailto:you@example.com"; instagram: the profile URL */
 export const CONTACT_URLS = {
-  email: "mailto:YOUR_EMAIL",          // TODO: your public email address
+  email: "",
   linkedin: "https://www.linkedin.com/in/purvashachoudhari/",
-  instagram: "INSTAGRAM_URL"           // TODO: your Instagram profile URL
+  instagram: ""
 };
 /* the Contact pop-up's links, in order (src/ui/contact.js). Only the label shows, never the address, followed by the ↗
    arrow (an inline SVG, src/ui/html.js arrowNE). external: opens in a new tab; otherwise (mailto) the mail app.
@@ -35,13 +40,14 @@ export const CONTACT_LINKS = [
   { label: "LinkedIn", href: CONTACT_URLS.linkedin, external: true, ariaLabel: "LinkedIn profile (opens in new tab)" },
   { label: "Instagram", href: CONTACT_URLS.instagram, external: true, ariaLabel: "Instagram profile (opens in new tab)" },
   { label: "Email", href: CONTACT_URLS.email, external: false, ariaLabel: "Email Purvasha" }
-];
+].filter((l) => isSet(l.href));
 /* the Contact pop-up */
 export const CONTACT = { title: "Say hello" };
 
-/* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to Formspree:
-   make a form at formspree.io and replace YOUR_ID with its id. */
-export const FEEDBACK_ENDPOINT = "https://formspree.io/f/YOUR_ID";
+/* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to Formspree: make a
+   form at formspree.io and put its id here. Empty = no Feedback tab (none of its code is loaded) */
+export const FORMSPREE_ID = "";
+export const FEEDBACK_ENDPOINT = isSet(FORMSPREE_ID) ? `https://formspree.io/f/${FORMSPREE_ID.trim()}` : "";
 export const FEEDBACK = {
   tab: "Feedback",
   title: "Help me improve this portfolio",

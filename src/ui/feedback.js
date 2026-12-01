@@ -113,7 +113,6 @@ form.addEventListener("submit", async (e) => {
   busy = true; status.hidden = true;
   send.disabled = true; send.textContent = FEEDBACK.sending;
   try {
-    if (FEEDBACK_ENDPOINT.includes("YOUR_ID")) console.warn("Feedback: set FEEDBACK_ENDPOINT in src/content/site.js to your Formspree form.");
     const res = await fetch(FEEDBACK_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error(`Formspree ${res.status}`);
     form.hidden = true; done.hidden = false;

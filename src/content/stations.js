@@ -1,4 +1,4 @@
-import { CONTACT_URLS, RESUME } from "./site.js";
+import { CONTACT_URLS, RESUME, isSet } from "./site.js";
 
 /* The checkpoints round the island, in course order — edit freely. Card content: Figma "Banner Card" (3219:14413).
    label:  the station name; the banner's vertical word is this in capitals
@@ -54,7 +54,7 @@ export const STATIONS = [
       { value: "Email", label: "Say hello", href: CONTACT_URLS.email, ariaLabel: "Email: say hello" },
       { value: "LinkedIn", label: "Let's connect", href: CONTACT_URLS.linkedin, ariaLabel: "LinkedIn: let's connect (opens in new tab)" },
       { value: "Instagram", label: "Follow along", href: CONTACT_URLS.instagram, ariaLabel: "Instagram: follow along (opens in new tab)" }
-    ],
+    ].filter((r) => !("href" in r) || isSet(r.href)),   // a link left empty in site.js stays hidden
     cta: { label: "Say hi", arrow: "→" }
   }
 ];

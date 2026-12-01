@@ -1,6 +1,7 @@
 /* Story pop-up (landing page, the (i) button bottom left) — edit freely.
    title:      the heading at the top of the pop-up.
-   paragraphs: one string per paragraph; the pop-up scrolls if they don't fit. Placeholder text for now. */
+   paragraphs: one string per paragraph; the pop-up scrolls if they don't fit. Placeholder text for now: while any
+               paragraph is lorem ipsum the (i) button stays hidden (src/ui/story.js), so it appears once they're real. */
 export const STORY = {
   title: "Why a run?",
   paragraphs: [

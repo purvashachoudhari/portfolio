@@ -34,7 +34,7 @@ export default {
     title: "A letter app for heartfelt notes",
     text: "A Thanksgiving letter app for writing and sending heartfelt notes, built with AI for SheBuilds."
   },
-  /* TODO: placeholders; replace with the real details */
+  /* TODO: placeholders; replace with the real details. A value that's empty or says TBD is hidden (src/ui/case/intro.js) */
   meta: [
     { label: "Tools", value: ["Tools TBD"] },
     { label: "Timeline", value: ["Timeline TBD"] },

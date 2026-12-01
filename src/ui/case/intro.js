@@ -8,11 +8,14 @@ import { reduce } from "../../motion.js";
 
 /* CaseIntro: the cover (the Work card's banner; or the cover component the card shares: the ETC video cover when hero.video is set, Mera's chat cover when hero.chat is, Dining's notification cover when hero.notify is, Grateful's wishes cover when hero.cover is), then the about +
    meta columns */
+/* an intro value that's been filled in: not empty, and not a TBD placeholder (a field with none left is hidden) */
+const filled = (v) => typeof v === "string" && v.trim() !== "" && !/\bTBD\b/i.test(v);
+
 export const caseIntro = (c) => `<section class="cs-intro" aria-label="Overview">
     ${c.hero.video ? etcCover(c.hero, "hero") : c.hero.chat ? chatCover(c.hero, "hero") : c.hero.notify ? notifyCover(c.hero, "hero") : c.hero.cover ? gratefulCover(c.hero, "hero") : media(c.hero, "case-hero")}
     <div class="cs-meta">
       <div class="cs-about"><h2>${esc(c.about.title)}</h2><p>${esc(c.about.text)}</p></div>
-      ${c.meta.map((m) => `<div class="cs-meta-item"><h3>${esc(m.label)}</h3><ul class="cs-meta-list">${m.value.map((v) => `<li>${esc(v)}</li>`).join("")}</ul></div>`).join("")}
+      ${c.meta.map((m) => ({ ...m, value: m.value.filter(filled) })).filter((m) => m.value.length).map((m) => `<div class="cs-meta-item"><h3>${esc(m.label)}</h3><ul class="cs-meta-list">${m.value.map((v) => `<li>${esc(v)}</li>`).join("")}</ul></div>`).join("")}
     </div>
   </section>`;
 

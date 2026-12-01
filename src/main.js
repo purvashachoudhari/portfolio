@@ -13,7 +13,9 @@ import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";
 import * as shell from "./ui/shell.js";
 import "./ui/story.js";
-import "./ui/feedback.js";
+import { FEEDBACK_ENDPOINT } from "./content/site.js";
+/* the Feedback tab: only once a Formspree id is set (src/content/site.js) */
+if (FEEDBACK_ENDPOINT) import("./ui/feedback.js").catch((e) => console.error(e));
 
 /* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
    chunk, loaded only on / or when Island is clicked from a page. */
