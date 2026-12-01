@@ -1,73 +1,141 @@
-import { PLAYGROUND_PAGE, SECTIONS, PLAYGROUND } from "../../content/playground.js";
+import { PLAYGROUND_PAGE, CATEGORIES, PLAYGROUND } from "../../content/playground.js";
 import { esc } from "../html.js";
-import { subheading } from "../case/parts.js";
 
-/* /playground: one block per section (SECTIONS order), each the shared Subheading (accent bar + title) over a grid of
-   cards (3 columns on laptops, 2 on tablets, 1 on phones). A section with no items isn't rendered.
-   Videos are muted and loop, show their poster first and play only while on screen; images load lazily.
-   Cards rise in softly as they scroll into view. Content: src/content/playground.js. Styles: .pg in src/styles/page.css */
+/* /playground (Figma "Playground — Gallery grid + filters", 3084:12533): filter pills + a project count, then a masonry
+   grid of cards (3 columns on laptops, 2 on tablets, 1 on phones, 16px gaps). Each card goes in the shortest column, so
+   the columns stay even; cards are absolutely placed, so a filter change can glide the ones that stay to their new
+   places (FLIP-style) while the others fade out. Cards rise in softly as they scroll into view.
+   Every card is its media's own shape (width / height from the content file, so the space is held before it loads),
+   with the title under it. A category with no items gets no pill. The pill in use is kept in the address (#build-diary).
+   Content: src/content/playground.js. Styles: .pg in src/styles/page.css */
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
-const STAGGER = 70, FIRST_DELAY = 150;
+const GAP = 16, OUT_MS = 250, STAGGER = 70, FIRST_DELAY = 150;
+const colsFor = () => (matchMedia("(min-width: 1025px)").matches ? 3 : matchMedia("(min-width: 769px)").matches ? 2 : 1);
+const count = (n) => `${n} ${n === 1 ? "project" : "projects"}`;
 const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src || "");
 const has = (v) => typeof v === "string" && v.trim() !== "";
+/* the categories that have items, in CATEGORIES order */
+const TABS = Object.entries(CATEGORIES).filter(([k]) => PLAYGROUND.some((p) => p.category === k));
 
 function mediaHTML(p) {
-  if (!has(p.media)) return `<span class="pg-media pg-ph"><span class="pg-ph-label">Image / video</span></span>`;
+  const shape = `style="aspect-ratio:${+p.width || 4} / ${+p.height || 3}"`;
+  if (!has(p.media)) return `<span class="pg-media pg-ph" ${shape}><span class="pg-ph-label">Image / video</span></span>`;
   if (isVideo(p.media))
-    return `<video class="pg-media" src="${esc(p.media)}"${has(p.poster) ? ` poster="${esc(p.poster)}"` : ""} muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
-  return `<img class="pg-media" src="${esc(p.media)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`;
+    return `<video class="pg-media" ${shape} src="${esc(p.media)}"${has(p.poster) ? ` poster="${esc(p.poster)}"` : ""} width="${+p.width || ""}" height="${+p.height || ""}" muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+  return `<img class="pg-media" ${shape} src="${esc(p.media)}" alt="${esc(p.title)}" width="${+p.width || ""}" height="${+p.height || ""}" loading="lazy" decoding="async">`;
 }
-function cardHTML(p) {
-  return `<li class="pg-cell"><div class="pg-reveal">
+function tileHTML(p, i) {
+  const cat = CATEGORIES[p.category] || { tag: p.category || "" };
+  return `<li class="pg-cell" data-i="${i}" data-cat="${esc(p.category)}">
+    <div class="pg-reveal">
       <figure class="pg-tile">
         ${mediaHTML(p)}
-        <span class="pg-scrim" aria-hidden="true"></span>
-        <figcaption class="pg-cap"><span class="pg-name">${esc(p.title)}</span>${has(p.description) ? `<span class="pg-desc">${esc(p.description)}</span>` : ""}</figcaption>
+        <figcaption class="pg-cap"><span class="pg-name">${esc(p.title)}</span>${cat.tag ? `<span class="pg-tag">${esc(cat.tag)}</span>` : ""}</figcaption>
+        ${has(p.description) ? `<p class="pg-desc">${esc(p.description)}</p>` : ""}
       </figure>
-    </div></li>`;
-}
-function sectionHTML(name) {
-  const items = PLAYGROUND.filter((p) => p.section === name);
-  if (!items.length) return "";
-  return `<section class="pg-section" aria-label="${esc(name)}">${subheading(name)}<ul class="pg-grid">${items.map(cardHTML).join("")}</ul></section>`;
+    </div>
+  </li>`;
 }
 
 function mount(page) {
-  const root = page.querySelector(".pg");
-  const cells = [...root.querySelectorAll(".pg-cell")];
+  const root = page.querySelector(".pg"), grid = root.querySelector(".pg-grid"), countEl = root.querySelector(".pg-count");
+  const filters = [...root.querySelectorAll(".pg-filter")];
+  const cells = [...grid.querySelectorAll(".pg-cell")];
+  const pos = new Map();            // cell → { x, y } of its current place (reading order for the reveal stagger)
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  let first = true;
+  let filter = "all", first = true;
 
-  /* scroll reveal (once each, ~15% into the viewport); cards that arrive together stagger in reading order */
+  /* ---------- the masonry: every shown card into the shortest column, left to right on ties ----------
+     widths are set first, then every height is read in one go (the media's own shape + the title under it) */
+  function layout(animate) {
+    const W = grid.clientWidth;
+    if (!W) return;
+    const cols = colsFor(), cw = (W - GAP * (cols - 1)) / cols, colH = new Array(cols).fill(0);
+    grid.classList.toggle("pg-static", !animate);
+    const shown = cells.filter((c) => !c.hidden && !c.classList.contains("is-out"));
+    shown.forEach((c) => (c.style.width = `${cw}px`));
+    const heights = shown.map((c) => c.firstElementChild.offsetHeight);
+    shown.forEach((c, n) => {
+      let k = 0; for (let j = 1; j < cols; j++) if (colH[j] < colH[k] - 0.5) k = j;
+      const x = k * (cw + GAP), y = colH[k];
+      c.style.transform = `translate(${x}px,${y}px)`;
+      pos.set(c, { x, y });
+      colH[k] += heights[n] + GAP;
+    });
+    grid.style.height = `${Math.max(0, Math.max(...colH) - GAP)}px`;
+    if (!animate) { void grid.offsetHeight; grid.classList.remove("pg-static"); }
+  }
+
+  /* ---------- filtering: the others fade out, the ones that stay glide to their new places, newcomers fade in ---------- */
+  function apply(f, animate = !RM.matches) {
+    if (f === filter) return;
+    filter = f;
+    filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+    const incoming = [];
+    let shown = 0;
+    for (const c of cells) {
+      const match = f === "all" || c.dataset.cat === f;
+      if (match) {
+        shown++;
+        if (c.hidden || c.classList.contains("is-out")) {
+          c.classList.remove("is-out"); c.hidden = false;
+          if (animate) { c.classList.add("is-new", "is-entering"); incoming.push(c); }
+        }
+      } else if (!c.hidden && !c.classList.contains("is-out")) {
+        if (animate) { c.classList.add("is-out"); later(() => { if (c.classList.contains("is-out")) { c.hidden = true; c.classList.remove("is-out"); } }, OUT_MS); }
+        else c.hidden = true;
+      }
+    }
+    countEl.textContent = count(shown);
+    layout(animate);
+    if (incoming.length) {
+      void grid.offsetHeight;                                     // newcomers start in place (no glide), then fade in
+      requestAnimationFrame(() => incoming.forEach((c) => c.classList.remove("is-new", "is-entering")));
+    }
+  }
+  /* the address keeps the pill in use: /playground#build-diary (no hash = All); refresh and shared links open on it */
+  const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return filters.find((b) => b.dataset.slug === h)?.dataset.f || "all"; };
+  const onHash = () => apply(fromHash());
+  filters.forEach((b) => b.addEventListener("click", () => {
+    apply(b.dataset.f);
+    history.replaceState(history.state, "", location.pathname + location.search + (b.dataset.f === "all" ? "" : `#${b.dataset.slug}`));
+  }));
+  window.addEventListener("hashchange", onHash);
+
+  /* ---------- scroll reveal: once each, ~15% into the viewport; cards that arrive together stagger in reading order ---------- */
   const reveal = new IntersectionObserver((entries) => {
     const now = entries.filter((e) => e.isIntersecting).map((e) => e.target);
     if (!now.length) return;
-    now.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    const base = first ? FIRST_DELAY : 0; first = false;
+    now.sort((a, b) => (pos.get(a)?.y ?? 0) - (pos.get(b)?.y ?? 0) || (pos.get(a)?.x ?? 0) - (pos.get(b)?.x ?? 0));
+    const base = first ? FIRST_DELAY : 0; first = false;          // the first ones wait for the filter row's fade
     now.forEach((c, i) => {
       reveal.unobserve(c);
-      const r = c.firstElementChild, d = RM.matches ? 0 : base + i * STAGGER;
-      r.style.transitionDelay = `${d}ms`;
+      const r = c.firstElementChild;
+      r.style.transitionDelay = RM.matches ? "0ms" : `${base + i * STAGGER}ms`;
       r.classList.add("is-in");
-      later(() => (r.style.transitionDelay = ""), 1000 + d);
+      later(() => (r.style.transitionDelay = ""), 1000 + base + i * STAGGER);
     });
   }, { rootMargin: "0px 0px -15% 0px", threshold: 0 });
   cells.forEach((c) => reveal.observe(c));
 
-  /* videos: landscape ones fit whole inside the card (no crop); each plays only while on screen (never with reduced motion) */
-  const vids = [...root.querySelectorAll("video")];
-  const shape = (v) => v.classList.toggle("is-wide", v.videoWidth > v.videoHeight);
-  vids.forEach((v) => (v.readyState >= 1 ? shape(v) : v.addEventListener("loadedmetadata", () => shape(v), { once: true })));
+  /* ---------- videos play only while on screen (and not with reduced motion) ---------- */
+  const vids = [...grid.querySelectorAll("video")];
   const playIO = new IntersectionObserver((entries) => entries.forEach((e) => {
     const v = e.target;
     if (e.isIntersecting && !RM.matches) v.play().catch(() => {}); else v.pause();
   }), { threshold: 0.25 });
   vids.forEach((v) => playIO.observe(v));
 
+  const ro = new ResizeObserver(() => layout(false));
+  ro.observe(grid);
+  apply(fromHash(), false);
+  layout(false);
+
   return () => {
-    reveal.disconnect(); playIO.disconnect();
+    reveal.disconnect(); playIO.disconnect(); ro.disconnect();
+    window.removeEventListener("hashchange", onHash);
     timers.forEach(clearTimeout); timers.clear();
     vids.forEach((v) => v.pause());
   };
@@ -76,7 +144,15 @@ function mount(page) {
 export default () => ({
   title: PLAYGROUND_PAGE.title,
   bg: "#FFFFFF",
-  /* data-case gives the shared case type scale (Subheading: Archivo SemiBold 24, 20 on phones); .pg sets its colours */
-  html: `<div class="pg" data-case="playground">${SECTIONS.map(sectionHTML).join("")}</div>`,
+  html: `<section class="pg" aria-label="${esc(PLAYGROUND_PAGE.title)}">
+    <div class="pg-bar">
+      <div class="pg-filters" role="group" aria-label="Filter projects">
+        <button class="pg-filter" type="button" data-f="all" data-slug="all" aria-pressed="true">All</button>
+        ${TABS.map(([k, c]) => `<button class="pg-filter" type="button" data-f="${esc(k)}" data-slug="${esc(c.slug)}" aria-pressed="false">${esc(c.label)}</button>`).join("")}
+      </div>
+      <p class="pg-count" aria-live="polite">${count(PLAYGROUND.length)}</p>
+    </div>
+    <ul class="pg-grid">${PLAYGROUND.map(tileHTML).join("")}</ul>
+  </section>`,
   mount
 });
