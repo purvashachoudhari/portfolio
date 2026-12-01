@@ -1,8 +1,11 @@
 /* Site-wide bits — edit freely */
 
-/* the collectible coins round the island track and their messages (src/scene/coins.js, src/ui/coinMessage.js,
-   copy in src/content/coins.js). false = the landing exactly as before the coins: none of their code is loaded */
-export const COINS_ENABLED = true;
+/* the collectible coins round the island track (src/scene/coins.js, layout in src/content/coins.js). false: none of
+   their code is loaded (no meshes, sparkles, per-frame work or listeners) */
+export const COINS_ENABLED = false;
+/* the comment pill above the race stats, its line changing with the stretch of track she's on (src/ui/runComments.js,
+   copy in src/content/comments.js). Independent of the coins. false: none of its code is loaded */
+export const COMMENTS_ENABLED = true;
 
 /* the blue ticker across the top of every inner page (not the island); it scrolls slowly on a loop */
 export const TICKER = ["Product designer", "7× hackathon winner", "3 registered designs", "15 events hosted", "60+ students trained"];

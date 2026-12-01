@@ -4,10 +4,10 @@
    --c-bg page (and the phone pill row) · --c-lime the research card bands and confetti · --c-shade / --c-chip-fg the
    chips · --c-index the section numbers · --c-app the app's own green (the cover's bell and match card) ·
    --c-card white cards · --c-warn-tint / -shade / -fg the friction-point findings cards. Type is the shared case scale
-   (page.css): only colours live here. The cover meta runs in five equal columns; the side photo is 350 × 324. */
+   (page.css): only colours live here. The side photo is 350 × 324. */
 [data-case="dining"]{--c-acc:#4E7A00;--c-tint:#F2FBDC;--c-ink:#1E1E1E;--c-body:#4D5A3A;--c-line:#E3EBCF;--c-bg:#FFFFFF;
   --c-lime:#C5ED70;--c-app:#0A9D33;--c-card:#FFFFFF;--c-shade:#E3F5B8;--c-chip-fg:#4E7A00;--c-index:#DCEFB4;
   --c-warn-tint:#FFF5EE;--c-warn-shade:#FDEBDD;--c-warn-fg:#B4531A;
-  --cs-meta-cols:repeat(5,minmax(0,1fr));--cs-side-w:350px;--cs-side-h:324px;--cs-side-ratio:350 / 324;--cs-side-r:16px}
+  --cs-side-w:350px;--cs-side-h:324px;--cs-side-ratio:350 / 324;--cs-side-r:16px}
 /* no drop shadows on this page: the sticky header stays flat when the page scrolls under it */
 .shell[data-case="dining"] .shell-head.scrolled{box-shadow:none}

@@ -18,12 +18,15 @@ import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
 import { sound, footstep, applause } from "./audio/sound.js";
 import { updatePill, renderPills, updateHUD, hideStartHints } from "./ui/hud.js";
 import { finishTyping } from "./ui/hero.js";
-import { COINS_ENABLED } from "./content/site.js";
+import { COINS_ENABLED, COMMENTS_ENABLED } from "./content/site.js";
 import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
 
 /* ---------- coins (src/scene/coins.js): only loaded with COINS_ENABLED (src/content/site.js); off, none of it is built ---------- */
 let coins = null;
 if (COINS_ENABLED) import("./scene/coins.js").then((m) => (coins = m)).catch((e) => console.error(e));
+/* the comment pill (src/ui/runComments.js): only loaded with COMMENTS_ENABLED */
+let comments = null;
+if (COMMENTS_ENABLED) import("./ui/runComments.js").then((m) => (comments = m)).catch((e) => console.error(e));
 
 /* ---------- night run ---------- */
 let night = false;
@@ -103,6 +106,8 @@ function tick(now) {
 
   /* coins round the lap, collected as she passes them */
   if (COINS_ENABLED) coins?.updateCoins(t, prevS, s);
+  /* the comment for the stretch she's on */
+  if (COMMENTS_ENABLED) comments?.updateComments(s);
 
   /* stations */
   run.activeStation = null; let best = 30;

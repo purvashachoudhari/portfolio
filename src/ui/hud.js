@@ -106,7 +106,10 @@ function layOut(sd) {
 }
 document.fonts?.ready.then(() => standees.forEach((sd) => (sd.laidOut = -1)));
 
-let activeEl = null, lastT = performance.now();
+let activeEl = null, lastT = performance.now(), cardInAt = -Infinity;
+/* when the banner card sliding in now has settled (ms, performance.now()): its slide is .9 s (.2 s reduced, hud.css);
+   the comment pill waits for it (src/ui/runComments.js) */
+export const cardSettledAt = () => cardInAt + (reduce ? 200 : 900);
 const camLocal = new THREE.Vector3();
 /* the pill the Enter key clicks (src/controls/input.js) */
 export const activePill = () => activeEl;
@@ -130,7 +133,7 @@ export function updatePill() {
   }
   for (const sd of standees) {
     const near = sd === pick;
-    if (near !== sd.near) { sd.near = near; sd.clip.classList.toggle("near", near); sd.clip.inert = !near; }
+    if (near !== sd.near) { sd.near = near; if (near) cardInAt = now; sd.clip.classList.toggle("near", near); sd.clip.inert = !near; }
     if (near && sd.st === run.activeStation) activeEl = sd.btn;
   }
   for (const g of gates) {

@@ -7,7 +7,6 @@ import { stations } from "./race/stations.js";
 import { COIN_LAYOUT } from "../content/coins.js";
 import { reduce } from "../motion.js";
 import { introActive } from "../runner/camera.js";
-import { coinCollected, lapStarted } from "../ui/coinMessage.js";
 
 /* COINS: three gold coins in the runner's lane on every station's stretch (layout: src/content/coins.js), loaded by
    src/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows): the stretch
@@ -24,7 +23,6 @@ import { coinCollected, lapStarted } from "../ui/coinMessage.js";
    (which stops with the tab hidden: requestAnimationFrame doesn't run then).
    Collect: as her s passes a coin forward it pops (up, ×1.3, a fast spin), a few gold sparkles burst from it, and it
    fades over POP_MS. Collected coins stay collected (running back doesn't restore them) until a new lap starts.
-   The comment pill: src/ui/coinMessage.js (the first coin of each stretch changes its line).
    Reduced motion: still coins that simply fade in, and the collect is only a fade. */
 const R = 0.4, HALF = 0.06, TURN_S = 2, BOB = 0.04, BOB_S = 2;
 const POP_MS = 350, POP_UP = 0.5, POP_SCALE = 0.3, POP_SPIN = 3;
@@ -37,7 +35,7 @@ const SPARKS = 7, SPARK_MS = 450;
    start → S → coin 1 → S → coin 2 → clearBefore → the first flag. The flags sit evenly round the loop and the start
    line half a stretch before the first, which leaves exactly count × S + clearBefore there (19.3 m), so the start line
    stays at s = 0; were the room ever short, the coins would bunch towards her rather than spill past the flag.
-   Every coin knows its station and whether it opens the stretch (that one changes the comment) */
+   Every coin knows its station and whether it opens its stretch */
 const { perStation, clearAfter, clearBefore, height: Y, start } = COIN_LAYOUT;
 const lapPos = (s) => ((s % L) + L) % L;
 const gaps = stations.slice(1).map((st, k) => (st.s - stations[k].s - clearAfter - clearBefore) / (perStation + 1));
@@ -151,7 +149,6 @@ const easeOutBack = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;   // 0 �
 let shownAt = -1, last = -1;   // ms the coins started to appear (-1: waiting for the camera); the last frame's clock
 function arrive(s, now) {
   shownAt = now;
-  lapStarted();   // the comment pill shows its idle line from now on
   const here = ((s % L) + L) % L;
   coins.map((c) => ({ c, d: (((c.s - here) % L) + L) % L })).sort((a, b) => a.d - b.d)
     .forEach(({ c, d }, n) => { c.delay = d <= WAVE_M ? n * STAGGER_MS : 0; c.group.visible = true; });
@@ -176,14 +173,13 @@ export function updateCoins(t, prevS, s) {
   /* passed going forward this frame; a long scroll jump can cross a lap line, so walk it lap by lap */
   if (s > prevS) {
     for (let k = Math.floor(prevS / L); k <= Math.floor(s / L); k++) {
-      if (k > maxLap) { maxLap = k; coins.forEach((c) => (c.taken = false)); lapStarted(); }
+      if (k > maxLap) { maxLap = k; coins.forEach((c) => (c.taken = false)); }
       for (const c of coins) {
         const abs = k * L + c.s;
         if (!c.taken && prevS < abs && abs <= s) {
           c.taken = true; c.popAt = now;
           c.mesh.material = fadeMats(c).slice(0, MATS.length); c.glow.material = c.mats[MATS.length];
           if (!reduce) burst(c.group.position, now);
-          if (c.opens) coinCollected(c.station);
         }
       }
     }

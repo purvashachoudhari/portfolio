@@ -38,7 +38,7 @@ export default {
     } },
   about: {
     title: "Pre-ordering for campus dining",
-    text: "Academic project at Karnavati University. Our team added pre-ordering, a token pickup system and live food availability to the university app, so students could skip the food court queue."
+    text: "An academic project at Karnavati University. We added pre-ordering, token pickup and live food availability to the university app, so students could skip the food court queue."
   },
   meta: [
     { label: "Tools", value: ["Figma", "Miro", "Adobe suite"] },
