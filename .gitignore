@@ -5,3 +5,7 @@ dist/
 
 # source originals: kept locally, never committed
 media-src/
+# local notes, references and parked assets: kept on disk, never pushed
+marine-drive-update.md
+references/
+_unused/
