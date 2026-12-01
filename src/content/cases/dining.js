@@ -17,7 +17,7 @@
                                                             shows its label until the file exists) or icons. scroll: true pins the tabs and steps through them as the page
                                                             scrolls (tabs.js). A tab without
                                                             a panel shows disabled: add its panel here to switch it on.
-     testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
+     testing    { image, items: [{ type, title, text }] }  the testing picture, then the findings cards (FindingCards.js)
      cards      size: "lg"                                 the bigger labelled cards
    Images: public/assets/cases/dining/ (webp, 2× the size they show at; the icons are the Figma SVGs). */
 const IMG = "/assets/cases/dining";
@@ -184,19 +184,19 @@ export default {
           lead: "The redesign brought the average order time down to 43.1 seconds, and user testing recorded a 93.6% task success rate. A simpler menu and a single-page checkout did most of the work.",
           image: { image: `${IMG}/user-testing.webp`, alt: "Heatmaps from user testing on six screens, with 26 testers, 34.9% misclick rate, 43.3 s average duration, 100% average success and 0% bounce", width: 1820, height: 880 },
           items: [
-            { type: "improvement", text: "Significant Task Success Increase  User testing recorded a 93.6% Task Success Rate validating the simplified navigation and checkout flow." },
-            { type: "improvement", text: "The redesign successfully cut down the average order duration to 43.1 seconds. The improved menu structure and single-page checkout addressed the core pain point of long wait times." },
-            { type: "friction", text: "Initial confusion with real-time updates was noted during testing. Users struggled to differentiate between status, suggesting a need for clearer visual communication." },
-            { type: "friction", text: "Maintaining a 100% accurate, real-time feed of ingredient availability required significant engineering effort and may lead to occasional menu discrepancies." }
+            { type: "improvement", title: "93.6% task success", text: "Testers finished ordering on their own." },
+            { type: "improvement", title: "43.1 s to order", text: "A clearer menu and one-page checkout cut the wait." },
+            { type: "friction", title: "Order status was unclear", text: "Testers mixed up live order states. They need clearer visual cues." },
+            { type: "friction", title: "Live stock is hard", text: "Accurate availability needs a reliable feed from the kitchen." }
           ] },
         { kind: "cards", size: "lg", title: "Learnings and next steps",
           items: [
-            { label: "Learnings", text: "Efficiency has to be end to end. A smooth ordering screen is only half the solution; real success depends on the whole flow, from the student's phone to the kitchen. For a utility app, accurate information mattered more to users than attractive design." },
-            { label: "Next steps", text: "Work with University IT and Dining Services on a reliable real-time inventory sync, so last-minute 'sold out' alerts become rare, and refine the pickup notification and status system." }
+            { label: "Learnings", text: "Fix the whole flow, not just the screen. For a utility app, accurate info mattered more than looks." },
+            { label: "Next steps", text: "Sync live stock with Dining Services, and make pickup alerts clearer." }
           ] }
       ]
     }
   ],
 
-  labels: { why: "Why", menu: "Case study sections", glance: "At a glance", improvement: "improvement", friction: "friction point" }
+  labels: { why: "Why", menu: "Case study sections", glance: "At a glance", improvement: "Improvement", friction: "Friction point" }
 };

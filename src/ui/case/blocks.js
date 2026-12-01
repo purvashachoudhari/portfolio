@@ -6,6 +6,7 @@ import { insightCards } from "../../components/case/InsightCards.js";
 import { caseMedia } from "../../components/case/CaseMedia.js";
 import { competitorAnalysis } from "../../components/case/CompetitorAnalysis.js";
 import { marquee } from "../../components/case/Marquee.js";
+import { findingCards } from "../../components/case/FindingCards.js";
 
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
@@ -33,8 +34,7 @@ const KINDS = {
     `<li><span class="cs-count-label">${esc(i.label)}</span><span class="cs-count-value">${esc(i.value)}</span></li>`).join("")}</ul></div>`,
   figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
   priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<ul class="cs-priorities-list">${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`,
-  testing: (b, L) => `${fig(b.image)}<ul class="cs-testing">${b.items.map((i) => { const t = i.type === "friction" ? "friction" : "improvement";
-    return `<li class="cs-test cs-test--${t}"><p>${esc(i.text)}</p><span class="cs-test-tag">${esc(L[t])}</span></li>`; }).join("")}</ul>`,
+  testing: (b, L) => `${fig(b.image)}${findingCards(b.items, L)}`,
   phones: (b) => phones(b.screens),
   tabs: (b, L) => caseTabs(b, renderPanel(L))
 };
