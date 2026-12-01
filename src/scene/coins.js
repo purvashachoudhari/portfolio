@@ -13,10 +13,11 @@ import { coinCollected, lapStarted } from "../ui/coinMessage.js";
    src/island.js only with COINS_ENABLED. Each sits at a track distance s (the same s the runner follows): the stretch
    runs from the previous station's flag to this one's; past `clearAfter` m after the one and short of `clearBefore` m
    before the other, the coins are spread evenly (3 coins: at 25%, 50% and 75% of what's left).
-   The coin (built once, shared): a lathe-turned disc with a raised rim and a recessed face, a small raised star on
-   both faces, gold with a darker rim (two material groups), metal lit by a small room reflection made once (the scene
-   has no environment map of its own, kept low so the gold never washes out to white or sky), a low warm emissive so it
-   stays gold in shade, and a faint warm glow behind it. No shadows.
+   The coin (built once, shared): a chunky cartoon game coin, 0.8 m across and 0.12 m thick: a thick pillow-edged rim,
+   a step down to a raised inner ring, a recessed face, and a puffy rounded star on both faces (three material groups:
+   yellow face, deeper orange rim, lighter star), glossy (clearcoat, a low room reflection made once: the scene has no
+   environment map of its own) with a warm emissive so it stays bright in shade, a faint warm glow behind it, and
+   leaned back TILT so its thickness shows. No shadows.
    Arrival: none show (or can be collected) while the intro camera flies in (camera.js introActive, the same state that
    hands scroll to the runner); once it has landed they pop in as a wave along the track ahead of her, nearest first.
    Idle: a turn every TURN_S and a small bob, each coin on its own random phase, set every frame from the island loop
@@ -24,7 +25,7 @@ import { coinCollected, lapStarted } from "../ui/coinMessage.js";
    Collect: as her s passes a coin forward it pops (up, ×1.3, a fast spin), a few gold sparkles burst from it, and it
    fades over POP_MS. Collected coins stay collected (running back doesn't restore them) until a new lap starts.
    The messages: src/ui/coinMessage.js. Reduced motion: still coins that simply fade in, and the collect is only a fade. */
-const R = 0.4, HALF = 0.035, TURN_S = 1.8, BOB = 0.04, BOB_S = 2;
+const R = 0.4, HALF = 0.06, TURN_S = 2, BOB = 0.04, BOB_S = 2;
 const POP_MS = 350, POP_UP = 0.5, POP_SCALE = 0.3, POP_SPIN = 3;
 const APPEAR_MS = 250, STAGGER_MS = 40, WAVE_M = 45, FADE_MS = 300;
 const SPARKS = 7, SPARK_MS = 450;
@@ -38,29 +39,45 @@ const slots = stations.flatMap((st, k) => {
   return Array.from({ length: perStation }, (_, i) => lapPos(from + (usable * (i + 1)) / (perStation + 1)));
 });
 
-/* ---------- the coin, built once ---------- */
-/* half-profiles (radius, height), turned round the y axis: the face dips inside a raised rim with bevelled edges */
+/* ---------- the coin, built once: a chunky cartoon game coin ---------- */
+/* Profiles (radius, height) turned round the y axis. LatheGeometry points its normals by the profile's direction, so
+   every part runs bottom → top: the faces from the centre out (bottom) and back in (top), the rim round its pillow
+   edge. Top half: a recessed face, a raised inner ring, a shallow step, then the thick rounded outer rim */
 const turn = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 64).toNonIndexed();
-const faceGeo = turn([[0, 0.022], [0.3, 0.022], [0.32, 0.03], [0.32, -0.03], [0.3, -0.022], [0, -0.022]]);
-const rimGeo = turn([[0.32, 0.03], [0.34, HALF], [0.385, HALF], [R, 0.022], [R, -0.022], [0.385, -HALF], [0.34, -HALF], [0.32, -0.03]]);
-/* the emboss: a five-point star, 0.006 m proud of each face */
-const star = new THREE.Shape();
+const FACE_Y = 0.02;
+const faceTop = [[0.215, FACE_Y], [0, FACE_Y]];
+const ringTop = [[0.29, 0.034], [0.278, 0.042], [0.262, 0.046], [0.246, 0.043], [0.232, 0.034], [0.222, 0.024], [0.215, FACE_Y]];
+const rimTop = [[R, 0], [0.398, 0.018], [0.392, 0.033], [0.381, 0.046], [0.366, 0.055], [0.348, HALF], [0.33, 0.057], [0.314, 0.048], [0.302, 0.038], [0.29, 0.034]];
+const mirror = (pts) => pts.map(([r, y]) => [r, -y]).reverse();   // a top half as its bottom half, still running outward
+const bodyGeo = mergeGeometries([turn(mirror([...ringTop, ...faceTop])), turn([...ringTop, ...faceTop])]);
+const rimGeo = turn([...mirror(rimTop), ...rimTop]);
+/* the star: five rounded tips, puffy (bevelled), sitting on each recessed face */
+const star = new THREE.Shape(), OUT = 0.15, IN = 0.068, ROUND = 0.2;   // ROUND: how much of each tip is rounded off
+const pt = (i, r) => { const a = (i / 10) * Math.PI * 2 + Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; };
 for (let i = 0; i < 10; i++) {
-  const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.065 : 0.16;
-  i ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  if (i % 2) { star.lineTo(...pt(i, IN)); continue; }
+  const [tx, ty] = pt(i, OUT), [ax, ay] = pt(i - 1, IN), [bx, by] = pt(i + 1, IN);
+  const before = [tx + (ax - tx) * ROUND, ty + (ay - ty) * ROUND], after = [tx + (bx - tx) * ROUND, ty + (by - ty) * ROUND];
+  i ? star.lineTo(...before) : star.moveTo(...before);
+  star.quadraticCurveTo(tx, ty, ...after);
 }
-const starTop = new THREE.ExtrudeGeometry(star, { depth: 0.006, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, 0.022, 0);
+const BEVEL = 0.01;
+const starTop = new THREE.ExtrudeGeometry(star, { depth: 0.018, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 })
+  .rotateX(-Math.PI / 2).translate(0, FACE_Y + BEVEL, 0);
 const starBottom = starTop.clone().rotateX(Math.PI);
-const geo = mergeGeometries([mergeGeometries([faceGeo, starTop, starBottom]), rimGeo], true)
-  .rotateX(Math.PI / 2);   // stood on its edge, faces forward; groups: 0 the faces, 1 the rim
-[faceGeo, rimGeo, starTop, starBottom].forEach((g) => g.dispose());
+const geo = mergeGeometries([bodyGeo, rimGeo, mergeGeometries([starTop, starBottom])], true)
+  .rotateX(Math.PI / 2);   // stood on its edge, faces forward; groups: 0 the faces and inner ring, 1 the rim, 2 the stars
+[bodyGeo, rimGeo, starTop, starBottom].forEach((g) => g.dispose());
 
-/* gold: full metal, reflecting a small room environment (PMREM, made once and used only by the coins) */
+/* cartoon gloss: a little metal, a clearcoat for the bright soft highlight, a low room reflection (PMREM, made once,
+   used only by the coins), and a warm emissive so they stay bright in shade */
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 pmrem.dispose();
-const gold = (color) => new THREE.MeshStandardMaterial({ color, metalness: 0.9, roughness: 0.3, envMap, envMapIntensity: 0.55, emissive: "#6B4300", emissiveIntensity: 0.3 });
-const MATS = [gold("#F5B82E"), gold("#C88A12")];   // the faces warm gold, the rim a deeper gold (not brown)
+const glossy = (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.15,
+  envMap, envMapIntensity: 0.45, emissive: "#FF9A00", emissiveIntensity: 0.25 });
+const MATS = [glossy("#FFC21A"), glossy("#F29A0E"), glossy("#FFD23F")];   // face + ring, the deeper orange rim, the lighter star
+const TILT = -15 * Math.PI / 180;   // leaned back a little, so the coin's thickness shows
 
 /* the glow: a soft additive dot behind each coin */
 const glowTex = (() => {
@@ -73,13 +90,15 @@ const glowTex = (() => {
 const glowMat = new THREE.SpriteMaterial({ map: glowTex, color: "#FFD36B", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
 
 const coins = slots.map((s) => {
-  const q = at(s), group = new THREE.Group(), mesh = new THREE.Mesh(geo, MATS), glow = new THREE.Sprite(glowMat);
+  /* group: where it stands, facing along the track and leaned back; spin: the turn, round the leaned axis */
+  const q = at(s), group = new THREE.Group(), spin = new THREE.Group(), mesh = new THREE.Mesh(geo, MATS), glow = new THREE.Sprite(glowMat);
   glow.scale.setScalar(R * 3.2); glow.renderOrder = -1;
-  group.add(glow, mesh);
+  spin.add(mesh); group.add(glow, spin);
+  group.rotation.set(TILT, faceFwd(q), 0, "YXZ");
   group.position.set(q.x + q.ox * LANE, Y, q.z + q.oz * LANE);
   group.visible = false;
   scene.add(group);
-  return { s, group, mesh, glow, yaw: faceFwd(q), phase: Math.random() * TURN_S, taken: false, popAt: -1, mats: null };
+  return { s, group, spin, mesh, glow, phase: Math.random() * TURN_S, taken: false, popAt: -1, mats: null };
 });
 
 /* a collected coin fades on its own copies of the materials (made once per coin, the first time it pops) */
@@ -127,7 +146,8 @@ let fading = reduce;
 function fadeIn(now) {
   if (!fading) return;
   const u = Math.min(1, (now - shownAt) / FADE_MS);
-  [...MATS, glowMat].forEach((m, i) => { m.opacity = i === 2 ? 0.22 * u : u; if (i < 2 && m.transparent !== u < 1) { m.transparent = u < 1; m.needsUpdate = true; } });
+  glowMat.opacity = 0.22 * u;
+  MATS.forEach((m) => { m.opacity = u; if (m.transparent !== u < 1) { m.transparent = u < 1; m.needsUpdate = true; } });
   if (u === 1) fading = false;
 }
 
@@ -145,7 +165,7 @@ export function updateCoins(t, prevS, s) {
         const abs = k * L + c.s;
         if (!c.taken && prevS < abs && abs <= s) {
           c.taken = true; c.popAt = now; lapCount++;
-          c.mesh.material = fadeMats(c).slice(0, 2); c.glow.material = c.mats[2];
+          c.mesh.material = fadeMats(c).slice(0, MATS.length); c.glow.material = c.mats[MATS.length];
           if (!reduce) burst(c.group.position, now);
           coinCollected(lapCount, coins.length);
         }
@@ -158,9 +178,9 @@ export function updateCoins(t, prevS, s) {
     const g = c.group;
     if (c.popAt >= 0) {   // collecting
       const u = Math.min(1, (now - c.popAt) / POP_MS), e = easeOut(u);
-      if (!reduce) { g.position.y = Y + POP_UP * e; g.scale.setScalar(1 + POP_SCALE * e); g.rotation.y = c.yaw + POP_SPIN * 2 * Math.PI * e; }
-      c.mats[0].opacity = c.mats[1].opacity = 1 - u; c.mats[2].opacity = glowMat.opacity * (1 - u);
-      if (u === 1) { c.popAt = -1; g.scale.setScalar(1); c.mesh.material = MATS; c.glow.material = glowMat; }
+      if (!reduce) { g.position.y = Y + POP_UP * e; g.scale.setScalar(1 + POP_SCALE * e); c.spin.rotation.y += POP_SPIN * 2 * Math.PI * (e - (c.lastE || 0)); c.lastE = e; }
+      c.mats.forEach((m, i) => (m.opacity = (i === MATS.length ? glowMat.opacity : 1) * (1 - u)));
+      if (u === 1) { c.popAt = -1; c.lastE = 0; g.scale.setScalar(1); c.mesh.material = MATS; c.glow.material = glowMat; }
       continue;
     }
     g.visible = !c.taken;
@@ -168,7 +188,7 @@ export function updateCoins(t, prevS, s) {
     const tc = t + c.phase;
     g.scale.setScalar(appear(c, now));
     g.position.y = Y + (reduce ? 0 : Math.sin((tc / BOB_S) * 2 * Math.PI) * BOB);
-    g.rotation.y = c.yaw + (reduce ? 0 : (tc / TURN_S) * 2 * Math.PI);
+    c.spin.rotation.y = reduce ? 0 : (tc / TURN_S) * 2 * Math.PI;
   }
   moveSparks(dt, now);
 }
