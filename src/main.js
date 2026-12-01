@@ -6,6 +6,7 @@ import "./styles/page.css";
 import "./styles/cases/mera.css";
 import "./styles/cases/dining.css";
 import "./styles/cases/etc.css";
+import "./styles/cases/grateful.css";
 import "./styles/feedback.css";
 import { initRouter } from "./router.js";
 import { ui } from "./state.js";

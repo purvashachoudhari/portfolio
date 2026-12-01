@@ -1,0 +1,54 @@
+/* GratefulCover (gratefulCover.js; Figma 3342:14427 / 3342:14495). The box (.case-hero on the case page, 16:10 on
+   desktop; .card-img on the Work card, 16:9; both bring their radius) holds a 1440 × 900 stage covering it like
+   object-fit: cover (its width the larger of the box's width and 1.6 × its height), placed by --gc-x / --gc-y like
+   object-position. The art fills the stage and the bubbles are placed in its Figma pixels (--u), so they stay on the
+   art at every size and crop. --b: one Figma pixel of the bubbles themselves (= --u, but on phones the case cover
+   keeps the type at 13 px or more). No shadows. */
+.gc{position:relative;overflow:hidden;container-type:size;background:var(--c-tint)}
+@media (min-width:769px){ .gc.case-hero{aspect-ratio:16 / 10} }
+.gc-stage{--sw:max(100cqw,160cqh);--u:calc(var(--sw) / 1440);position:absolute;width:var(--sw);aspect-ratio:16 / 10;
+  left:calc((100cqw - var(--sw)) * var(--gc-x,.5));top:calc((100cqh - var(--sw) / 1.6) * var(--gc-y,.5))}
+.gc-art{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.gc-layer{--b:var(--u);--chat-u:var(--b);position:absolute;inset:0}   /* --chat-u: the shared dots' bounce and the pop (chatBubbles.css) */
+
+/* the stack from 120 / 110, 16 apart; the reply at 338 / 535 (both measured from the stack's corner in bubble pixels,
+   so it stays beside the last wish when the bubbles are drawn bigger) */
+.gc-stack{position:absolute;left:calc(120 * var(--u));top:calc(110 * var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(16 * var(--b))}
+.gc-bubble{box-sizing:border-box;display:none;width:max-content;margin:0;padding:calc(19 * var(--b)) calc(30 * var(--b));white-space:pre;
+  border:1px solid var(--c-bubble-line);border-radius:calc(22 * var(--b)) calc(22 * var(--b)) calc(22 * var(--b)) calc(6 * var(--b));
+  background:#FFFFFF;font:600 calc(30 * var(--b))/1.2 var(--font-text);color:var(--c-ink);transform-origin:0 100%}
+.gc-wish--last{font-size:calc(33 * var(--b))}
+.gc-bubble.is-in{display:block;animation:chat-pop .25s ease-out both}
+/* squeezing: the spare letters shrink to nothing (the bubble narrows with them); a letter changing case grows in */
+.gc-x,.gc-a{transition:font-size .2s ease,opacity .15s ease}
+.gc-a{font-size:0;opacity:0}
+.gc-wish.is-short .gc-x{font-size:0;opacity:0}
+.gc-wish.is-short .gc-a{font-size:1em;opacity:1}
+
+/* typing dots: a white bubble with three gold dots, bouncing (the shared chat-bounce) */
+.gc-typing{align-items:center;gap:calc(8 * var(--b));height:calc(30 * 1.2 * var(--b) + 38 * var(--b))}
+.gc-layer.is-dots .gc-typing{display:flex;animation:chat-pop .25s ease-out both}
+.gc-typing i{width:calc(10 * var(--b));height:calc(10 * var(--b));border-radius:50%;background:var(--c-acc);opacity:.4;animation:chat-bounce 1s ease-in-out infinite}
+.gc-typing i:nth-child(2){opacity:.6;animation-delay:.15s} .gc-typing i:nth-child(3){opacity:.8;animation-delay:.3s}
+
+.gc-reply{position:absolute;left:calc(120 * var(--u) + 218 * var(--b));top:calc(110 * var(--u) + 425 * var(--b));margin:0;visibility:hidden;
+  padding:calc(14 * var(--b)) calc(22 * var(--b));border-radius:calc(22 * var(--b)) calc(22 * var(--b)) calc(6 * var(--b)) calc(22 * var(--b));
+  background:var(--c-reply);font:700 calc(28 * var(--b))/1.2 var(--font-text);color:var(--c-ink);white-space:nowrap;transform-origin:100% 100%}
+.gc-reply.is-in{visibility:visible;animation:gc-reply-pop .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes gc-reply-pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* the end of a round (and back to idle, quicker): everything fades */
+.gc-stack,.gc-reply{transition:opacity .3s ease}
+.gc-layer.is-out :is(.gc-stack,.gc-reply){opacity:0}
+.gc-layer.is-leaving :is(.gc-stack,.gc-reply){transition-duration:.25s}
+
+/* phones: the case cover is a 300 px box (page.css .case-hero); the stage covers it from 25% in, so the stack, the
+   phone and most of the laptop show, and the bubbles' type stays at 13 px or more (the reply's 28 → 13) */
+@media (max-width:768px){
+  .gc--hero{--gc-x:.25}
+  .gc--hero .gc-layer{--b:max(var(--u),.4643px)}
+}
+@media (prefers-reduced-motion: reduce){
+  .gc-bubble.is-in,.gc-reply.is-in,.gc-typing i,.gc-layer.is-dots .gc-typing{animation:none}
+  .gc-x,.gc-a,.gc-stack,.gc-reply{transition:none}
+}

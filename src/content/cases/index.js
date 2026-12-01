@@ -3,5 +3,6 @@
 import mera from "./mera.js";
 import dining from "./dining.js";
 import etc from "./etc.js";
+import grateful from "./grateful.js";
 
-export const CASES = { [mera.slug]: mera, [dining.slug]: dining, [etc.slug]: etc };
+export const CASES = { [mera.slug]: mera, [dining.slug]: dining, [etc.slug]: etc, [grateful.slug]: grateful };

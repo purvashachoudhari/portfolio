@@ -36,9 +36,7 @@ export const WORK = {
       title: "Grateful",
       summary: "A Thanksgiving letter app for writing and sending heartfelt notes, built with AI for SheBuilds.",
       chips: ["Built with AI", "Side project"],
-      image: "/assets/banners/grateful-banner.webp", alt: "Grateful letter-writing app screens", ...BANNER,
-      case: null,
-      link: "https://gratefulletters.lovable.app"
+      case: "grateful", tag: "Coming soon"   // the card shows the case's wishes cover
     }
   ]
 };

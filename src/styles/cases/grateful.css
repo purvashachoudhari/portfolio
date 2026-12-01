@@ -1,0 +1,5 @@
+/* ---------- Case study: Grateful (src/content/cases/grateful.js; Figma 3342:14427) ----------
+   The app's cream and gold on a plain white page; the variables are the ones every case style reads (see
+   cases/dining.css). --c-bubble-line: the wish bubbles' edge (gratefulCover.css). */
+[data-case="grateful"]{--c-acc:#9A7400;--c-tint:#FFF8DE;--c-ink:#1E1E1E;--c-body:#5A5240;--c-line:#EFE6C4;--c-bg:#FFFFFF;--c-card:#FFFFFF;
+  --c-shade:#F7EBBE;--c-chip-fg:#7A5C00;--c-reply:#FFE24A;--c-bubble-line:#EFE6C4}

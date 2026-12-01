@@ -1,4 +1,4 @@
-/* coverLoop: the one controller behind the animated covers (Mera's chatCover.js, Dining's notifyCover.js). A cover
+/* coverLoop: the one controller behind the animated covers (Mera's chatCover.js, Dining's notifyCover.js, Grateful's gratefulCover.js). A cover
    hands it its root and a player, { loop(), idle(), stop() }: "idle" is the cover's resting animation, "loop" its whole
    story, over and over. Where the cover is shown decides which runs:
      hero (the case page's cover): idle for `delay` ms, then the loop, for as long as the page is open.

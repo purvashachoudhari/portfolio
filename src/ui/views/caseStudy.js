@@ -7,6 +7,7 @@ import { initTabs } from "../case/tabs.js";
 import { initEtcCovers } from "../case/components/etcCover.js";
 import { initChatCovers } from "../case/components/chatCover.js";
 import { initNotifyCovers } from "../case/components/notifyCover.js";
+import { initGratefulCovers } from "../case/components/gratefulCover.js";
 import { comingSoon } from "../case/components/comingSoon.js";
 import { initArrivalRows } from "../case/components/arrivalRow.js";
 import { initCaseMedia } from "../case/components/caseMedia.js";
@@ -21,7 +22,7 @@ function mount(page, scroller) {
   const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
   if (theme) shell.dataset.case = theme;
   initSlots(page);
-  const stops = [spyMenu(page, scroller), playStats(page, scroller), initTabs(page, scroller), initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
+  const stops = [spyMenu(page, scroller), playStats(page, scroller), initTabs(page, scroller), initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initGratefulCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
   return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 
