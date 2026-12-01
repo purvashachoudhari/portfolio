@@ -81,7 +81,7 @@
    greeting h2, title display-l (it shrinks below 900 px), a 1 px white divider half the column's width fading out to the right, proof line body.
    It stays clear of the nav pill on its right (the pill is ~280 px wide, plus a gap) */
 .hero{display:flex;flex-direction:column;gap:16px;transform:translateY(var(--hero-shift));width:585px;max-width:min(585px,calc(100vw - var(--frame-left) - var(--frame-right) - 310px));color:#FFFFFF;text-shadow:0 2px 24px rgba(0,0,0,.18)}
-.hero-greeting{margin:0;font:var(--type-h2)}
+.hero-greeting{margin:0 0 -4px;font:var(--type-h2)}   /* greeting → title is 12 px (the 16 px gap less 4 px) */
 .hero-title{margin:0;font:var(--type-display-l);letter-spacing:var(--type-display-l-ls)}
 .hero-punch{display:block;white-space:nowrap}   /* "0 coffees. Ever." always starts its own line, on every width */
 .hero-rule{width:50%;height:1px;margin:0;background:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.6) 50%,rgba(255,255,255,0) 100%);opacity:0;transition:opacity .5s ease}   /* fades out to the right */
