@@ -10,7 +10,7 @@ import "./InsightCards.css";
    block: { title, lead, arrival, pinAt, hold, narrow, items: [{ source?, stat?, title: [line 1, line 2], text | points: [...] | groups: [{ tag, text }] }] };
    the subheading (title, lead) pins with the cards. pinned: what pins instead, when a whole section top pins with them
    ({ head, section }: see ArrivalRow.js). The number (01, 02…) comes from the order; a heading's parts go on their own
-   lines (a <br> between); under it a card carries a paragraph (text), a bullet list (points) or tagged paragraphs
+   lines (a <br> between); under it a card carries a paragraph (text), a list of points (no markers) or tagged paragraphs
    (groups: a Chip, then its text). An item with a stat (Dining, Figma 3293:14774) is drawn as a stat card instead: a
    band in the case's --c-lime with the number and the source Chip over the big stat, then the title and the text. */
 const body = (i) => i.groups ? i.groups.map((g) => `<div class="ic-group">${chip(g.tag)}<p class="ic-text">${esc(g.text)}</p></div>`).join("")
