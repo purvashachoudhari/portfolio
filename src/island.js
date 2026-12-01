@@ -10,8 +10,6 @@ import { updateShore } from "./scene/environment/seawall.js";
 import "./scene/environment/park.js";
 import { updateBoatsGulls } from "./scene/environment/boats-gulls.js";
 import { stations } from "./scene/race/stations.js";
-import { updateCoins } from "./scene/coins.js";
-import { placeCoinChips } from "./ui/coinChip.js";
 import { setGantriesNight } from "./scene/race/gantries.js";
 import { runner, avatar, driveAvatar } from "./runner/avatar.js";
 import { updateCamera, skipIntro } from "./runner/camera.js";
@@ -20,7 +18,12 @@ import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
 import { sound, footstep, applause } from "./audio/sound.js";
 import { updatePill, renderPills, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
 import { finishTyping } from "./ui/hero.js";
+import { COINS_ENABLED } from "./content/site.js";
 import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
+
+/* ---------- coins (src/scene/coins.js): only loaded with COINS_ENABLED (src/content/site.js); off, none of it is built ---------- */
+let coins = null;
+if (COINS_ENABLED) import("./scene/coins.js").then((m) => (coins = m)).catch((e) => console.error(e));
 
 /* ---------- night run ---------- */
 let night = false;
@@ -98,8 +101,8 @@ function tick(now) {
   updateSea(t); updateShore(t);
   updateBoatsGulls(t, dt);
 
-  /* coins on the run-up to a station (src/scene/coins.js), collected as she passes them */
-  updateCoins(t, prevS, s);
+  /* coins round the lap, collected as she passes them */
+  if (COINS_ENABLED) coins?.updateCoins(t, prevS, s);
 
   /* stations */
   run.activeStation = null; let best = 30;
@@ -113,7 +116,6 @@ function tick(now) {
 
   renderer.render(scene, camera);
   renderPills();   // the gate pills (HTML in 3D), same camera
-  placeCoinChips();   // a collected coin's chip, beside it on screen
   /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
   if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); resolveFirst(); }
   requestAnimationFrame(tick);
