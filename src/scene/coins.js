@@ -32,16 +32,21 @@ const APPEAR_MS = 250, STAGGER_MS = 40, WAVE_M = 45, FADE_MS = 300;
 const SPARKS = 7, SPARK_MS = 450;
 
 /* ---------- the stretches: by track distance, each from the previous flag to this one ---------- */
-/* the first stretch starts at her start line (s = 0) instead: start.count coins, the first start.ahead m in front of
-   her, the rest evenly up to the clear zone before the first flag (2 coins: the second halfway), none within start.clear
-   m of the line. Every coin knows its station and whether it opens the stretch (that one changes the comment) */
+/* the first stretch starts at her start line (s = 0) instead, with start.count coins spaced like every other stretch:
+   S = the gap between neighbouring coins on the other stretches (averaged; they're all equal), so the line reads
+   start → S → coin 1 → S → coin 2 → clearBefore → the first flag. The flags sit evenly round the loop and the start
+   line half a stretch before the first, which leaves exactly count × S + clearBefore there (19.3 m), so the start line
+   stays at s = 0; were the room ever short, the coins would bunch towards her rather than spill past the flag.
+   Every coin knows its station and whether it opens the stretch (that one changes the comment) */
 const { perStation, clearAfter, clearBefore, height: Y, start } = COIN_LAYOUT;
 const lapPos = (s) => ((s % L) + L) % L;
+const gaps = stations.slice(1).map((st, k) => (st.s - stations[k].s - clearAfter - clearBefore) / (perStation + 1));
+const S = gaps.reduce((a, b) => a + b, 0) / gaps.length;
 const slots = stations.flatMap((st, k) => {
   let at;
   if (k === 0) {
-    const first = Math.max(start.ahead, start.clear), end = st.s - clearBefore;
-    at = Array.from({ length: start.count }, (_, i) => first + ((end - first) * i) / start.count);
+    const room = st.s - clearBefore, gap = Math.min(S, room / start.count);
+    at = Array.from({ length: start.count }, (_, i) => gap * (i + 1));
   } else {
     const prev = stations[k - 1].s, from = prev + clearAfter, usable = st.s - prev - clearAfter - clearBefore;
     at = Array.from({ length: perStation }, (_, i) => from + (usable * (i + 1)) / (perStation + 1));
