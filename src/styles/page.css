@@ -91,30 +91,77 @@
   --c-card:#FFFFFF;--c-shadow:rgba(51,26,102,.08);--c-line:#E4DEFA;
   --c-shade:#E4DEFA;--c-chip-fg:#5B3FD9}   /* --c-shade: the light shade of the accent (chips, section numbers); --c-chip-fg: chip text */
 /* the other cases' themes live in src/styles/cases/<case>.css */
-/* the case type scale: every case study's text uses one of these (font:var(--cs-type-…)), never a size of its own.
-   On [data-case], so the page and its header (the case title in the band) both have them. Under 768 px the display
-   sizes, subheadings, titles and body step down; labels, captions and chips stay */
+/* THE case type scale (Mera Monitor is the reference): one token set per role, for every case study and its shared
+   components. Each role has --type-<role>-family / -weight / -size / -lh / -ls, and --cs-type-<role> puts them together
+   for font: (font:var(--cs-type-body); letter-spacing:var(--type-body-ls) where a role tracks). Cases change colours
+   only (their [data-case] palette), never these. On [data-case], so the page and its header both have them.
+   Phones (≤768 px): the display sizes, the subheading and the card titles step down; nothing else does.
+     role            font                size (phones)  lh     ls      used for
+     index           Archivo Black       88 (56)        1.09   -0.04em section numbers 01–04
+     section-label   Archivo SemiBold    15             1.1            Situation, Task… over the title
+     section-title   Archivo Black       40 (28)        1.1    -0.02em the section title
+     subheading      Archivo SemiBold    24 (20)        1.25           block titles (with the accent bar); typeface name
+     body            Archivo Regular     16             1.6            paragraphs, one-liners, intro summary + values, why notes
+     card-title      Archivo Black       28 (24)        1.1            2-line card titles: research, competitor, task cards
+     card-title-sm   Archivo Black       24             1.2            1-line card titles: findings, stat cards
+     card-body       Archivo Regular     16             1.5            card text, bullets, counts' names
+     label           Archivo SemiBold    14             1.3            small labels, card numbers, stat labels, DS labels
+     metric          Archivo Black       28 (24)        1.1            big numbers
+     feature         Archivo SemiBold    20 (18)        1.3            feature / step titles, count values
+     chip            Archivo Medium      13             14px           the shared Chip (24 tall: 5 + 14 + 5)
+     sticker         Archivo SemiBold    15             1.1            the Why sticker
+     caption         Archivo Regular     14             1.5            captions under images / screens, DS small print
+     intro-title     Archivo SemiBold    24             1.25           the case intro's title
+     intro-heading   Archivo SemiBold    16             1.6            the intro info row's headings
+     menu            Archivo Regular     16             1.5            the side menu (active: --type-menu-active-weight 600)
+     tabbar          Archivo Medium      14             1.2            the phones' sticky tab bar (active 600)
+     tab             Archivo SemiBold    14             1.2            the tab pills (design system, screens)
+   The only other fonts are product content: Poppins in the Dining type specimen, Roboto in the ETC fixture screen. */
 [data-case]{
-  --cs-fs-index:88px;--cs-fs-section:40px;--cs-fs-sub:24px;--cs-fs-card:28px;--cs-fs-feature:20px;--cs-fs-metric:34px;
-  --cs-fs-body:16px;--cs-fs-card-body:16px;
-  --cs-type-index:400 var(--cs-fs-index)/1.09 var(--font-display);     --cs-type-index-ls:-0.04em;   /* 01, 02… */
-  --cs-type-section:400 var(--cs-fs-section)/1.1 var(--font-display);  --cs-type-section-ls:-0.02em; /* the section title */
-  --cs-type-section-label:600 15px/1.1 var(--font-text);                                             /* Situation, Task… */
-  --cs-type-sub:600 var(--cs-fs-sub)/1.25 var(--font-text);                                          /* Research insights… */
-  --cs-type-card:400 var(--cs-fs-card)/1.1 var(--font-display);                                      /* insight / competitor card titles */
-  --cs-type-feature:600 var(--cs-fs-feature)/1.3 var(--font-text);                                   /* feature / step titles */
-  --cs-type-metric:400 var(--cs-fs-metric)/1.1 var(--font-display);                                  /* big numbers */
-  --cs-type-body:400 var(--cs-fs-body)/1.6 var(--font-text);                                         /* paragraphs, the intro lists, problem / solution / why */
-  --cs-type-body-strong:600 var(--cs-fs-body)/1.6 var(--font-text);                                  /* the intro's column headings */
-  --cs-type-card-body:400 var(--cs-fs-card-body)/1.5 var(--font-text);                               /* text and bullets in cards */
-  --cs-type-label:600 13px/1.3 var(--font-text);                                                     /* small labels, accent */
-  --cs-type-eyebrow-ls:0.06em;                                                                       /* the few uppercase labels */
-  --cs-type-caption:400 14px/1.5 var(--font-text);                                                   /* captions, meta */
-  --cs-type-chip:500 13px/normal var(--font-text)}                                                   /* Chip.css */
+  --type-index-family:var(--font-display);--type-index-weight:400;--type-index-size:88px;--type-index-lh:1.09;--type-index-ls:-0.04em;
+  --type-section-label-family:var(--font-text);--type-section-label-weight:600;--type-section-label-size:15px;--type-section-label-lh:1.1;--type-section-label-ls:0;
+  --type-section-title-family:var(--font-display);--type-section-title-weight:400;--type-section-title-size:40px;--type-section-title-lh:1.1;--type-section-title-ls:-0.02em;
+  --type-subheading-family:var(--font-text);--type-subheading-weight:600;--type-subheading-size:24px;--type-subheading-lh:1.25;--type-subheading-ls:0;
+  --type-body-family:var(--font-text);--type-body-weight:400;--type-body-size:16px;--type-body-lh:1.6;--type-body-ls:0;
+  --type-card-title-family:var(--font-display);--type-card-title-weight:400;--type-card-title-size:28px;--type-card-title-lh:1.1;--type-card-title-ls:0;
+  --type-card-title-sm-family:var(--font-display);--type-card-title-sm-weight:400;--type-card-title-sm-size:24px;--type-card-title-sm-lh:1.2;--type-card-title-sm-ls:0;
+  --type-card-body-family:var(--font-text);--type-card-body-weight:400;--type-card-body-size:16px;--type-card-body-lh:1.5;--type-card-body-ls:0;
+  --type-label-family:var(--font-text);--type-label-weight:600;--type-label-size:14px;--type-label-lh:1.3;--type-label-ls:0;--type-label-caps-ls:0.06em;
+  --type-metric-family:var(--font-display);--type-metric-weight:400;--type-metric-size:28px;--type-metric-lh:1.1;--type-metric-ls:0;
+  --type-feature-family:var(--font-text);--type-feature-weight:600;--type-feature-size:20px;--type-feature-lh:1.3;--type-feature-ls:0;
+  --type-chip-family:var(--font-text);--type-chip-weight:500;--type-chip-size:13px;--type-chip-lh:14px;--type-chip-ls:0;
+  --type-sticker-family:var(--font-text);--type-sticker-weight:600;--type-sticker-size:15px;--type-sticker-lh:1.1;--type-sticker-ls:0;
+  --type-caption-family:var(--font-text);--type-caption-weight:400;--type-caption-size:14px;--type-caption-lh:1.5;--type-caption-ls:0;
+  --type-intro-title-family:var(--font-text);--type-intro-title-weight:600;--type-intro-title-size:24px;--type-intro-title-lh:1.25;--type-intro-title-ls:0;
+  --type-intro-heading-family:var(--font-text);--type-intro-heading-weight:600;--type-intro-heading-size:16px;--type-intro-heading-lh:1.6;--type-intro-heading-ls:0;
+  --type-menu-family:var(--font-text);--type-menu-weight:400;--type-menu-size:16px;--type-menu-lh:1.5;--type-menu-ls:0;--type-menu-active-weight:600;
+  --type-tabbar-family:var(--font-text);--type-tabbar-weight:500;--type-tabbar-size:14px;--type-tabbar-lh:1.2;--type-tabbar-ls:0;--type-tabbar-active-weight:600;
+  --type-tab-family:var(--font-text);--type-tab-weight:600;--type-tab-size:14px;--type-tab-lh:1.2;--type-tab-ls:0}
 @media (max-width:768px){
-  [data-case]{--cs-fs-index:56px;--cs-fs-section:28px;--cs-fs-sub:20px;--cs-fs-card:24px;--cs-fs-feature:18px;--cs-fs-metric:24px;
-    --cs-fs-card-body:15px}
+  [data-case]{--type-index-size:56px;--type-section-title-size:28px;--type-subheading-size:20px;--type-card-title-size:24px;
+    --type-metric-size:24px;--type-feature-size:18px}
 }
+/* the shorthands, one per role: font:var(--cs-type-<role>) */
+[data-case]{
+  --cs-type-index:var(--type-index-weight) var(--type-index-size)/var(--type-index-lh) var(--type-index-family);
+  --cs-type-section-label:var(--type-section-label-weight) var(--type-section-label-size)/var(--type-section-label-lh) var(--type-section-label-family);
+  --cs-type-section-title:var(--type-section-title-weight) var(--type-section-title-size)/var(--type-section-title-lh) var(--type-section-title-family);
+  --cs-type-subheading:var(--type-subheading-weight) var(--type-subheading-size)/var(--type-subheading-lh) var(--type-subheading-family);
+  --cs-type-body:var(--type-body-weight) var(--type-body-size)/var(--type-body-lh) var(--type-body-family);
+  --cs-type-card-title:var(--type-card-title-weight) var(--type-card-title-size)/var(--type-card-title-lh) var(--type-card-title-family);
+  --cs-type-card-title-sm:var(--type-card-title-sm-weight) var(--type-card-title-sm-size)/var(--type-card-title-sm-lh) var(--type-card-title-sm-family);
+  --cs-type-card-body:var(--type-card-body-weight) var(--type-card-body-size)/var(--type-card-body-lh) var(--type-card-body-family);
+  --cs-type-label:var(--type-label-weight) var(--type-label-size)/var(--type-label-lh) var(--type-label-family);
+  --cs-type-metric:var(--type-metric-weight) var(--type-metric-size)/var(--type-metric-lh) var(--type-metric-family);
+  --cs-type-feature:var(--type-feature-weight) var(--type-feature-size)/var(--type-feature-lh) var(--type-feature-family);
+  --cs-type-chip:var(--type-chip-weight) var(--type-chip-size)/var(--type-chip-lh) var(--type-chip-family);
+  --cs-type-sticker:var(--type-sticker-weight) var(--type-sticker-size)/var(--type-sticker-lh) var(--type-sticker-family);
+  --cs-type-caption:var(--type-caption-weight) var(--type-caption-size)/var(--type-caption-lh) var(--type-caption-family);
+  --cs-type-intro-title:var(--type-intro-title-weight) var(--type-intro-title-size)/var(--type-intro-title-lh) var(--type-intro-title-family);
+  --cs-type-intro-heading:var(--type-intro-heading-weight) var(--type-intro-heading-size)/var(--type-intro-heading-lh) var(--type-intro-heading-family);
+  --cs-type-menu:var(--type-menu-weight) var(--type-menu-size)/var(--type-menu-lh) var(--type-menu-family);
+  --cs-type-tabbar:var(--type-tabbar-weight) var(--type-tabbar-size)/var(--type-tabbar-lh) var(--type-tabbar-family);
+  --cs-type-tab:var(--type-tab-weight) var(--type-tab-size)/var(--type-tab-lh) var(--type-tab-family)}
 /* the header is the same on every page, case studies included: the black and white ticker and the black band (base.css) */
 .band{transition:background-color .3s ease}
 /* the template's spacing, from the Figma frame. Every case study shares it; change it here, not on single elements */
@@ -123,9 +170,9 @@
   --cs-part-gap:120px;      /* cover → opener → at a glance → body */
   --cs-intro-gap:30.5px;    /* cover image → about + meta */
   --cs-body-gap:80px;       /* side menu → content */
-  --cs-content-gap:120px;   /* section → section (80 on phones) */
-  --cs-section-gap:64px;    /* block → block inside a section */
-  --cs-attach-gap:20px;     /* section heading → its content (attach: true) */
+  --cs-content-gap:140px;   /* section → section (80 under 900 px, 72 on phones) */
+  --cs-section-gap:72px;    /* block → block inside a section (48 on phones) */
+  --cs-attach-gap:20px;     /* section heading → its content */
   --cs-block-gap:24px;      /* group → its why note */
   --cs-group-gap:24px;      /* subheading (+ its body) → content (every group) */
   --cs-action-gap:20px;     /* action: title → screenshot → problem / solution / why row */
@@ -142,9 +189,9 @@
 .cs-intro{display:flex;flex-direction:column;gap:var(--cs-intro-gap)}
 .case-hero{aspect-ratio:1200 / 660;border-radius:19px;background:var(--c-tint)}
 .cs-meta{display:grid;grid-template-columns:var(--cs-meta-cols,340px repeat(4,minmax(0,1fr)));gap:24px 40px}
-.cs-about h2{margin-bottom:7.6px;font:var(--cs-type-sub);color:var(--c-ink)}
+.cs-about h2{margin-bottom:8px;font:var(--cs-type-intro-title);color:var(--c-ink)}
 .cs-about p{font:var(--cs-type-body);color:var(--c-body)}
-.cs-meta-item h3{margin-bottom:12px;font:var(--cs-type-body-strong);color:var(--c-acc)}
+.cs-meta-item h3{margin-bottom:12px;font:var(--cs-type-intro-heading);color:var(--c-acc)}
 .cs-meta-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;font:var(--cs-type-body);color:var(--c-body)}
 
 
@@ -170,7 +217,7 @@
 .cs-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cs-row-gap)}
 .cs-number{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:var(--cs-card-pad);border-radius:12px;background:var(--c-tint)}
 .cs-number dd{font:var(--cs-type-metric);color:var(--c-acc)}
-.cs-number dt{font:var(--cs-type-stat-label,var(--cs-type-label));color:var(--c-stat-label,var(--c-acc))}   /* a case can restyle the label (dining.css) */
+.cs-number dt{font:var(--cs-type-label);color:var(--c-acc)}
 
 /* body: the sticky side menu (Figma Case Side Menu) beside the content */
 .cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:var(--cs-body-gap);align-items:start}
@@ -178,27 +225,28 @@
 /* the active item: a light grey rounded background and SemiBold, nothing else (no bar, border or shadow). 13.3 px in:
    where the text sat when the item had a 2 px bar before its 11.3 px padding */
 .cs-menu a{box-sizing:border-box;display:flex;align-items:center;height:30.5px;padding-left:13.3px;border-radius:5.7px;
-  font:var(--cs-type-caption);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
+  font:var(--cs-type-menu);color:var(--c-ink);text-decoration:none;transition:background-color .2s,border-color .2s}
 .cs-menu a:hover{background:color-mix(in srgb,var(--c-ink) 4%,transparent)}
-.cs-menu a[aria-current]{background:#F1F1F3;font-weight:600}
+.cs-menu a[aria-current]{background:#F1F1F3;font-weight:var(--type-menu-active-weight)}
 .cs-menu a:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
 
-/* sections: 120 apart (80 on phones); blocks 64 apart inside (an attached block sits 32 under the heading); a block's why note 24 below it */
+/* sections 140 apart (80 under 900 px, 72 on phones); blocks 72 apart inside (48 on phones); a section's first block, and an
+   attached one, sits 20 under the heading; a block's why note 24 below it */
 .cs-content{min-width:0;display:flex;flex-direction:column;gap:var(--cs-content-gap)}
 .cs-section{display:flex;flex-direction:column;gap:var(--cs-section-gap);scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
 /* SectionHeading (parts.js; Figma style A): the index number in the accent's light shade, then the label over the
    title, the text's bottom 10 px up so the title sits on the number's baseline */
 .cs-head{display:flex;align-items:flex-end;gap:20px}
-.cs-index{flex:none;font:var(--cs-type-index);letter-spacing:var(--cs-type-index-ls);color:var(--c-index,var(--c-shade,var(--c-tint)))}
+.cs-index{flex:none;font:var(--cs-type-index);letter-spacing:var(--type-index-ls);color:var(--c-index,var(--c-shade,var(--c-tint)))}
 .cs-head-text{min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
 .cs-lap{font:var(--cs-type-section-label);color:var(--c-acc)}
-.cs-title{font:var(--cs-type-section);letter-spacing:var(--cs-type-section-ls);color:var(--c-ink);outline:none}
+.cs-title{font:var(--cs-type-section-title);letter-spacing:var(--type-section-title-ls);color:var(--c-ink);outline:none}
 .cs-block{display:flex;flex-direction:column;gap:var(--cs-block-gap)}
-.cs-block.is-attached{margin-top:calc(var(--cs-attach-gap) - var(--cs-section-gap))}   /* attach-gap under the item before it */
+.cs-head + .cs-block,.cs-block.is-attached{margin-top:calc(var(--cs-attach-gap) - var(--cs-section-gap))}   /* attach-gap under the heading */
 .cs-group{display:flex;flex-direction:column;gap:var(--cs-group-gap)}
 /* Subheading (parts.js): a 4 × 24 accent bar, 12 px, the title; its one-line body 4 px under it */
 .cs-sub{display:flex;flex-direction:column;gap:4px}
-.cs-sub-title{display:flex;align-items:center;gap:12px;font:var(--cs-type-sub);color:var(--c-ink)}
+.cs-sub-title{display:flex;align-items:center;gap:12px;font:var(--cs-type-subheading);color:var(--c-ink)}
 .cs-sub-title::before{content:"";flex:none;width:4px;height:24px;border-radius:2px;background:var(--c-acc)}
 .cs-sub-body{font:var(--cs-type-body);color:var(--c-body)}
 .cs-lead{font:var(--cs-type-body);color:var(--c-body)}
@@ -227,13 +275,12 @@
 /* the why note (Figma "Why note", style B): a white speech bubble, accent outline, the "why?" sticker, then the reason */
 .cs-why-bubble{flex:1 1 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:var(--cs-why-gap);padding:var(--cs-why-pad);
   border:1px solid color-mix(in srgb,var(--c-acc) 25%,transparent);border-radius:20px 20px 20px 6px;background:var(--c-card)}
-.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--cs-type-label);color:var(--c-card)}
+.cs-sticker{padding:6px 12px;border-radius:999px;background:var(--c-acc);font:var(--cs-type-sticker);color:var(--c-card)}
 .cs-why-bubble p{font:var(--cs-type-body);color:var(--c-body)}
 
 /* the bigger labelled cards (cards kind, size: "lg") */
 .cs-row--lg{gap:var(--cs-grid-gap)}
 .cs-card--lg{gap:12px;padding:var(--cs-card-pad-outline);border-radius:16px}
-.cs-label--lg{font:600 14px/normal var(--font-text);color:var(--c-acc)}
 
 /* figures: pictures and diagrams at the column's width, scaled down (never cropped, never wider than the column) */
 .cs-img--fig{width:100%;max-width:100%;height:auto;border:0;background:none;border-radius:var(--cs-img-r,16px)}
@@ -248,14 +295,14 @@
 .cs-counts-fig{display:flex;flex-direction:column;gap:18.7px}
 .cs-counts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cs-counts li{display:flex;flex-direction:column;align-items:center;gap:17px;text-align:center}
-.cs-count-label{font:400 16px/1.5 var(--font-text);text-transform:uppercase;color:var(--c-ink)}
+.cs-count-label{font:var(--cs-type-card-body);text-transform:uppercase;color:var(--c-ink)}
 .cs-count-value{box-sizing:border-box;display:grid;place-items:center;min-width:86px;height:41.4px;padding:0 10px;
   border:1px solid color-mix(in srgb,var(--c-ink) 28%,transparent);border-radius:5.8px;background:var(--c-card);
-  font:600 18px/1.5 var(--font-text);color:var(--c-ink)}
+  font:var(--cs-type-feature);color:var(--c-ink)}
 
 /* priorities: the diagram beside a bullet list (Figma 3166:33641), in ink */
 .cs-priorities{display:grid;grid-template-columns:minmax(0,383.5fr) minmax(0,500fr);gap:16.3px;align-items:center}
-.cs-priorities-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px;font:400 16px/1.5 var(--font-text);color:var(--c-ink)}
+.cs-priorities-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px;font:var(--cs-type-card-body);color:var(--c-ink)}
 .cs-priorities-list li{display:flex;gap:.6em}
 .cs-priorities-list li::before{content:"•"}
 
@@ -266,7 +313,7 @@
   border-radius:99px;background:var(--c-tint)}
 .cs-tablist::-webkit-scrollbar{display:none}
 .cs-tab{position:relative;z-index:1;flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
-  font:600 14px/normal var(--font-text);color:var(--c-ink);transition:background-color .2s,color .2s}
+  font:var(--cs-type-tab);color:var(--c-ink);transition:background-color .2s,color .2s}
 .cs-tab:hover:not([aria-selected="true"]):not([aria-disabled="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
 /* a tab whose panel isn't built yet: muted, not clickable (caseTabs / initTabs skip it) */
 .cs-tab[aria-disabled="true"]{cursor:default;color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
@@ -290,7 +337,7 @@
 .cs-phones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cs-phones li{display:flex;flex-direction:column;gap:10px}
 .cs-phones .cs-img--fig{border-radius:0}
-.cs-phone-title{font:600 14px/normal var(--font-text);text-align:center;color:var(--c-ink)}
+.cs-phone-title{font:var(--cs-type-label);text-align:center;color:var(--c-ink)}
 .cs-phone-text{font:var(--cs-type-caption);color:var(--c-body)}
 
 /* the design-system panels (panels.js; Figma 3182:13907): one box, 440 px tall on desktop so switching tabs never moves
@@ -299,21 +346,21 @@
   border:1px solid var(--c-line,var(--c-tint));border-radius:20px;background:color-mix(in srgb,var(--c-tint) 30%,var(--c-card))}
 .cs-ds-group{display:flex;flex-direction:column;gap:10px}
 .cs-ds-label{font:var(--cs-type-label);color:var(--c-acc)}
-.cs-ds-text{margin-top:-6px;font:400 15px/normal var(--font-text);color:var(--c-body)}
+.cs-ds-text{margin-top:-6px;font:var(--cs-type-caption);color:var(--c-body)}
 /* Colour: six swatch cards in a row (an 84 px colour block with its hex, then name and role), the neutral ramp, the
    header gradient */
 .cs-swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .cs-swatch{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card)}
 .cs-swatch-block{box-sizing:border-box;height:84px;display:flex;align-items:flex-end;padding:0 0 10px 10px;background:var(--sw);
-  font:500 11px/normal var(--font-text);color:var(--c-ink)}
+  font:var(--cs-type-caption);color:var(--c-ink)}
 .cs-swatch-block.is-dark,.cs-ramp li.is-dark{color:#FFFFFF}
 .cs-swatch-meta{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px}
-.cs-swatch-name{font:600 13px/normal var(--font-text);color:var(--c-ink)}
-.cs-swatch-role{font:400 11px/normal var(--font-text);color:var(--c-body)}
+.cs-swatch-name{font:var(--cs-type-label);color:var(--c-ink)}
+.cs-swatch-role{font:var(--cs-type-caption);color:var(--c-body)}
 .cs-ramp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;
   border:1px solid var(--c-line);border-radius:14px}
 .cs-ramp li{box-sizing:border-box;height:44px;display:flex;align-items:flex-end;padding:0 0 10px 10px;background:var(--sw);
-  font:500 11px/normal var(--font-text);color:var(--c-ink)}
+  font:var(--cs-type-caption);color:var(--c-ink)}
 .cs-gradient{height:28px;border-radius:12px;background:linear-gradient(90deg,var(--g1),var(--g2))}
 /* Type: the typeface card (250 wide, full height) beside the scale table (style · sample · weight and size, hairlines
    between rows). The samples are the product's own font, Poppins (index.html), used only here */
@@ -321,11 +368,11 @@
 .cs-typeface{box-sizing:border-box;flex:none;width:250px;display:flex;flex-direction:column;justify-content:space-between;padding:24px;
   border:1px solid var(--c-line);border-radius:16px;background:var(--c-card)}
 .cs-typeface-sample{font:600 120px/1.1 'Poppins',sans-serif;color:var(--c-ink)}
-.cs-typeface-name{font:600 22px/normal var(--font-text);color:var(--c-ink)}
-.cs-typeface-weights{margin-top:4px;font:400 12px/normal var(--font-text);color:var(--c-body)}
+.cs-typeface-name{font:var(--cs-type-subheading);color:var(--c-ink)}
+.cs-typeface-weights{margin-top:4px;font:var(--cs-type-caption);color:var(--c-body)}
 .cs-scale{flex:1 1 0;min-width:0;align-self:flex-start;border-collapse:collapse;text-align:left}
-.cs-scale th,.cs-scale td{padding:11px 0;font:500 13px/normal var(--font-text);color:var(--c-ink)}
-.cs-scale thead th{padding:0 0 10px;font:600 12px/normal var(--font-text);color:var(--c-acc)}
+.cs-scale th,.cs-scale td{padding:11px 0;font:var(--cs-type-caption);color:var(--c-ink)}
+.cs-scale thead th{padding:0 0 10px;font:var(--cs-type-label);color:var(--c-acc)}
 .cs-scale tbody tr{border-top:1px solid var(--c-line)}
 .cs-scale tbody th{width:110px;padding-right:16px;color:var(--c-body)}
 .cs-scale :is(th,td):last-child{width:130px;text-align:right}
@@ -337,11 +384,11 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cs-ds-group--icons .cs-ds-label{margin-bottom:-16px}
 .cs-icons{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
 .cs-icons li{box-sizing:border-box;width:104px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0;
-  border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);font:500 13px/normal var(--font-text);color:var(--c-ink)}
+  border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);font:var(--cs-type-caption);color:var(--c-ink)}
 .cs-icon-glyph{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--c-tint)}
 .cs-ds img{display:block}
 .cs-navbar{display:flex;align-items:center;gap:28px;width:fit-content;padding:14px 24px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card)}
-.cs-navbar-active{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#000000;font:600 13px/normal var(--font-text);color:#FFFFFF}
+.cs-navbar-active{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#000000;font:var(--cs-type-label);color:#FFFFFF}
 /* an exported panel picture (Components, components.png): the export is the whole panel (its own edge and tint), so
    the box adds none; the picture is contained and centred at the panel height */
 .cs-ds--image{padding:0;border:0;border-radius:0;background:none}
@@ -429,11 +476,9 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
     --cs-grid-gap:16px;--cs-intro-gap:24px}
   .case-hero{aspect-ratio:auto;height:300px;border-radius:20px}
   /* the intro: the title, the summary, then Tools | Timeline over Team | Role */
-  .cs-about h2{margin-bottom:8px;font:600 24px/1.25 var(--font-text)}
   .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
-  /* key numbers: 2 × 2, the number 24 px (the case scale), its label Medium 14 */
+  /* key numbers: 2 × 2 (the number steps down with the case scale) */
   .cs-numbers{gap:16px}
-  .cs-number dt{font:500 14px/normal var(--font-text);color:var(--c-body)}
   /* the glance plays as one: everything fades up together (no sideways swipe, no stagger) */
   .cs-glance.is-armed :is(.cs-card,.cs-number){transform:translate3d(0,24px,0);transition-delay:0s}
   /* section headings: the number, 12 px, the label over the title */
@@ -447,8 +492,8 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
   .cs-menu{box-sizing:border-box;top:var(--head-h);z-index:49;height:var(--cs-tabbar-h);align-items:center;gap:4px;
     margin-inline:-16px;padding:0 16px;border-bottom:1px solid #ECEAF3;background:#FFFFFF}
   .cs-menu a{height:auto;margin-inline:auto;padding:6px 12px;border:0;border-radius:8px;white-space:nowrap;
-    font:500 14px/normal var(--font-text);color:var(--c-body)}
-  .cs-menu a[aria-current]{background:#F1F1F3;font-weight:600;color:var(--c-ink)}
+    font:var(--cs-type-tabbar);color:var(--c-body)}
+  .cs-menu a[aria-current]{background:#F1F1F3;font-weight:var(--type-tabbar-active-weight);color:var(--c-ink)}
   .cs-section{scroll-margin-top:calc(var(--head-h) + var(--case-sticky-gap))}
 }
 

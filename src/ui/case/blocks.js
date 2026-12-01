@@ -27,9 +27,9 @@ const KINDS = {
   action: (b, L) => `${subheading(b.title, b.lead)}${caseMedia(b.media || b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text">${esc(b.solution)}</p>`)}${whyNote(b.why, L)}</div>`,
   results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text">${esc(r.text)}</p>`)).join("")}</div>`,
-  /* size: "lg" = the bigger cards (18 px title and text, 24 px padding) */
+  /* size: "lg" = the bigger cards (24 px padding, 12 px gaps); the same label and text type as every card */
   cards: (b) => { const lg = b.size === "lg";
-    return `<div class="cs-row${lg ? " cs-row--lg" : ""}">${b.items.map((i) => card(`${label(i.label, lg ? "lg" : "")}<p class="cs-text">${esc(i.text)}</p>`, lg ? "lg" : "")).join("")}</div>`; },
+    return `<div class="cs-row${lg ? " cs-row--lg" : ""}">${b.items.map((i) => card(`${label(i.label)}<p class="cs-text">${esc(i.text)}</p>`, lg ? "lg" : "")).join("")}</div>`; },
   counts: (b) => `<div class="cs-counts-fig">${fig(b.image)}<ul class="cs-counts">${b.items.map((i) =>
     `<li><span class="cs-count-label">${esc(i.label)}</span><span class="cs-count-value">${esc(i.value)}</span></li>`).join("")}</ul></div>`,
   figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
