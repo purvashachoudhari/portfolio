@@ -2,16 +2,16 @@ import { PLAYGROUND_PAGE, CATEGORIES, PLAYGROUND } from "../../content/playgroun
 import { esc } from "../html.js";
 
 /* /playground (Figma "Playground — Gallery grid + filters", 3084:12533): filter pills + a project count, then a masonry
-   grid of cards (3 columns on laptops, 2 on tablets, 1 on phones, 16px gaps). Each card goes in the shortest column, so
+   grid of cards (4 columns from 1200px, 3 from 900px, 2 from 600px, 1 on phones, 16px gaps). Each card goes in the shortest column, so
    the columns stay even; cards are absolutely placed, so a filter change can glide the ones that stay to their new
    places (FLIP-style) while the others fade out. Cards rise in softly as they scroll into view.
    Every card is its media's own shape (width / height from the content file, so the space is held before it loads),
-   with the title under it. A category with no items gets no pill. The pill in use is kept in the address (#build-diary).
+   with its title and tag layered on its bottom edge over a soft gradient. A category with no items gets no pill. The pill in use is kept in the address (#build-diary).
    Content: src/content/playground.js. Styles: .pg in src/styles/page.css */
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
 const GAP = 16, OUT_MS = 250, STAGGER = 70, FIRST_DELAY = 150;
-const colsFor = () => (matchMedia("(min-width: 1025px)").matches ? 3 : matchMedia("(min-width: 769px)").matches ? 2 : 1);
+const colsFor = () => (matchMedia("(min-width: 1200px)").matches ? 4 : matchMedia("(min-width: 900px)").matches ? 3 : matchMedia("(min-width: 600px)").matches ? 2 : 1);
 const count = (n) => `${n} ${n === 1 ? "project" : "projects"}`;
 const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src || "");
 const has = (v) => typeof v === "string" && v.trim() !== "";
@@ -31,8 +31,8 @@ function tileHTML(p, i) {
     <div class="pg-reveal">
       <figure class="pg-tile">
         ${mediaHTML(p)}
-        <figcaption class="pg-cap"><span class="pg-name">${esc(p.title)}</span>${cat.tag ? `<span class="pg-tag">${esc(cat.tag)}</span>` : ""}</figcaption>
-        ${has(p.description) ? `<p class="pg-desc">${esc(p.description)}</p>` : ""}
+        <span class="pg-scrim" aria-hidden="true"></span>
+        <figcaption class="pg-cap"><span class="pg-text"><span class="pg-name">${esc(p.title)}</span>${has(p.description) ? `<span class="pg-desc">${esc(p.description)}</span>` : ""}</span>${cat.tag ? `<span class="pg-tag">${esc(cat.tag)}</span>` : ""}</figcaption>
       </figure>
     </div>
   </li>`;

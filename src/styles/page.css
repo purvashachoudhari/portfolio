@@ -646,7 +646,7 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .pg-filter[aria-pressed="true"]{background:#0E1B2B;border-color:#0E1B2B;color:#FFFFFF}
 .pg-filter:focus-visible{outline:2px solid var(--brand-blue);outline-offset:2px}
 .pg-count{margin:0;font:var(--type-small);color:var(--slate)}
-/* the grid: cards are placed by playground.js (width, translate; height = their own); the ones that stay glide when a filter changes */
+/* the grid: cards are placed by playground.js (width, translate; height = the media's own); the ones that stay glide when a filter changes */
 .pg-grid{position:relative;list-style:none;margin:34px 0 0;padding:0;transition:height .4s cubic-bezier(.22,1,.36,1)}
 .pg-cell{position:absolute;left:0;top:0;transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .25s ease}
 .pg-cell[hidden]{display:none}
@@ -656,22 +656,30 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 /* scroll reveal (once): rise 24px, from 98%, 700ms */
 .pg-reveal{opacity:0;transform:translateY(24px) scale(.98);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
 .pg-reveal.is-in{opacity:1;transform:none}
-/* the card: the media at its own shape (aspect-ratio from the file's width / height, set inline), 16px corners, no shadow,
-   no crop or fill; the title and tag under it */
-.pg-tile{margin:0}
-.pg-media{display:block;width:100%;height:auto;border-radius:16px;background:var(--ph)}
+/* the card: just the media at its own shape (aspect-ratio from the file's width / height, set inline), 16px corners, no shadow,
+   no crop or fill; title (bottom left) and tag (bottom right) layered on it, 12px in, over a gradient on the bottom 40% */
+.pg-tile{position:relative;margin:0;border-radius:16px;overflow:hidden}
+.pg-media{display:block;width:100%;height:auto;background:var(--ph)}
 /* no media: the light-blue placeholder with a dashed border inside and a centred label */
 .pg-ph{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px dashed rgba(31,90,142,.4);background:#DDE5EE}
 .pg-ph-label{font:var(--type-small);color:var(--brand-blue)}
-.pg-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.pg-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--type-body-strong);color:var(--navy)}
-.pg-tag{flex:none;padding:5px 11px;border:1px solid #D5DDE6;border-radius:999px;font:var(--type-small);color:var(--slate);white-space:nowrap}
-.pg-desc{margin:2px 0 0;font:var(--type-small);color:var(--slate)}
+/* the gradient runs to .65; at rest it shows at .85 of that (= .55), on hover in full */
+.pg-scrim{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.65));opacity:.846;pointer-events:none;transition:opacity .2s ease}
+.pg-cap{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+.pg-text{min-width:0;display:flex;flex-direction:column;gap:2px;transition:transform .2s ease}
+.pg-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font:600 15px/1.3 var(--font-text);color:#FFFFFF}
+.pg-desc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--type-small);color:rgba(255,255,255,.85)}
+/* the tag: the chip size (24 tall: 5 + 14 + 5), black glass */
+.pg-tag{flex:none;box-sizing:border-box;height:24px;padding:5px 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:500 13px/14px var(--font-text);color:#FFFFFF;white-space:nowrap}
+@media (hover:hover){ .pg-tile:hover .pg-scrim{opacity:1} .pg-tile:hover .pg-text{transform:translateY(-2px)} }
+@media (max-width:599px){ .pg-name{font-size:14px} }
 @media (max-width:768px){ .pg-filter{height:36px;padding:0 16px} .pg-grid{margin-top:24px} }
 /* reduced motion: no movement anywhere; cards only fade in (200ms); filters swap at once */
 @media (prefers-reduced-motion: reduce){
   .pg-bar{animation:none}
-  .pg-grid,.pg-cell{transition:none}
+  .pg-grid,.pg-cell,.pg-scrim,.pg-text{transition:none}
+  .pg-tile:hover .pg-text{transform:none}
   .pg-reveal{transform:none;transition:opacity .2s ease}
 }
 
