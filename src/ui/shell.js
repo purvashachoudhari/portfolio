@@ -161,8 +161,8 @@ const navOnBand = (on) => html.classList.toggle("nav-band", on);
 const park = (el, to) => { if (el) el.style.translate = to; };   // move off screen at once (it's hidden from view anyway)
 const unpark = (el) => { if (el) el.style.translate = ""; };
 
-/* ---------- lap + metrics pills and the story button: island only ---------- */
-const pills = () => [...document.querySelectorAll(".lap, .watch, .story-btn")];
+/* ---------- the metrics pill and the story button: island only ---------- */
+const pills = () => [...document.querySelectorAll(".watch, .story-btn")];
 const statsBox = document.querySelector(".stats");
 /* the offset that takes a pill off screen through its nearest edge */
 function offEdge(el) {

@@ -10,8 +10,8 @@
   --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
-/* THE glass: the Figma nav pill's dark glass (1025:59), shared by every glass surface: the nav pill, the LAP / stats
-   pills, the Feedback tab and panel, the Contact pop-up, the story (i) button and pop-up, and the standee data cards and
+/* THE glass: the Figma nav pill's dark glass (1025:59), shared by every glass surface: the nav pill, the stats
+   pill, the Feedback tab and panel, the Contact pop-up, the story (i) button and pop-up, and the standee data cards and
    CTA pills. Add class="glass-dark" (it carries only the surface; each component keeps its own shape, spacing and
    hover), so they always stay identical. No drop shadow, no inset highlight */
 .glass-dark{background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);
@@ -21,13 +21,13 @@
      Archivo Black  display headlines: the hero title, every page title in the header, the Work card titles, the big
                     case study numbers. It comes in one weight only (400): never set it bolder, or browsers fake the bold
    Every size, weight and line height comes from the one type scale: src/styles/typography.css */
-/* landing (island): one right margin shared by the nav pill and the LAP / stats pills */
+/* landing (island): one right margin shared by the nav pill and the stats pill */
 :root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
   /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.
      (Only the page content sits in the centered 1200px column.)
        --nav-top      the landing: the nav pill's top = the hero title's top (inner pages centre both in the blue band instead)
        --frame-left   the title's left edge (the landing hero's left margin)
-       --frame-right  the nav pill's right edge (= the LAP / stats pills' right edge) */
+       --frame-right  the nav pill's right edge (= the stats pill's right edge) */
   --nav-top:54px;--frame-left:var(--top-pad);--frame-right:var(--edge);
   /* phones: the bottom tab bar's height (without the safe area) */
   --tabbar-h:53px}

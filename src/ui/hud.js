@@ -167,15 +167,6 @@ export function renderPills() {
   css.render(cssScene, camera);
 }
 
-/* lap counter: two-digit number, a quick flip up (next lap) or down (back a lap) */
-const lapNum = $("lapNum"); let shownLap = 1;
-export function updateLap(n) {
-  if (n === shownLap) return;
-  const dir = n > shownLap ? "up" : "down"; shownLap = n;
-  lapNum.textContent = String(n).padStart(2, "0");
-  lapNum.classList.remove("up", "down"); void lapNum.offsetWidth; lapNum.classList.add(dir);
-}
-
 /* race watch */
 const els = { dist: $("dist"), pace: $("pace"), time: $("time") }, last = {};
 const put = (k, v, apply) => { if (last[k] !== v) { last[k] = v; apply(v); } };

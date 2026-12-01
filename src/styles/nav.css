@@ -1,5 +1,5 @@
 /* ---------- Nav Pill (Figma 1025:59): top right, the shared .glass-dark surface (base.css), icon-only items ---------- */
-/* right edge --frame-right on every page (= the LAP / stats pills'); top: --nav-top on the landing, centred in the blue band on inner pages.
+/* right edge --frame-right on every page (= the stats pill's); top: --nav-top on the landing, centred in the blue band on inner pages.
    Island ⇄ page it slides out to the right and back in (shell.js); page ⇄ page it stays put. Either way the highlight
    glides to the new item the moment the route changes (main.js → setNav) */
 .nav-pill{position:fixed;z-index:50;top:calc(var(--nav-top) + env(safe-area-inset-top));right:var(--frame-right);

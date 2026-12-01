@@ -16,7 +16,7 @@ import { updateCamera, skipIntro } from "./runner/camera.js";
 import { run, ui } from "./state.js";
 import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "./controls/input.js";
 import { sound, footstep, applause } from "./audio/sound.js";
-import { updatePill, renderPills, updateHUD, updateLap, hideStartHints } from "./ui/hud.js";
+import { updatePill, renderPills, updateHUD, hideStartHints } from "./ui/hud.js";
 import { finishTyping } from "./ui/hero.js";
 import { COINS_ENABLED } from "./content/site.js";
 import { initDock } from "./ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
@@ -111,7 +111,7 @@ function tick(now) {
   updatePill();
   /* up a lap crossing the lap line forward, down a lap running back across it */
   const nowLap = Math.floor(s / L) + 1;
-  if (nowLap !== lapNo) { if (nowLap > lapNo) lapDone(); lapNo = nowLap; updateLap(lapNo); }
+  if (nowLap !== lapNo) { if (nowLap > lapNo) lapDone(); lapNo = nowLap; }   // counted, not shown
   updateHUD(s, speed, run.raceTime);
 
   renderer.render(scene, camera);

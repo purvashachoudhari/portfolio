@@ -6,15 +6,6 @@
 /* fixed slots sized for each value's longest format, so the watch never changes width */
 #dist{width:4.4em} #pace,#time{width:2.75em}
 
-/* lap counter: small glass pill just left of the watch */
-.lap{box-sizing:border-box;height:34px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden}
-.lap .k{font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);opacity:.85}
-.lap .n{display:inline-block;font:var(--type-body-strong);font-variant-numeric:tabular-nums}
-.lap .n.up{animation:lapUp .32s cubic-bezier(.2,.8,.2,1)}
-.lap .n.down{animation:lapDown .32s cubic-bezier(.2,.8,.2,1)}
-@keyframes lapUp{from{opacity:0;transform:translateY(60%) rotateX(70deg)}to{opacity:1;transform:none}}
-@keyframes lapDown{from{opacity:0;transform:translateY(-60%) rotateX(-70deg)}to{opacity:1;transform:none}}
-
 /* gate pills ("View Work →"): HTML buttons placed in 3D under each banner by src/ui/hud.js (CSS3DRenderer).
    The nav pill's dark glass. Drawn at 2x CSS size and scaled down in 3D, so the text stays crisp: every px value is doubled
    (the label is body-strong at 2x) */
@@ -74,14 +65,13 @@
 .start{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:rgba(28,34,48,.86);color:#FFFFFF;font:var(--type-body-strong);transition:opacity .5s;pointer-events:none;white-space:nowrap}
 .start.gone{opacity:0}
 
-/* bottom row: lap pill + watch, bottom right */
+/* bottom row: the watch (race stats), bottom right */
 .bottom{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:1;display:flex;justify-content:flex-end;padding:0 var(--edge);pointer-events:none}
 .bottom>*{pointer-events:auto}
 .stats{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 @media (max-width:820px){
   .bottom{bottom:calc(12px + env(safe-area-inset-bottom))}
   .watch{gap:14px;padding:0 18px} .watch .v{font:var(--type-h3)}
-  .lap{height:30px;padding:0 14px}
 }
 
 /* top bar: hero text top left (--nav-top, --frame-left); the inner pages' titles sit at the same spot */
@@ -115,24 +105,24 @@
 }
 
 /* intro fly-in: the HUD stays hidden, then fades in as the swoop lands (the hero types itself in meanwhile) */
-.watch,.lap{transition:opacity .6s ease}
-html.intro .nav-pill,html.intro .watch,html.intro .lap,html.intro .start,html.intro .gate-layer,html.intro .story-btn{opacity:0;pointer-events:none}
+.watch{transition:opacity .6s ease}
+html.intro .nav-pill,html.intro .watch,html.intro .start,html.intro .gate-layer,html.intro .story-btn{opacity:0;pointer-events:none}
 .story-btn{transition:opacity .6s ease}
-@media (prefers-reduced-motion: reduce){ .start{transition:none} .lap .n.up,.lap .n.down{animation:none} .watch,.lap{transition:none} .hero-rule,.hero-sub{transition:none} .hero .caret{animation:none} }
+@media (prefers-reduced-motion: reduce){ .start{transition:none} .watch{transition:none} .hero-rule,.hero-sub{transition:none} .hero .caret{animation:none} }
 
-/* lap + metrics pills: only on the island. Off on inner pages (set before first paint on a direct load, index.html):
+/* the metrics pill and story button: only on the island. Off on inner pages (set before first paint on a direct load, index.html):
    invisible, so they can't be clicked, focused or read out. shell.js slides them out / back in */
-html.hud-off .lap,html.hud-off .watch,html.hud-off .story-btn,html.hud-off .story{visibility:hidden;pointer-events:none}
+html.hud-off .watch,html.hud-off .story-btn,html.hud-off .story{visibility:hidden;pointer-events:none}
 
 /* "Scroll to start running ↓" chip: hidden on all devices for now (markup and JS kept) */
 .start{display:none}
-/* phones (≤ 768px): no LAP pill or race stats at all — just the bottom tab bar.
+/* phones (≤ 768px): no race stats at all — just the bottom tab bar.
    The hero block sits 25px lower than on desktop (--hero-shift 45px instead of 20px, in base.css) */
 @media (max-width:768px){ .bottom{display:none} }
 
 
 /* ---------- story button (landing only, src/ui/story.js): bottom left, left edge on the hero title's margin, bottom in line
-   with the LAP / stats pills. The nav pill's dark glass; info icon ⇄ close icon. Phones: just above the bottom tab bar ---------- */
+   with the stats pill. The nav pill's dark glass; info icon ⇄ close icon. Phones: just above the bottom tab bar ---------- */
 :root{--story-bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (max-width:820px){ :root{--story-bottom:calc(12px + env(safe-area-inset-bottom))} }
 @media (max-width:768px){ :root{--story-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px)} }

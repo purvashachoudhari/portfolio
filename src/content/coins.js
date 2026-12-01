@@ -1,5 +1,5 @@
-/* Coins round the island track (src/scene/coins.js) and the comment pill beside LAP (src/ui/coinMessage.js). Edit
-   freely. Switched on and off by COINS_ENABLED in src/content/site.js.
+/* Coins round the island track (src/scene/coins.js) and the comment pill above the race stats
+   (src/ui/coinMessage.js). Edit freely. Switched on and off by COINS_ENABLED in src/content/site.js.
 
    layout:   perStation  coins on each station's stretch: the track from the previous station's flag to this one's
                          (every station in src/content/stations.js), spread evenly over what the clear zones leave:
@@ -16,12 +16,12 @@
 export const COIN_LAYOUT = { perStation: 3, clearAfter: 8, clearBefore: 8, height: 0.6, start: { count: 2, ahead: 4, clear: 2 } };
 
 export const COIN_MESSAGES = {
-  idle: "Scroll to run. Collect the coins 🪙",
+  idle: "Scroll to run. Collect the coins.",
   stations: {
-    work: "The more you run, the more you motivate me 🏃‍♀️",
+    work: "The more you run, the more you motivate me.",
     lenses: "Okay, you're officially my pacer.",   // the Playground station
     about: "Better than coffee. And I'd know: 0 coffees, ever.",
-    resume: "Still running? You'd fit right in on my team.",
-    contact: "Lap complete. You just made my day ✨"
+    resume: "Still scrolling? I'd fit well on your team.",
+    contact: "Lap complete. You just made my day."
   }
 };
