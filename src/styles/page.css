@@ -170,7 +170,7 @@
 .cs-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--cs-row-gap)}
 .cs-number{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:var(--cs-card-pad);border-radius:12px;background:var(--c-tint)}
 .cs-number dd{font:var(--cs-type-metric);color:var(--c-acc)}
-.cs-number dt{font:var(--cs-type-label);color:var(--c-acc)}
+.cs-number dt{font:var(--cs-type-stat-label,var(--cs-type-label));color:var(--c-stat-label,var(--c-acc))}   /* a case can restyle the label (dining.css) */
 
 /* body: the sticky side menu (Figma Case Side Menu) beside the content */
 .cs-body{display:grid;grid-template-columns:209.5px minmax(0,1fr);gap:var(--cs-body-gap);align-items:start}
@@ -189,7 +189,7 @@
 /* SectionHeading (parts.js; Figma style A): the index number in the accent's light shade, then the label over the
    title, the text's bottom 10 px up so the title sits on the number's baseline */
 .cs-head{display:flex;align-items:flex-end;gap:20px}
-.cs-index{flex:none;font:var(--cs-type-index);letter-spacing:var(--cs-type-index-ls);color:var(--c-shade,var(--c-tint))}
+.cs-index{flex:none;font:var(--cs-type-index);letter-spacing:var(--cs-type-index-ls);color:var(--c-index,var(--c-shade,var(--c-tint)))}
 .cs-head-text{min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
 .cs-lap{font:var(--cs-type-section-label);color:var(--c-acc)}
 .cs-title{font:var(--cs-type-section);letter-spacing:var(--cs-type-section-ls);color:var(--c-ink);outline:none}
@@ -233,7 +233,7 @@
 /* the bigger labelled cards (cards kind, size: "lg") */
 .cs-row--lg{gap:var(--cs-grid-gap)}
 .cs-card--lg{gap:12px;padding:var(--cs-card-pad-outline);border-radius:16px}
-.cs-label--lg{font:var(--cs-type-feature);color:var(--c-ink)}
+.cs-label--lg{font:600 14px/normal var(--font-text);color:var(--c-acc)}
 
 /* figures: pictures and diagrams at the column's width, scaled down (never cropped, never wider than the column) */
 .cs-img--fig{width:100%;max-width:100%;height:auto;border:0;background:none;border-radius:var(--cs-img-r,16px)}
@@ -248,36 +248,23 @@
 .cs-counts-fig{display:flex;flex-direction:column;gap:18.7px}
 .cs-counts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cs-counts li{display:flex;flex-direction:column;align-items:center;gap:17px;text-align:center}
-.cs-count-label{font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-ink)}
+.cs-count-label{font:400 16px/1.5 var(--font-text);text-transform:uppercase;color:var(--c-ink)}
 .cs-count-value{box-sizing:border-box;display:grid;place-items:center;min-width:86px;height:41.4px;padding:0 10px;
-  border:1px solid color-mix(in srgb,var(--c-ink) 25%,transparent);border-radius:5.8px;background:var(--c-card);
-  font:var(--cs-type-feature);color:var(--c-ink)}
+  border:1px solid color-mix(in srgb,var(--c-ink) 28%,transparent);border-radius:5.8px;background:var(--c-card);
+  font:600 18px/1.5 var(--font-text);color:var(--c-ink)}
 
-/* rings: a photo, then three percentage rings (lime = the share, ink = the rest) over what they mean */
-.cs-rings{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:45px}
-.cs-rings li{display:flex;flex-direction:column;align-items:center;gap:50px;text-align:center}
-.cs-ring{position:relative;width:138px;aspect-ratio:1;display:grid;place-items:center;font:var(--cs-type-feature);color:var(--c-ink)}
-.cs-ring::before{content:"";position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(var(--c-lime) calc(var(--v) * 1%),var(--c-ink) 0);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 22px),var(--c-ink) calc(100% - 21px));
-  mask:radial-gradient(farthest-side,transparent calc(100% - 22px),var(--c-ink) calc(100% - 21px))}
-.cs-ring-text{font:var(--cs-type-body);color:var(--c-body)}
-.cs-ring-text strong{font-weight:600}
-
-/* priorities: the diagram beside an intro and a bullet list */
+/* priorities: the diagram beside a bullet list (Figma 3166:33641), in ink */
 .cs-priorities{display:grid;grid-template-columns:minmax(0,383.5fr) minmax(0,500fr);gap:16.3px;align-items:center}
-.cs-priorities-text{font:var(--cs-type-body);color:var(--c-body)}
-.cs-priorities-text ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px}
-.cs-priorities-text p + ul{margin-top:calc(30px + 1.5em)}   /* under the intro, when there is one */
-.cs-priorities-text li{display:flex;gap:.6em}
-.cs-priorities-text li::before{content:"•"}
+.cs-priorities-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px;font:400 16px/1.5 var(--font-text);color:var(--c-ink)}
+.cs-priorities-list li{display:flex;gap:.6em}
+.cs-priorities-list li::before{content:"•"}
 
 /* testing: the heatmaps, then what went better (tint) and what still got in the way (outlined) */
 .cs-testing{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 27px}
 .cs-test{box-sizing:border-box;min-height:177px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:12px;
   padding:24px;border-radius:10px}
-.cs-test p{align-self:stretch;font:var(--cs-type-card-body);color:var(--c-body)}
-.cs-test-tag{padding:0 8px;font:var(--cs-type-label);letter-spacing:var(--cs-type-eyebrow-ls);text-transform:uppercase;color:var(--c-acc)}
+.cs-test p{align-self:stretch;font:var(--cs-type-card-body);color:var(--c-ink)}
+.cs-test-tag{padding:0 8px;font:700 10px/normal var(--font-text);color:var(--c-acc)}
 .cs-test--improvement{background:var(--c-tint)}
 .cs-test--friction{border:1px solid var(--c-line,color-mix(in srgb,var(--c-body) 18%,transparent));background:var(--c-card)}
 .cs-test--friction .cs-test-tag{color:var(--c-body)}
@@ -288,7 +275,7 @@
   border-radius:99px;background:var(--c-tint)}
 .cs-tablist::-webkit-scrollbar{display:none}
 .cs-tab{flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
-  font:var(--cs-type-chip);color:var(--c-ink);transition:background-color .2s,color .2s}
+  font:600 14px/normal var(--font-text);color:var(--c-ink);transition:background-color .2s,color .2s}
 .cs-tab:hover:not([aria-selected="true"]):not([aria-disabled="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
 /* a tab whose panel isn't built yet: muted, not clickable (caseTabs / initTabs skip it) */
 .cs-tab[aria-disabled="true"]{cursor:default;color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
@@ -306,25 +293,61 @@
 .cs-phones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cs-phones li{display:flex;flex-direction:column;gap:10px}
 .cs-phones .cs-img--fig{border-radius:0}
-.cs-phone-title{font:var(--cs-type-feature);color:var(--c-ink)}
+.cs-phone-title{font:600 14px/normal var(--font-text);text-align:center;color:var(--c-ink)}
 .cs-phone-text{font:var(--cs-type-caption);color:var(--c-body)}
 
-/* palette (a "swatches" tab panel): key colours, a neutral bar and a gradient strip; the colours themselves come from the
-   case file as --sw / --g1 / --g2 */
-.cs-palette{box-sizing:border-box;display:flex;flex-direction:column;gap:28px;min-height:440px;padding:40px;
-  border:1px solid var(--c-line,var(--c-tint));border-radius:20px;background:color-mix(in srgb,var(--c-tint) 40%,var(--c-card))}
-.cs-palette-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:24px}
-.cs-palette-key li{display:flex;flex-direction:column;gap:8px}
-.cs-palette-dot{width:84px;height:84px;border-radius:50%;background:var(--sw)}
-.cs-palette-name{font:var(--cs-type-feature);color:var(--c-ink)}
-.cs-palette-label{font:var(--cs-type-label);color:var(--c-acc)}
-.cs-palette-hex,.cs-palette-role{font:var(--cs-type-caption);color:var(--c-body)}
-.cs-palette-neutrals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;
-  border:1px solid var(--c-line,var(--c-tint));border-radius:12px}
-.cs-palette-neutrals li{box-sizing:border-box;display:flex;align-items:flex-end;height:64px;padding:0 0 8px 10px;background:var(--sw);
-  font:var(--cs-type-caption);color:var(--c-ink)}
-.cs-palette-neutrals li.is-dark{color:var(--c-card)}
-.cs-palette-gradient{height:28px;border-radius:8px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+/* the design-system panels (panels.js; Figma 3182:13907): one box, 440 px tall on desktop so switching tabs never moves
+   the page, the tint at 30% on white, the case's 1px edge. Group labels in the accent; the groups spread over the box */
+.cs-ds{box-sizing:border-box;height:440px;display:flex;flex-direction:column;justify-content:space-between;padding:40px;overflow:hidden;
+  border:1px solid var(--c-line,var(--c-tint));border-radius:20px;background:color-mix(in srgb,var(--c-tint) 30%,var(--c-card))}
+.cs-ds-group{display:flex;flex-direction:column;gap:10px}
+.cs-ds-label{font:var(--cs-type-label);color:var(--c-acc)}
+.cs-ds-text{margin-top:-6px;font:400 15px/normal var(--font-text);color:var(--c-body)}
+/* Colour: six swatch cards in a row (an 84 px colour block with its hex, then name and role), the neutral ramp, the
+   header gradient */
+.cs-swatches{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.cs-swatch{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--c-line);border-radius:16px;background:var(--c-card)}
+.cs-swatch-block{box-sizing:border-box;height:84px;display:flex;align-items:flex-end;padding:0 0 10px 10px;background:var(--sw);
+  font:500 11px/normal var(--font-text);color:var(--c-ink)}
+.cs-swatch-block.is-dark,.cs-ramp li.is-dark{color:#FFFFFF}
+.cs-swatch-meta{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px}
+.cs-swatch-name{font:600 13px/normal var(--font-text);color:var(--c-ink)}
+.cs-swatch-role{font:400 11px/normal var(--font-text);color:var(--c-body)}
+.cs-ramp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;
+  border:1px solid var(--c-line);border-radius:14px}
+.cs-ramp li{box-sizing:border-box;height:44px;display:flex;align-items:flex-end;padding:0 0 10px 10px;background:var(--sw);
+  font:500 11px/normal var(--font-text);color:var(--c-ink)}
+.cs-gradient{height:28px;border-radius:12px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+/* Type: the typeface card (250 wide, full height) beside the scale table (style · sample · weight and size, hairlines
+   between rows). The samples are the product's own font, Poppins (index.html), used only here */
+.cs-ds--type{flex-direction:row;justify-content:flex-start;gap:40px}
+.cs-typeface{box-sizing:border-box;flex:none;width:250px;display:flex;flex-direction:column;justify-content:space-between;padding:24px;
+  border:1px solid var(--c-line);border-radius:16px;background:var(--c-card)}
+.cs-typeface-sample{font:600 120px/1.1 'Poppins',sans-serif;color:var(--c-ink)}
+.cs-typeface-name{font:600 22px/normal var(--font-text);color:var(--c-ink)}
+.cs-typeface-weights{margin-top:4px;font:400 12px/normal var(--font-text);color:var(--c-body)}
+.cs-scale{flex:1 1 0;min-width:0;align-self:flex-start;border-collapse:collapse;text-align:left}
+.cs-scale th,.cs-scale td{padding:11px 0;font:500 13px/normal var(--font-text);color:var(--c-ink)}
+.cs-scale thead th{padding:0 0 10px;font:600 12px/normal var(--font-text);color:var(--c-acc)}
+.cs-scale tbody tr{border-top:1px solid var(--c-line)}
+.cs-scale tbody th{width:110px;padding-right:16px;color:var(--c-body)}
+.cs-scale :is(th,td):last-child{width:130px;text-align:right}
+td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',sans-serif}
+/* Icons: tiles (the 24 px glyph on a 48 px tint square, its name), then the states: the nav bar, the active tab a black
+   pill with the white icon and label */
+.cs-ds--icons{justify-content:space-between}
+.cs-ds-group--icons{gap:20px}
+.cs-ds-group--icons .cs-ds-label{margin-bottom:-16px}
+.cs-icons{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+.cs-icons li{box-sizing:border-box;width:104px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0;
+  border:1px solid var(--c-line);border-radius:16px;background:var(--c-card);font:500 13px/normal var(--font-text);color:var(--c-ink)}
+.cs-icon-glyph{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--c-tint)}
+.cs-ds img{display:block}
+.cs-navbar{display:flex;align-items:center;gap:28px;width:fit-content;padding:14px 24px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card)}
+.cs-navbar-active{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#000000;font:600 13px/normal var(--font-text);color:#FFFFFF}
+/* an exported panel picture (Components): it fills the box */
+.cs-ds--image{padding:0}
+.cs-ds--image .cs-img--fig{height:100%;border-radius:0}
 
 /* the opener (src/ui/case/opener.js): Dining's food dating app card, inside its cover (NotifyCover.css), at the Figma
    card's sizes ÷ 1.24 (the cover draws it 1.24× in the frame: 335 × 302, Figma 3302:14818). Two faces in one spot,
@@ -378,15 +401,23 @@
   .cs-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs-img--side{width:100%;height:auto;aspect-ratio:var(--cs-side-ratio,380 / 322)}
   .cs-counts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
-  .cs-rings{grid-template-columns:minmax(0,1fr);gap:40px}
-  .cs-rings li{gap:24px}
   .cs-priorities{grid-template-columns:minmax(0,1fr);gap:24px}
-  .cs-priorities-text p + ul{margin-top:24px}
   .cs-testing{grid-template-columns:minmax(0,1fr);gap:16px}
   .cs-test{min-height:0}
   .cs-phones{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
-  .cs-palette{min-height:0;padding:20px}
-  .cs-palette-neutrals{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* the design-system panels: as tall as their content, the rows stack or wrap */
+  .cs-ds{height:auto;justify-content:flex-start;gap:28px;padding:20px}
+  .cs-swatches{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cs-ramp{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cs-ds--type{flex-direction:column;gap:24px}
+  .cs-typeface{width:auto;gap:16px}
+  .cs-typeface-sample{font-size:88px}
+  .cs-scale{align-self:stretch}
+  .cs-scale tbody th,.cs-scale :is(th,td):last-child{width:auto}
+  .cs-icons{gap:12px}
+  .cs-icons li{width:calc((100% - 24px) / 3)}
+  .cs-ds-group--icons .cs-ds-label{margin-bottom:-12px}
+  .cs-ds--image{padding:0}
 }
 @media (max-width:560px){ .cs-meta{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:767px){ .cs-screens{height:200px} }

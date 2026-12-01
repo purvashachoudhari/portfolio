@@ -9,3 +9,13 @@
 .ic-points{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .ic-points li{display:flex;gap:8px;font:var(--cs-type-card-body);color:var(--c-body)}
 .ic-points li::before{content:"•";flex:none;color:var(--c-acc)}
+
+/* the stat card (an item with stat; Figma 3293:14775): the --c-lime band (24 / 24 / 20 padding) with the number and the
+   source Chip (on white) over the big stat in the accent, then the body (24 padding): the title in ink, the text */
+.ic-card--stat{gap:0;padding:0;overflow:hidden}
+.ic-band{box-sizing:border-box;align-self:stretch;display:flex;flex-direction:column;gap:4px;padding:24px 24px 20px;background:var(--c-lime,var(--c-shade))}
+.ic-band-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ic-band .cs-chip{background:var(--c-card)}
+.ic-stat{margin:0;font:400 64px/normal var(--font-display);letter-spacing:-.03em;color:var(--c-acc)}
+.ic-body{display:flex;flex-direction:column;gap:10px;padding:24px}
+.ic-card--stat .ic-title{font:400 22px/normal var(--font-display);color:var(--c-ink)}

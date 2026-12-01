@@ -1,4 +1,4 @@
-/* Case study: Dining at Karnavati (/work/dining), from Figma "Case Study — Dining at Karnavati" (3165:13339).
+/* Case study: Dining at Karnavati (/work/dining), from Figma "Case Study — Dining at Karnavati (v1)" (3165:13339).
    Everything the page says lives here; src/ui/views/caseStudy.js renders it with the shared parts in src/ui/case/ (the
    same template as Mera Monitor: see src/content/cases/mera.js for the fields every case shares).
 
@@ -6,21 +6,19 @@
    hero:   the notification cover (src/components/case/NotifyCover.js): the exported cover frame (the phones on the
            tint) and notify, the "food dating app" cards (src/ui/case/opener.js) the bell opens into. The Work card
            shows the same cover (src/ui/views/work.js).
-   Kinds used here beyond Mera's:
-     text       { text }                                   a lead paragraph on its own
+   Mera's kinds used here: lead, insights (with image: a photo between the subheading and the cards; items with stat:
+   the lime-band research cards, InsightCards.js), cards. Kinds used here beyond Mera's:
      counts     { image, items: [{ label, value }] }       a photo strip, then a name + count per column
-     rings      { image, items: [{ value, before, bold, after }] }   a photo, then percentage rings over their meaning
-     figures    { images: [...] }                          pictures / diagrams at the column's width, one under another;
-                                                            an image with slot: true shows its label until the file exists
-     priorities { image, intro?, items: [...] }            the priority diagram beside bullet points (and an optional intro)
-     phones     { screens: [{ image, title, text? }] }     phone screens in a row (the frames are part of the images)
-     tabs       { id, items: [{ label, panel? }] }         ARIA tabs (src/ui/case/tabs.js). A panel is { kind, ..., why? }:
-                                                            phones { screens } or swatches { key, neutralsLabel, neutrals,
-                                                            gradient }. A tab without a panel shows disabled: add its panel
-                                                            here to switch it on.
+     figures    { images: [...] }                          pictures / diagrams at the column's width, one under another
+     priorities { image, lead?, items: [...] }             the priority diagram beside bullet points
+     tabs       { id, items: [{ label, panel? }] }         ARIA tabs (src/ui/case/tabs.js). A panel is { kind, ..., why? }
+                                                            (src/ui/case/panels.js): phones { screens }, swatches (Colour),
+                                                            type (the type specimen), image { image } (a slot: true image
+                                                            shows its label until the file exists) or icons. A tab without
+                                                            a panel shows disabled: add its panel here to switch it on.
      testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
      cards      size: "lg"                                 the bigger labelled cards
-   Images: public/assets/cases/dining/ (webp, 2× the size they show at). wireframes.webp isn't there yet: drop it in and it replaces the slot. */
+   Images: public/assets/cases/dining/ (webp, 2× the size they show at; the icons are the Figma SVGs). */
 const IMG = "/assets/cases/dining";
 const phone = (file, title, text) => ({ image: { image: `${IMG}/${file}.webp`, alt: `Phone screen: ${title}`, width: 431, height: 900 }, title, text });
 
@@ -74,12 +72,12 @@ export default {
             { label: "Container 1", value: "180" },
             { label: "Container 2", value: "84" }
           ] },
-        { kind: "rings", title: "Research insights",
+        { kind: "insights", title: "Research insights", arrival: "sequential", pinAt: "center",
           image: { image: `${IMG}/research-photo.webp`, alt: "Students queueing at the Anticlock counter", width: 1820, height: 822 },
           items: [
-            { value: 82, before: "of customers say that sometimes the ", bold: "food item is not available", after: ", so one has to buy an alternative within the same budget or not buy at all" },
-            { value: 76, before: "of customers say that there is frequently ", bold: "confusion over whose order was prepared first", after: " when multiple people purchased the same item" },
-            { value: 68, before: "of customers say that ", bold: "long wait times at the food dining service can be frustrating", after: ", especially if they are already short on time." }
+            { source: "Survey", stat: "82%", title: "Sold out", text: "Said their item is often unavailable, so they buy something else or skip the meal." },
+            { source: "Survey", stat: "76%", title: "Whose order?", text: "Said orders get mixed up when several people buy the same item." },
+            { source: "Survey", stat: "68%", title: "Long waits", text: "Said long waits are frustrating, especially between classes." }
           ],
           why: "We counted customers at each outlet and surveyed students to see what hurt most. Anticlock and Clockwise were the busiest, and waiting, order mix-ups and sold-out items all came up often, so the app had to solve all three." },
         { kind: "figures", title: "Journey map",
@@ -93,8 +91,7 @@ export default {
     {
       id: "task", menu: "Task", heading: "Fitting dining into the university app",
       blocks: [
-        { kind: "text", attach: true, text: "We added a campus dining section to the existing university app." },
-        { kind: "priorities", attach: true, title: "Feature prioritisation",
+        { kind: "priorities", attach: true, title: "Feature prioritisation", lead: "We added a campus dining section to the existing university app.",
           image: { image: `${IMG}/feature-priority.webp`, alt: "Feature priorities in rings: pre-ordering, tokens and food availability at the centre; pickup time, notifications and cooking instructions next; favourites, bestsellers, past orders, student ID payment and academia integration outside", width: 813, height: 768 },
           items: [
             "Pre-ordering, so students skip the queue",
@@ -102,7 +99,7 @@ export default {
             "Daily food availability, so nobody walks over for a sold-out item",
             "Alerts for freshly baked items and new menu additions"
           ] },
-        { kind: "figures", attach: true, title: "Site map",
+        { kind: "figures", title: "Site map",
           images: [
             { image: `${IMG}/site-map.webp`, alt: "Site map: Campus Dining Service sits inside the Academia app's home screen, with dining services, freshly baked, bestsellers and cart", width: 1820, height: 794 }
           ],
@@ -112,42 +109,53 @@ export default {
     {
       id: "action", menu: "Action", heading: "Designing the pre-order experience",
       blocks: [
-        { kind: "figures", attach: true, title: "Wireframes",
-          images: [
-            { slot: true, image: `${IMG}/wireframes.webp`, alt: "Wireframes of the ordering flow", width: 1820, height: 1120, label: "Wireframes coming soon" }
-          ] },
         { kind: "tabs", attach: true, id: "system", title: "Design system",
           items: [
             { label: "Colour",
               panel: { kind: "swatches",
+                keyLabel: "Key colours",
                 key: [
-                  { name: "Karnavati red", hex: "#CD181D", role: "University brand" },
-                  { name: "Lime 50", hex: "#E5FFD8", role: "Dining surfaces" },
-                  { name: "Orange", hex: "#FF6C01", role: "Being prepared" },
+                  { name: "Karnavati red", hex: "#CD181D", role: "University brand", dark: true },
                   { name: "Leaf green", hex: "#51BE0F", role: "Ready to collect" },
-                  { name: "Ink", hex: "#262626", role: "Text" },
-                  { name: "Black", hex: "#000000", role: "Buttons" }
+                  { name: "Orange", hex: "#FF6C01", role: "Being prepared", dark: true },
+                  { name: "Lime 50", hex: "#E5FFD8", role: "Dining surfaces" },
+                  { name: "Ink", hex: "#262626", role: "Text", dark: true },
+                  { name: "Black", hex: "#000000", role: "Buttons", dark: true }
                 ],
                 neutralsLabel: "Neutrals",
                 neutrals: [
                   { hex: "#262626", dark: true }, { hex: "#3F3F3F", dark: true }, { hex: "#5B5B5B", dark: true }, { hex: "#7C7C7C", dark: true },
                   { hex: "#DADADA" }, { hex: "#E8E8E8" }, { hex: "#FAFAFC" }, { hex: "#FFFFFF" }
                 ],
+                gradientLabel: "Header gradient",
                 gradient: { from: "#C8FFAE", to: "#F5FFD9", label: "Lime header gradient, from #C8FFAE to #F5FFD9" } } },
-            { label: "Type" },
-            { label: "Shape" },
-            { label: "Components" }
-          ],
-          why: "One typeface, one lime palette and a 12 px default radius kept four people's screens consistent in three weeks. Orange and green are kept for order status only, so students can tell at a glance where their food is." },
-        { kind: "phones", attach: true, title: "Key features",
-          screens: [
-            phone("ios-categories", "Categories and reorder", "Browse by food type and reorder past items"),
-            phone("ios-favourites", "Favourites and sold-out items", "Sold-out items turn grey instead of disappearing"),
-            phone("ios-quantity", "Quantity on the card", "Change how many without leaving the list"),
-            phone("ios-menu", "Pull-up menu", "The outlet's full menu, one swipe away")
-          ],
-          why: "Sold-out items stay on the menu as grey cards, so students know the item exists, just not today. Favourites and past orders sit on the outlet page, so a repeat order takes a couple of taps." },
-        { kind: "tabs", attach: true, id: "final", title: "Final screens",
+            { label: "Type",
+              panel: { kind: "type",
+                face: { label: "Typeface", sample: "Aa", name: "Poppins", weights: "Regular · Medium · SemiBold · Bold" },
+                head: ["Style", "Sample", "Weight · size"],
+                rows: [
+                  { style: "Heading", sample: "Anticlock", weight: 600, size: 26, spec: "SemiBold · 26" },
+                  { style: "Token", sample: "124", weight: 700, size: 24, spec: "Bold · 24" },
+                  { style: "Title", sample: "Bestsellers", weight: 600, size: 17, spec: "SemiBold · 17" },
+                  { style: "Label", sample: "Add to cart", weight: 600, size: 14, spec: "SemiBold · 14" },
+                  { style: "Body", sample: "Previously ordered", weight: 500, size: 14, spec: "Medium · 14" },
+                  { style: "Caption", sample: "Choco Bar · ₹ 20", weight: 500, size: 12, spec: "Medium · 12" },
+                  { style: "Micro", sample: "Container", weight: 500, size: 10, spec: "Medium · 10" }
+                ] } },
+            { label: "Components",
+              panel: { kind: "image",
+                image: { slot: true, missing: "ds-components", image: `${IMG}/ds-components.png`, width: 1820, height: 880,
+                  alt: "The app's components: a menu item card, the Reorder button, an order card, the token banner “Your food is ready! Collect from ANTICLOCK” with 124, the checkout bar, and a cart item with a quantity stepper",
+                  label: "Components panel: export ds-components.png from Figma" } } },
+            { label: "Icons",
+              panel: { kind: "icons",
+                label: "Icons", text: "Outline icons on a 24px grid, in ink. The active tab sits in a black pill with a white icon and label.",
+                icons: ["Home", "Cart", "Notifications", "Profile", "Settings", "Menu", "Back"].map((name) => ({ name, image: `${IMG}/icon-${name.toLowerCase()}.svg` })),
+                statesLabel: "States",
+                active: { name: "Home", image: `${IMG}/icon-home-active.svg` },
+                states: ["Cart", "Notifications", "Profile"].map((name) => ({ name, image: `${IMG}/icon-${name.toLowerCase()}.svg` })) } }
+          ] },
+        { kind: "tabs", id: "final", title: "Final screens",
           items: [
             { label: "Onboarding and home",
               panel: { kind: "phones",
@@ -158,7 +166,15 @@ export default {
                   phone("ios-dining-home", "Campus dining home")
                 ],
                 why: "Dining sits inside the university app students already use, one tap from the home screen. The campus dining home leads with search, outlets and fresh bakes." } },
-            { label: "Ordering" },
+            { label: "Ordering",
+              panel: { kind: "phones",
+                screens: [
+                  phone("ios-categories", "Categories and reorder"),
+                  phone("ios-favourites", "Favourites and sold-out items"),
+                  phone("ios-quantity", "Quantity on the card"),
+                  phone("ios-menu", "Pull-up menu")
+                ],
+                why: "Sold-out items stay on the menu as grey cards, so students know the item exists, just not today. Favourites and past orders sit on the outlet page, so a repeat order takes a couple of taps." } },
             { label: "Tokens and notifications" },
             { label: "Profile and menu" }
           ] }
@@ -167,8 +183,8 @@ export default {
     {
       id: "result", menu: "Result", heading: "Faster orders in testing",
       blocks: [
-        { kind: "text", attach: true, text: "The redesign brought the average order time down to 43.1 seconds, and user testing recorded a 93.6% task success rate. A simpler menu and a single-page checkout did most of the work." },
-        { kind: "testing", title: "User testing",
+        { kind: "testing", attach: true, title: "User testing",
+          lead: "The redesign brought the average order time down to 43.1 seconds, and user testing recorded a 93.6% task success rate. A simpler menu and a single-page checkout did most of the work.",
           image: { image: `${IMG}/user-testing.webp`, alt: "Heatmaps from user testing on six screens, with 26 testers, 34.9% misclick rate, 43.3 s average duration, 100% average success and 0% bounce", width: 1820, height: 880 },
           items: [
             { type: "improvement", text: "Significant Task Success Increase  User testing recorded a 93.6% Task Success Rate validating the simplified navigation and checkout flow." },

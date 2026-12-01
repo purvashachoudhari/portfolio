@@ -10,7 +10,8 @@ import { marquee } from "../../components/case/Marquee.js";
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
-  insights: (b) => insightCards(b),
+  /* the research cards; with image, the photo sits between the subheading and the cards (only the cards pin) */
+  insights: (b) => (b.image ? `${subheading(b.title, b.lead)}${fig(b.image)}${insightCards({ ...b, title: "", lead: "" })}` : insightCards(b)),
   competitors: (b) => competitorAnalysis(b),
   /* the screenshots slide sideways in a loop (Marquee.js), each as tall as the strip */
   screens: (b) => marquee({ className: "cs-screens", speed: "35s", gap: "24px", items: b.images.map((m) =>
@@ -27,14 +28,10 @@ const KINDS = {
   /* size: "lg" = the bigger cards (18 px title and text, 24 px padding) */
   cards: (b) => { const lg = b.size === "lg";
     return `<div class="cs-row${lg ? " cs-row--lg" : ""}">${b.items.map((i) => card(`${label(i.label, lg ? "lg" : "")}<p class="cs-text">${esc(i.text)}</p>`, lg ? "lg" : "")).join("")}</div>`; },
-  text: (b) => `<p class="cs-lead">${esc(b.text)}</p>`,
   counts: (b) => `<div class="cs-counts-fig">${fig(b.image)}<ul class="cs-counts">${b.items.map((i) =>
     `<li><span class="cs-count-label">${esc(i.label)}</span><span class="cs-count-value">${esc(i.value)}</span></li>`).join("")}</ul></div>`,
-  rings: (b) => `${fig(b.image)}<ul class="cs-rings">${b.items.map((r) =>
-    `<li><p class="cs-ring" style="--v:${+r.value}">${+r.value}%</p><p class="cs-ring-text">${esc(r.before)}<strong>${esc(r.bold)}</strong>${esc(r.after)}</p></li>`).join("")}</ul>`,
   figures: (b) => b.images.map((m) => (m.slot ? slot(m) : fig(m))).join(""),
-  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<div class="cs-priorities-text">${b.intro ? `<p>${esc(b.intro)}</p>` : ""}` +
-    `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`,
+  priorities: (b) => `<div class="cs-priorities">${fig(b.image)}<ul class="cs-priorities-list">${b.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`,
   testing: (b, L) => `${fig(b.image)}<ul class="cs-testing">${b.items.map((i) => { const t = i.type === "friction" ? "friction" : "improvement";
     return `<li class="cs-test cs-test--${t}"><p>${esc(i.text)}</p><span class="cs-test-tag">${esc(L[t])}</span></li>`; }).join("")}</ul>`,
   phones: (b) => phones(b.screens),

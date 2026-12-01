@@ -1,7 +1,8 @@
 /* ---------- THE type scale: the only font sizes, weights and line heights on the site ----------
    Use a token as the whole font:  font:var(--type-body)  (and, where it has one, its tracking  letter-spacing:var(--type-eyebrow-ls)).
    Archivo for all text, Archivo Black (one weight, 400: never bolder) for display. The only other fonts are product
-   content: Roboto inside the ETC fixture screen (components/case/HueSatScreen.css).
+   content: Roboto inside the ETC fixture screen (components/case/HueSatScreen.css), and Poppins (500, 600, 700) in the
+   Dining type specimen (src/ui/case/panels.js, the Type tab).
    index.html loads Archivo 400, 500, 600, italic 400, 700 (the phone cover's reply bubble only, ChatCover.css) and 800
    (the runner's bib texture only, src/runner/avatar.js).
    Sizes live in --fs-*, so a surface drawn at a scale can multiply them (the landing's 3D cards and gate pills, hud.css).

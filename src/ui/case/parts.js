@@ -19,8 +19,9 @@ export const whyNote = (text, L) => (text ? `<aside class="cs-why"><div class="c
 /* a picture at its column's width, scaled down with its own proportions (width / height = the file's pixels) */
 const ratio = (m) => (m.width && m.height ? `style="aspect-ratio:${+m.width} / ${+m.height}"` : "");
 export const fig = (m) => media(m, "cs-img cs-img--fig", ratio(m));
-/* an image slot for a file that may not be there yet: its label shows in a dashed box until the image loads (initSlots) */
-export const slot = (m) => `<div class="ph cs-img cs-img--fig cs-img--slot" ${ratio(m)}><span class="cs-slot-label">${esc(m.label)}</span>` +
+/* an image slot for a file that may not be there yet: its label shows in a dashed box until the image loads (initSlots).
+   missing: the asset's name, as data-missing, so a missing export is easy to find */
+export const slot = (m) => `<div class="ph cs-img cs-img--fig cs-img--slot" ${ratio(m)}${m.missing ? ` data-missing="${esc(m.missing)}"` : ""}><span class="cs-slot-label">${esc(m.label)}</span>` +
   `<img src="${esc(m.image)}" alt="${esc(m.alt)}" loading="lazy" decoding="async"></div>`;
 
 export function initSlots(page) {
