@@ -1,12 +1,12 @@
 /* ArrivalRow (ArrivalRow.js): the pinned head (a group title, or a section top), then --ar-n cards in one row, 16 px apart, equal widths, all as
-   tall as the tallest. Each card fills a fixed slot with a faint dashed --c-tint outline (only seen while the slot is
-   empty), its corners --ar-r. --ar-mode tells the script which arrival to run: "pin" (the wide row) or "stack". */
+   tall as the tallest. Each card fills a fixed slot, its corners --ar-r; no placeholder outline, so there's never an
+   empty card. --ar-mode tells the script which arrival to run: "pin" (the wide row), "stack" or "swipe". */
 .ar-pin{container-type:inline-size}
 .ar-stick{display:flex;flex-direction:column;gap:var(--cs-group-gap,28px)}
 /* a whole section top pinned with the cards: heading → (attach gap) → subheading → (group gap) → row, as unpinned */
 .ar-stick--section > .cs-head{margin-bottom:calc(var(--cs-attach-gap,20px) - var(--cs-group-gap,24px))}
 .ar-row{--ar-mode:pin;display:grid;grid-template-columns:repeat(var(--ar-n,4),minmax(0,1fr));gap:16px;align-items:stretch;margin:0;padding:0;list-style:none}
-.ar-slot{box-sizing:border-box;min-width:0;display:flex;border-radius:var(--ar-r,20px);outline:2px dashed var(--c-tint);outline-offset:-2px}
+.ar-slot{box-sizing:border-box;min-width:0;display:flex;border-radius:var(--ar-r,20px)}
 .ar-slot > *{flex:1 1 auto;min-width:0}
 
 /* .is-pinned (the script, wide row): the head and row stick under the page header while the cards arrive (the script
@@ -23,3 +23,13 @@
 /* .is-stacking (the script, narrow row): each card waits below and see-through until it comes into view (.is-in) */
 .ar-pin.is-stacking .ar-slot > *{opacity:0;transform:translate3d(0,24px,0);transition:opacity .5s ease-out,transform .6s cubic-bezier(.22,1,.36,1)}
 .ar-pin.is-stacking .ar-slot > .is-in{opacity:1;transform:none}
+
+/* .ar-pin--swipe (narrow: "swipe"), under 900 px wide instead of stacking: no pin, the cards in one row that swipes
+   sideways, each snapping to the left edge, the next one peeking in at the right. The row runs to the screen's edges
+   (the page's 16 px sides below 900 px, page.css) */
+@container (max-width:899px){
+  .ar-pin--swipe .ar-row{--ar-mode:swipe;display:flex;gap:16px;margin-inline:-16px;padding-inline:16px;overflow-x:auto;
+    scroll-snap-type:x mandatory;scroll-padding-inline:16px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .ar-pin--swipe .ar-row::-webkit-scrollbar{display:none}
+  .ar-pin--swipe .ar-slot{flex:0 0 min(82%,340px);scroll-snap-align:start}
+}

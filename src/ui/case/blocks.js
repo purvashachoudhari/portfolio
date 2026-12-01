@@ -44,8 +44,9 @@ const KINDS = {
 /* kinds that draw their own subheading and why note from the block's data (an action's subheading, its why inside the
    problem / solution row). block() must not add the subheading or a second why for them, or the title shows twice */
 const OWN_TITLE = new Set(["action"]);
-/* kinds that draw only their own subheading (the insight cards pin it together with their row); their why note stays */
-const OWN_HEADING = new Set(["insights"]);
+/* kinds that draw only their own subheading (the insight cards pin it together with their row, the competitors with
+   their board and row); their why note stays */
+const OWN_HEADING = new Set(["insights", "competitors"]);
 
 /* a block: [group: subheading (title + its one-line body, lead), content] then its why note (the subheading 24 px above
    its content, page.css --cs-group-gap). sectionHead: the section's heading, when this block pins it (pin: "section"):

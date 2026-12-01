@@ -18,10 +18,12 @@
                                                            arrival: "sequential" = they arrive one by one on scroll,
                                                            pinned under the header at pinAt ("center" / "top")
                                                            (src/components/case/InsightCards.js)
-             competitors { board, arrival, pinAt, competitors: [{ source, title: [...], points: [...] }], carried: { label, items } }
-                                                           the research board as a sliding strip, the pointer cards (the
-                                                           insight cards with bullets; arrival / pinAt as insights), then
-                                                           the carried-over chips (src/components/case/CompetitorAnalysis.js)
+             competitors { board, arrival, pinAt, hold, competitors: [{ source, title: [...], points: [...] }], carried: { label, items } }
+                                                           one pinned scene: the subheading, the research board as a
+                                                           sliding strip and the pointer cards (the insight cards with
+                                                           bullets; arrival / pinAt as insights; hold = extra pinned scroll
+                                                           after the last card, in card steps), then the carried-over chips
+                                                           (src/components/case/CompetitorAnalysis.js)
              screens  { images: [...] }                   screenshots sliding sideways in a loop (Marquee.js)
              tasks    { arrival, pin, pinAt, items: [{ title: [line 1, line 2], goal, whyFirst }] }   the insight cards,
                                                            goal and whyFirst under their Chips; arrival and pinAt as insights; pin: "section" pins the section heading
@@ -88,7 +90,7 @@ export default {
             { source: "Microsoft Clarity", title: ["App never", "installed"], text: "After signing up on the website, many users never downloaded the desktop app, so tracking never started." }
           ],
           why: "Analytics showed where users dropped off; session recordings and interviews showed why. Pairing the numbers with real behaviour stopped me from redesigning based on opinion." },
-        { kind: "competitors", title: "Competitor analysis", arrival: "sequential", pinAt: "center",
+        { kind: "competitors", title: "Competitor analysis", arrival: "sequential", pinAt: "top", hold: 0.5,
           board: { image: `${IMG}/competitor-board.png`, alt: "The competitor research board: Time Champ, Hubstaff and our V1 screens with sticky notes", width: 1821, height: 600 },
           competitors: [
             { source: "Competitor", title: ["Time", "Champ"], points: [
