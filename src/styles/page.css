@@ -33,12 +33,13 @@
 /* (padding: the display font's descenders hang below its tight line; the frame clips vertically, so the title's box makes room for them) */
 .page-title{box-sizing:border-box;width:fit-content;max-width:100%;margin:0;padding-block:.1em;
   font:var(--type-display-xl);letter-spacing:var(--type-display-xl-ls);color:#FFFFFF;overflow-wrap:break-word}
-/* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow. Its slot is kept on every page (so
-   every title sits at the same x); off case studies (.is-shown, shell.js) it's invisible and can't be used */
+/* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow. It stays in the title row, but off
+   case studies (no .is-shown, shell.js) it collapses to nothing (no width, and the row's 16 px gap taken back), so the
+   title sits at the gutter; it's invisible and can't be used */
 .back-btn{flex:none;box-sizing:border-box;width:48px;height:48px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;cursor:pointer;
   border-radius:50%;color:#FFFFFF;background:rgba(17,17,17,.5);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(9.524px);backdrop-filter:blur(9.524px);transition:background-color .15s}
 .back-btn svg{flex:none;display:block}
-.back-btn:not(.is-shown){visibility:hidden;pointer-events:none}
+.back-btn:not(.is-shown){width:0;margin-right:-16px;visibility:hidden;pointer-events:none}
 .back-btn:hover,.back-btn:focus-visible{background:rgba(70,70,70,.6)}
 .back-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
 /* inner pages (Work, Playground, About) start their content the same distance below the header band */

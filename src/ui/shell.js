@@ -20,7 +20,8 @@ import playgroundView from "./views/playground.js";
      leave(resume)   page → island: the exact reverse; resume() restarts the island loop before the sheet drops
      swap(from, to)  page → page: the content swaps at once; the title rolls straight up or down in its one-line frame (up when
                      moving right in the nav, down when moving left); the nav stays put (only its highlight glides).
-                     Into a case study its round back button fades in after the roll; out of one it fades out before
+                     Into a case study its round back button's slot opens after the roll (the title slides right, the
+                     arrow fades in); out of one it closes before the roll (the title slides back to the gutter)
      show(route)     direct load of a page: no animation
    prefers-reduced-motion: island ⇄ page is a 150ms fade; page → page is instant. */
 const html = document.documentElement;
@@ -104,9 +105,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented || ui.modal || shell.hidden || shell.inert) return;
   if (ui.page === "case") { e.preventDefault(); backToWork(); }
 });
-/* its slot is kept on every page (page.css .back-btn), so the title sits at the same place everywhere and never moves
-   sideways; only on case studies is the button shown in it. setBack shows / hides it at once (page ⇄ page fades it in
-   titleSwap) */
+/* it stays in the title row; only on case studies is it shown (.is-shown), elsewhere it collapses to nothing so the
+   title sits at the gutter (page.css .back-btn). setBack shows / hides it at once (page ⇄ page animates it in titleSwap) */
+const BACK_W = 48, ROW_GAP = 16;   // the button, and the title row's gap (page.css .title-row)
 row.prepend(back);
 const setBack = (route) => back.classList.toggle("is-shown", route?.name === "case");
 
@@ -279,19 +280,23 @@ async function roll(v, dir) {
   frame.classList.remove("rolling");
 }
 
-/* the arrow in its (always kept) slot fades / pops in or fades out */
-const arrow = (show, delay = 0) => finished(play(back, [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }],
-  { duration: T.arrow, easing: EASE_OUT, delay, direction: show ? "normal" : "reverse" }));
+/* the back button's slot opens (0 → 48 px + the row's gap, the title sliding right by as much) as its arrow fades and
+   scales in, or the reverse */
+const slot = (open) => finished(play(back, [
+  { width: "0px", marginRight: `${-ROW_GAP}px`, opacity: 0, transform: "scale(.6)" },
+  { width: `${BACK_W}px`, marginRight: "0px", opacity: 1, transform: "none" }
+], { duration: T.slot, easing: EASE_OUT, direction: open ? "normal" : "reverse" }));
 const settle = () => back.getAnimations().forEach((a) => a.cancel());
 
-/* page ⇄ page in the band. Into a case study: the title rolls, then the arrow pops in. Out of one: the arrow fades
-   out, then the title rolls. Otherwise just the roll. The slot never changes width, so the title never moves sideways */
+/* page ⇄ page in the band, x and y never at once (no diagonal). Into a case study: the title rolls where it is, then
+   the slot opens and pushes it right. Out of one: the slot closes and the title slides back to the gutter, then it
+   rolls. Otherwise just the roll */
 async function titleSwap(v, from, to) {
   const dir = ORDER[to.name] >= ORDER[from.name] ? 1 : -1;
   const want = to.name === "case", has = back.classList.contains("is-shown");
-  if (has && !want) { await arrow(false); setBack(to); settle(); }
+  if (has && !want) { await slot(false); setBack(to); settle(); }
   await roll(v, dir);
-  if (want && !has) { const shown = arrow(true, T.arrowAfter); setBack(to); await shown; settle(); }
+  if (want && !has) { const opened = slot(true); setBack(to); await opened; settle(); }
 }
 
 /* the content swaps at once (no crossfade); only the title in the band animates. A case study opens at its top; back
