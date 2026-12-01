@@ -24,19 +24,29 @@ import { coinCollected, lapStarted } from "../ui/coinMessage.js";
    (which stops with the tab hidden: requestAnimationFrame doesn't run then).
    Collect: as her s passes a coin forward it pops (up, ×1.3, a fast spin), a few gold sparkles burst from it, and it
    fades over POP_MS. Collected coins stay collected (running back doesn't restore them) until a new lap starts.
-   The messages: src/ui/coinMessage.js. Reduced motion: still coins that simply fade in, and the collect is only a fade. */
+   The comment pill: src/ui/coinMessage.js (the first coin of each stretch changes its line).
+   Reduced motion: still coins that simply fade in, and the collect is only a fade. */
 const R = 0.4, HALF = 0.06, TURN_S = 2, BOB = 0.04, BOB_S = 2;
 const POP_MS = 350, POP_UP = 0.5, POP_SCALE = 0.3, POP_SPIN = 3;
 const APPEAR_MS = 250, STAGGER_MS = 40, WAVE_M = 45, FADE_MS = 300;
 const SPARKS = 7, SPARK_MS = 450;
 
 /* ---------- the stretches: by track distance, each from the previous flag to this one ---------- */
-const { perStation, clearAfter, clearBefore, height: Y } = COIN_LAYOUT;
+/* the first stretch starts at her start line (s = 0) instead: start.count coins, the first start.ahead m in front of
+   her, the rest evenly up to the clear zone before the first flag (2 coins: the second halfway), none within start.clear
+   m of the line. Every coin knows its station and whether it opens the stretch (that one changes the comment) */
+const { perStation, clearAfter, clearBefore, height: Y, start } = COIN_LAYOUT;
 const lapPos = (s) => ((s % L) + L) % L;
 const slots = stations.flatMap((st, k) => {
-  const prev = stations[(k - 1 + stations.length) % stations.length].s;
-  const from = prev + clearAfter, usable = lapPos(st.s - prev) - clearAfter - clearBefore;
-  return Array.from({ length: perStation }, (_, i) => lapPos(from + (usable * (i + 1)) / (perStation + 1)));
+  let at;
+  if (k === 0) {
+    const first = Math.max(start.ahead, start.clear), end = st.s - clearBefore;
+    at = Array.from({ length: start.count }, (_, i) => first + ((end - first) * i) / start.count);
+  } else {
+    const prev = stations[k - 1].s, from = prev + clearAfter, usable = st.s - prev - clearAfter - clearBefore;
+    at = Array.from({ length: perStation }, (_, i) => from + (usable * (i + 1)) / (perStation + 1));
+  }
+  return at.map((s, i) => ({ s: lapPos(s), station: st.key, opens: i === 0 }));
 });
 
 /* ---------- the coin, built once: a chunky cartoon game coin ---------- */
@@ -89,7 +99,7 @@ const glowTex = (() => {
 })();
 const glowMat = new THREE.SpriteMaterial({ map: glowTex, color: "#FFD36B", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false });
 
-const coins = slots.map((s) => {
+const coins = slots.map(({ s, station, opens }) => {
   /* group: where it stands, facing along the track and leaned back; spin: the turn, round the leaned axis */
   const q = at(s), group = new THREE.Group(), spin = new THREE.Group(), mesh = new THREE.Mesh(geo, MATS), glow = new THREE.Sprite(glowMat);
   glow.scale.setScalar(R * 3.2); glow.renderOrder = -1;
@@ -98,7 +108,7 @@ const coins = slots.map((s) => {
   group.position.set(q.x + q.ox * LANE, Y, q.z + q.oz * LANE);
   group.visible = false;
   scene.add(group);
-  return { s, group, spin, mesh, glow, phase: Math.random() * TURN_S, taken: false, popAt: -1, mats: null };
+  return { s, station, opens, group, spin, mesh, glow, phase: Math.random() * TURN_S, taken: false, popAt: -1, mats: null };
 });
 
 /* a collected coin fades on its own copies of the materials (made once per coin, the first time it pops) */
@@ -136,6 +146,7 @@ const easeOutBack = (u) => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;   // 0 �
 let shownAt = -1, last = -1;   // ms the coins started to appear (-1: waiting for the camera); the last frame's clock
 function arrive(s, now) {
   shownAt = now;
+  lapStarted();   // the comment pill shows its idle line from now on
   const here = ((s % L) + L) % L;
   coins.map((c) => ({ c, d: (((c.s - here) % L) + L) % L })).sort((a, b) => a.d - b.d)
     .forEach(({ c, d }, n) => { c.delay = d <= WAVE_M ? n * STAGGER_MS : 0; c.group.visible = true; });
@@ -152,7 +163,7 @@ function fadeIn(now) {
 }
 
 /* ---------- every frame, from the island loop: t = the loop's clock (s), prevS → s = how far she moved ---------- */
-let maxLap = 0, lapCount = 0;
+let maxLap = 0;
 export function updateCoins(t, prevS, s) {
   const now = t * 1000, dt = last < 0 ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
   if (shownAt < 0) { if (introActive()) return; arrive(s, now); }   // nothing until the camera has landed
@@ -160,14 +171,14 @@ export function updateCoins(t, prevS, s) {
   /* passed going forward this frame; a long scroll jump can cross a lap line, so walk it lap by lap */
   if (s > prevS) {
     for (let k = Math.floor(prevS / L); k <= Math.floor(s / L); k++) {
-      if (k > maxLap) { maxLap = k; lapCount = 0; coins.forEach((c) => (c.taken = false)); lapStarted(); }
+      if (k > maxLap) { maxLap = k; coins.forEach((c) => (c.taken = false)); lapStarted(); }
       for (const c of coins) {
         const abs = k * L + c.s;
         if (!c.taken && prevS < abs && abs <= s) {
-          c.taken = true; c.popAt = now; lapCount++;
+          c.taken = true; c.popAt = now;
           c.mesh.material = fadeMats(c).slice(0, MATS.length); c.glow.material = c.mats[MATS.length];
           if (!reduce) burst(c.group.position, now);
-          coinCollected(lapCount, coins.length);
+          if (c.opens) coinCollected(c.station);
         }
       }
     }
