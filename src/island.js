@@ -10,6 +10,8 @@ import { updateShore } from "./scene/environment/seawall.js";
 import "./scene/environment/park.js";
 import { updateBoatsGulls } from "./scene/environment/boats-gulls.js";
 import { stations } from "./scene/race/stations.js";
+import { updateCoins } from "./scene/coins.js";
+import { placeCoinChips } from "./ui/coinChip.js";
 import { setGantriesNight } from "./scene/race/gantries.js";
 import { runner, avatar, driveAvatar } from "./runner/avatar.js";
 import { updateCamera, skipIntro } from "./runner/camera.js";
@@ -96,6 +98,9 @@ function tick(now) {
   updateSea(t); updateShore(t);
   updateBoatsGulls(t, dt);
 
+  /* coins on the run-up to a station (src/scene/coins.js), collected as she passes them */
+  updateCoins(t, prevS, s);
+
   /* stations */
   run.activeStation = null; let best = 30;
   stations.forEach((st) => { let ahead = lap(st.s - s); if (ahead > L - 4) ahead -= L; if (ahead > -4 && ahead < best) { best = ahead; run.activeStation = st; } });
@@ -108,6 +113,7 @@ function tick(now) {
 
   renderer.render(scene, camera);
   renderPills();   // the gate pills (HTML in 3D), same camera
+  placeCoinChips();   // a collected coin's chip, beside it on screen
   /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
   if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); resolveFirst(); }
   requestAnimationFrame(tick);

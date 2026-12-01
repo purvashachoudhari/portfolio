@@ -161,3 +161,21 @@ html.hud-off .lap,html.hud-off .watch,html.hud-off .story-btn,html.hud-off .stor
 .story p+p{margin-top:12px}
 @media (max-width:768px){ .story{left:16px;width:calc(100vw - 32px)} }
 @media (prefers-reduced-motion: reduce){ .story-ico,.story-btn{transition:none} }
+
+/* coin chips (src/ui/coinChip.js): a small glass pill beside a collected coin, the shared .glass-dark surface, fully
+   rounded, no shadow. The value in the banner cards' amber (Archivo Black), the label in Medium white at 80%. The outer
+   box is placed by the script (a transform each frame); the body pops in (scale .8 → 1 with a little overshoot,
+   200 ms), then floats up 12 px and fades (300 ms). Under the page sheet and the nav (z-index) */
+.coin-chip{position:fixed;left:0;top:0;z-index:1;pointer-events:none;will-change:transform}
+.coin-chip-body{display:flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;white-space:nowrap;
+  opacity:0;transform:scale(.8);transform-origin:left center;transition:opacity .2s ease,transform .2s cubic-bezier(.34,1.56,.64,1)}
+.coin-chip.is-flipped .coin-chip-body{transform-origin:right center}
+.coin-chip.is-in .coin-chip-body{opacity:1;transform:none}
+.coin-chip.is-out .coin-chip-body{opacity:0;transform:translateY(-12px);transition:opacity .3s ease,transform .3s ease-out}
+.coin-chip-value{font:400 15px/1 var(--font-display);color:#FFB21E}
+.coin-chip-label{font:500 12px/1 var(--font-text);color:rgba(255,255,255,.8)}
+@media (max-width:768px){ .coin-chip-value{font-size:13px} .coin-chip-label{font-size:11px} }
+/* reduced motion: it just appears and disappears, no scale or float */
+@media (prefers-reduced-motion: reduce){
+  .coin-chip-body,.coin-chip.is-out .coin-chip-body{transform:none;transition:opacity .15s ease}
+}
