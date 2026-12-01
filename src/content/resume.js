@@ -13,8 +13,7 @@ const CHIP = {
   ginsberg: { bg: "#FFF9E0", text: "#9A7400" },
   dezy: { bg: "#F1EEFC", text: "#5B3FD9" },
   snapchat: { bg: "#FFFC00", text: "#111111" },
-  xr: { bg: "#F2FBDC", text: "#4E7A00" },
-  project: { bg: "#F2F2F2", text: "#111111" }
+  xr: { bg: "#F2FBDC", text: "#4E7A00" }
 };
 
 export const RESUME_PAGE = {
@@ -66,13 +65,6 @@ export const RESUME_PAGE = {
       chip: { label: "XR Developer’s Group", ...CHIP.xr },
       lines: [
         "Grew the community through partnerships for monthly meetups, hackathons and workshops; built AR experiences and graphics for official Google and Figma events."
-      ]
-    },
-    {
-      date: "Project", location: "Ann Arbor, MI", role: "University of Michigan Football App",
-      chip: { label: "AI-native workflow", ...CHIP.project },
-      lines: [
-        "Architected 4 core features through an AI-native workflow for research, PRD and rapid prototyping, using Claude, Gemini, Figma Make, Google Opal and AppSheet."
       ]
     }
   ],
