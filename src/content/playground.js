@@ -14,15 +14,15 @@ export const PLAYGROUND_PAGE = { title: "Playground" };
 export const CATEGORIES = {
   ar: { label: "Augmented Reality", tag: "AR", slug: "augmented-reality" },
   diary: { label: "Build Diary", tag: "Build Diary", slug: "build-diary" },
-  designs: { label: "Designs", tag: "Designs", slug: "designs" }
+  designs: { label: "Designs", tag: "Design", slug: "designs" }
 };
 
-const AR = "/assets/playground/augmented-reality", DIARY = "/assets/playground/build-diary";
+const AR = "/assets/playground/augmented-reality", DIARY = "/assets/playground/build-diary", DESIGNS = "/assets/playground/designs";
 
 export const PLAYGROUND = [
   { category: "ar", title: "Asset shipped", description: "", media: `${AR}/asset-shipped.mp4`, poster: `${AR}/asset-shipped.jpg`, width: 1080, height: 702 },
   { category: "ar", title: "Figma event", description: "", media: `${AR}/figma-event.mp4`, poster: `${AR}/figma-event.jpg`, width: 608, height: 1080 },
-  { category: "ar", title: "Google Dev Fest", description: "", media: `${AR}/google-dev-fest.mp4`, poster: `${AR}/google-dev-fest.jpg`, width: 608, height: 1080 },
+  { category: "designs", title: "Google Dev Fest", description: "", media: `${DESIGNS}/google-dev-fest.mp4`, poster: `${DESIGNS}/google-dev-fest.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Halloween game", description: "", media: `${AR}/halloween-game.mp4`, poster: `${AR}/halloween-game.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Music AR", description: "", media: `${AR}/music-ar.mp4`, poster: `${AR}/music-ar.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg`, width: 608, height: 1080 },
