@@ -18,6 +18,10 @@
    past the column to the right (the page's scroller clips it at the screen edge) */
 .ar-pin.is-pinned .ar-stick{position:sticky;top:calc(var(--head-h) + var(--case-sticky-gap,40px))}
 .ar-pin.is-pinned .ar-slot > *{will-change:transform,opacity}
+/* a photo in the pinned head (.ar-photo, e.g. Dining's research insights): while pinned it is clamped, cropped to fill,
+   so the photo and the whole card row fit on the screen together */
+.ar-pin.is-pinned .ar-photo .cs-img--fig{height:min(320px,34vh)}
+.ar-pin.is-pinned .ar-photo img{object-fit:cover}
 
 /* under 900 px wide (phones, and laptops where the side menu narrows the column): the cards stack */
 @container (max-width:899px){

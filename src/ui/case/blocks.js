@@ -10,8 +10,9 @@ import { marquee } from "../../components/case/Marquee.js";
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
   lead: (b) => `<div class="cs-lead-row"><p class="cs-lead">${esc(b.text)}</p>${media(b.image, "cs-img cs-img--side")}</div>`,
-  /* the research cards; with image, the photo sits between the subheading and the cards (only the cards pin) */
-  insights: (b) => (b.image ? `${subheading(b.title, b.lead)}${fig(b.image)}${insightCards({ ...b, title: "", lead: "" })}` : insightCards(b)),
+  /* the research cards; with image, the photo sits between the subheading and the cards, and all three pin together
+     as one scene (the photo is clamped while pinned, ArrivalRow.css .ar-photo) */
+  insights: (b) => insightCards(b, b.image ? { head: `${subheading(b.title, b.lead)}<div class="ar-photo">${fig(b.image)}</div>` } : null),
   competitors: (b) => competitorAnalysis(b),
   /* the screenshots slide sideways in a loop (Marquee.js), each as tall as the strip */
   screens: (b) => marquee({ className: "cs-screens", speed: "35s", gap: "24px", items: b.images.map((m) =>

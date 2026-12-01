@@ -14,13 +14,15 @@
      tabs       { id, items: [{ label, panel? }] }         ARIA tabs (src/ui/case/tabs.js). A panel is { kind, ..., why? }
                                                             (src/ui/case/panels.js): phones { screens }, swatches (Colour),
                                                             type (the type specimen), image { image } (a slot: true image
-                                                            shows its label until the file exists) or icons. A tab without
+                                                            shows its label until the file exists) or icons. scroll: true pins the tabs and steps through them as the page
+                                                            scrolls (tabs.js). A tab without
                                                             a panel shows disabled: add its panel here to switch it on.
      testing    { image, items: [{ type, text }] }         the testing picture, then improvement / friction boxes
      cards      size: "lg"                                 the bigger labelled cards
    Images: public/assets/cases/dining/ (webp, 2× the size they show at; the icons are the Figma SVGs). */
 const IMG = "/assets/cases/dining";
-const phone = (file, title, text) => ({ image: { image: `${IMG}/${file}.webp`, alt: `Phone screen: ${title}`, width: 431, height: 900 }, title, text });
+/* a final screen: the Figma export (the phone and its bezel, transparent outside it), 2× its 215.5 × 450 slot */
+const screen = (file, title) => ({ image: { image: `${IMG}/screen-${file}.png`, alt: `Phone screen: ${title}`, width: 431, height: 900 }, title });
 
 export default {
   slug: "dining",
@@ -72,7 +74,7 @@ export default {
             { label: "Container 1", value: "180" },
             { label: "Container 2", value: "84" }
           ] },
-        { kind: "insights", title: "Research insights", arrival: "sequential", pinAt: "center",
+        { kind: "insights", title: "Research insights", arrival: "sequential", pinAt: "top", hold: 0.5,
           image: { image: `${IMG}/research-photo.webp`, alt: "Students queueing at the Anticlock counter", width: 1820, height: 822 },
           items: [
             { source: "Survey", stat: "82%", title: "Sold out", text: "Said their item is often unavailable, so they buy something else or skip the meal." },
@@ -144,9 +146,8 @@ export default {
                 ] } },
             { label: "Components",
               panel: { kind: "image",
-                image: { slot: true, missing: "ds-components", image: `${IMG}/ds-components.png`, width: 1820, height: 880,
-                  alt: "The app's components: a menu item card, the Reorder button, an order card, the token banner “Your food is ready! Collect from ANTICLOCK” with 124, the checkout bar, and a cart item with a quantity stepper",
-                  label: "Components panel: export ds-components.png from Figma" } } },
+                image: { image: `${IMG}/components.png`, width: 910, height: 440,
+                  alt: "The app's components: a menu item card, the Reorder button, an order card, the token banner “Your food is ready! Collect from ANTICLOCK” with 124, the checkout bar, and a cart item with a quantity stepper" } } },
             { label: "Icons",
               panel: { kind: "icons",
                 label: "Icons", text: "Outline icons on a 24px grid, in ink. The active tab sits in a black pill with a white icon and label.",
@@ -155,28 +156,24 @@ export default {
                 active: { name: "Home", image: `${IMG}/icon-home-active.svg` },
                 states: ["Cart", "Notifications", "Profile"].map((name) => ({ name, image: `${IMG}/icon-${name.toLowerCase()}.svg` })) } }
           ] },
-        { kind: "tabs", id: "final", title: "Final screens",
+        { kind: "tabs", id: "final", title: "Final screens", scroll: true,
           items: [
             { label: "Onboarding and home",
               panel: { kind: "phones",
-                screens: [
-                  phone("ios-splash", "Splash"),
-                  phone("ios-login", "Login"),
-                  phone("ios-home", "University app home"),
-                  phone("ios-dining-home", "Campus dining home")
-                ],
+                screens: [screen("splash", "Splash"), screen("login", "Login"), screen("home", "University app home"), screen("dining-home", "Campus dining home")],
                 why: "Dining sits inside the university app students already use, one tap from the home screen. The campus dining home leads with search, outlets and fresh bakes." } },
             { label: "Ordering",
               panel: { kind: "phones",
-                screens: [
-                  phone("ios-categories", "Categories and reorder"),
-                  phone("ios-favourites", "Favourites and sold-out items"),
-                  phone("ios-quantity", "Quantity on the card"),
-                  phone("ios-menu", "Pull-up menu")
-                ],
-                why: "Sold-out items stay on the menu as grey cards, so students know the item exists, just not today. Favourites and past orders sit on the outlet page, so a repeat order takes a couple of taps." } },
-            { label: "Tokens and notifications" },
-            { label: "Profile and menu" }
+                screens: [screen("outlet", "Outlet"), screen("menu-category", "Menu by category"), screen("your-order", "Your order"), screen("payment", "Payment")],
+                why: "Students pick the outlet first, then the food. Checkout is one page, and payment options open in a sheet, including paying with a student ID." } },
+            { label: "Tokens and notifications",
+              panel: { kind: "phones",
+                screens: [screen("order-confirmed", "Order confirmed"), screen("being-prepared", "Being prepared"), screen("ready-to-collect", "Ready to collect"), screen("notifications", "Notifications")],
+                why: "Every order gets a token number that stays on the home screen. It turns from orange to green when the food is ready, which ends the 'whose order is this?' confusion." } },
+            { label: "Profile and menu",
+              panel: { kind: "phones",
+                screens: [screen("profile", "Profile"), screen("full-menu", "Full menu")],
+                why: "Order history and settings live in the profile, so the main screens stay focused on ordering." } }
           ] }
       ]
     },

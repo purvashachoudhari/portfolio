@@ -21,7 +21,7 @@ function mount(page, scroller) {
   const shell = scroller.parentElement, theme = page.querySelector("[data-case]")?.dataset.case;
   if (theme) shell.dataset.case = theme;
   initSlots(page);
-  const stops = [spyMenu(page, scroller), playStats(page, scroller), initTabs(page), initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
+  const stops = [spyMenu(page, scroller), playStats(page, scroller), initTabs(page, scroller), initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initArrivalRows(page, scroller), initCaseMedia(page, scroller)];
   return () => { stops.forEach((f) => f()); delete shell.dataset.case; };
 }
 

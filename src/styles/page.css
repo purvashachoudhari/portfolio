@@ -269,25 +269,32 @@
 .cs-test--friction{border:1px solid var(--c-line,color-mix(in srgb,var(--c-body) 18%,transparent));background:var(--c-card)}
 .cs-test--friction .cs-test-tag{color:var(--c-body)}
 
-/* tabs: a pill bar (the selected pill in the accent), then the selected panel. Panels cross-fade (caseStudy.js initTabs) */
+/* tabs: a pill bar, then the selected panel (tabs.js). The accent pill (.cs-tab-pill) sits behind the selected tab and
+   slides to the next; panels cross-fade over 250 ms. Without the script the selected tab carries the accent itself */
 .cs-tabs{display:flex;flex-direction:column;gap:var(--cs-block-gap)}
-.cs-tablist{box-sizing:border-box;display:flex;gap:8px;width:fit-content;max-width:100%;padding:6px;overflow-x:auto;scrollbar-width:none;
+.cs-tablist{position:relative;box-sizing:border-box;display:flex;gap:8px;width:fit-content;max-width:100%;padding:6px;overflow-x:auto;scrollbar-width:none;
   border-radius:99px;background:var(--c-tint)}
 .cs-tablist::-webkit-scrollbar{display:none}
-.cs-tab{flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
+.cs-tab{position:relative;z-index:1;flex:none;padding:10px 18px;border:0;border-radius:99px;background:transparent;cursor:pointer;white-space:nowrap;
   font:600 14px/normal var(--font-text);color:var(--c-ink);transition:background-color .2s,color .2s}
 .cs-tab:hover:not([aria-selected="true"]):not([aria-disabled="true"]){background:color-mix(in srgb,var(--c-acc) 10%,transparent)}
 /* a tab whose panel isn't built yet: muted, not clickable (caseTabs / initTabs skip it) */
 .cs-tab[aria-disabled="true"]{cursor:default;color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
 .cs-tab[aria-selected="true"]{background:var(--c-acc);color:var(--c-card)}
+.cs-tab-pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:99px;background:var(--c-acc);pointer-events:none;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1)}
+.cs-tablist:not(.has-pill) .cs-tab-pill{display:none}
+.cs-tablist.has-pill .cs-tab[aria-selected="true"]{background:transparent}
 .cs-tab:focus-visible{outline:2px solid var(--c-acc);outline-offset:2px}
 .cs-tabpanels{position:relative}
-.cs-tabpanel{display:flex;flex-direction:column;gap:var(--cs-block-gap);transition:opacity .2s ease}
+.cs-tabpanel{display:flex;flex-direction:column;gap:var(--cs-block-gap);transition:opacity .25s ease}
 .cs-tabpanel[hidden]{display:none}
 .cs-tabpanel.is-entering{opacity:0;transition:none}
 .cs-tabpanel.is-leaving{position:absolute;top:0;left:0;right:0;opacity:0;pointer-events:none}
 .cs-tabpanel:focus-visible{outline:2px solid var(--c-acc);outline-offset:4px}
-@media (prefers-reduced-motion: reduce){ .cs-tabpanel,.cs-tab{transition:none} }
+/* a scroll scene (scroll: true): the tabs stick under the page header while the page steps through them (pinScene.js) */
+.cs-tabs-pin.is-pinned > .cs-tabs{position:sticky}
+@media (prefers-reduced-motion: reduce){ .cs-tabpanel,.cs-tab,.cs-tab-pill{transition:none} }
 
 /* phones: screens in a row, the phone frame part of each image (no extra frame, radius or shadow), a title and a line */
 .cs-phones{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -345,9 +352,11 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cs-ds img{display:block}
 .cs-navbar{display:flex;align-items:center;gap:28px;width:fit-content;padding:14px 24px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-card)}
 .cs-navbar-active{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#000000;font:600 13px/normal var(--font-text);color:#FFFFFF}
-/* an exported panel picture (Components): it fills the box */
-.cs-ds--image{padding:0}
+/* an exported panel picture (Components, components.png): the export is the whole panel (its own edge and tint), so
+   the box adds none; the picture is contained and centred at the panel height */
+.cs-ds--image{padding:0;border:0;border-radius:0;background:none}
 .cs-ds--image .cs-img--fig{height:100%;border-radius:0}
+.cs-ds--image .cs-img--fig img{object-fit:contain;object-position:center}
 
 /* the opener (src/ui/case/opener.js): Dining's food dating app card, inside its cover (NotifyCover.css), at the Figma
    card's sizes ÷ 1.24 (the cover draws it 1.24× in the frame: 335 × 302, Figma 3302:14818). Two faces in one spot,
