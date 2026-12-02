@@ -21,9 +21,9 @@ export function coverLoop(root, player, { hero, delay = 0, scale = null }) {
     if (delay) { const t = setTimeout(player.loop, delay); offs.push(() => clearTimeout(t)); }
     else player.loop();
   } else {
-    /* the whole card (its link) is the hover / focus target. The check is made on each hover, so it follows a change
+    /* the whole card is the hover / focus target. The check is made on each hover, so it follows a change
        of device (a tablet gaining a trackpad) */
-    const target = root.closest("a") || root;
+    const target = root.closest(".card") || root;
     const on = (e) => { if (pointer.matches || e.type === "focusin") player.loop(); }, off = () => player.idle();
     const pairs = [["pointerenter", on], ["pointerleave", off], ["focusin", on], ["focusout", off]];
     pairs.forEach(([n, f]) => target.addEventListener(n, f));

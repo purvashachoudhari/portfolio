@@ -72,8 +72,8 @@ function playCover(root, scroller) {
 
   const hasIO = "IntersectionObserver" in window;
   if (card && matchMedia("(hover: hover)").matches) {
-    /* the whole card (its link) is the hover / focus target */
-    const target = root.closest("a") || root, on = () => play(true), out = () => pause(true);
+    /* the whole card is the hover / focus target */
+    const target = root.closest(".card") || root, on = () => play(true), out = () => pause(true);
     for (const [n, f] of [["pointerenter", on], ["pointerleave", out], ["focusin", on], ["focusout", out]]) {
       target.addEventListener(n, f); off.push(() => target.removeEventListener(n, f));
     }

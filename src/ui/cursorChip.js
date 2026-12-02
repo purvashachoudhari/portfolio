@@ -2,6 +2,8 @@ import { arrowNE } from "./html.js";
 
 /* CursorChip: on a mouse or trackpad, an element with data-cursor="<label>" swaps the cursor for a small glass pill
    ("<label> ↗") that follows the pointer with a slight lag. Optional tint: data-cursor-bg / data-cursor-ink (colours).
+   On a link or button the chip has the ↗ and shrinks while pressed; on anything else (a card that isn't clickable)
+   it's only the label and doesn't react to a press.
    Markup only needs the attributes; a view's mount calls initCursorChips(page) and its cleanup calls the returned stop.
    The chip has pointer-events: none, so clicks go to the element under it; keyboard focus never shows it.
    Touch / no hover: nothing happens. Reduced motion: no lag and no scale, it only fades (src/styles/cursorChip.css). */
@@ -34,6 +36,7 @@ function frame() {
 function show(el, e) {
   if (!chip) build();
   label.textContent = el.dataset.cursor;
+  pill.classList.toggle("is-action", el.matches("a[href], button"));
   pill.style.setProperty("--chip-bg", el.dataset.cursorBg || "");
   pill.style.setProperty("--chip-ink", el.dataset.cursorInk || "");
   tx = e.clientX; ty = e.clientY;
@@ -54,7 +57,7 @@ export function initCursorChips(root) {
   const els = [...root.querySelectorAll("[data-cursor]")];
   const enter = (e) => { if (e.pointerType !== "touch") show(e.currentTarget, e); };
   const move = (e) => { tx = e.clientX; ty = e.clientY; };
-  const down = (e) => { if (on && e.button === 0) pill.classList.add("is-down"); };
+  const down = (e) => { if (on && e.button === 0 && pill.classList.contains("is-action")) pill.classList.add("is-down"); };
   const up = () => { pill?.classList.remove("is-down"); };
   const pairs = [["pointerenter", enter], ["pointermove", move], ["pointerleave", hide], ["pointerdown", down]];
   for (const el of els) for (const [n, f] of pairs) el.addEventListener(n, f);

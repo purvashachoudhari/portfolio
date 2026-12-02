@@ -2,6 +2,7 @@ import { CASES } from "./content/cases/index.js";
 
 /* History API routes:  /  /work  /work/<slug>  /about  /playground  /resume  (anything else = not found).
    /ar is the Playground's old address: it resolves to /playground, and the address bar is corrected (initRouter, navigate).
+   A case with comingSoon: true (its content file) isn't reachable yet: /work/<slug> resolves to /work the same way.
    On GitHub Pages, deep links load through 404.html (a copy of index.html made at build time; see vite.config.js). */
 export function match(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -11,6 +12,7 @@ export function match(pathname) {
   if (path === "/playground" || path === "/ar") return { name: "playground", path: "/playground" };
   if (path === "/resume") return { name: "resume", path };
   const m = path.match(/^\/work\/([\w-]+)$/);
+  if (m && CASES[m[1]]?.comingSoon) return { name: "work", path: "/work" };
   if (m && CASES[m[1]]) return { name: "case", path, slug: m[1] };
   return { name: "notfound", path };
 }

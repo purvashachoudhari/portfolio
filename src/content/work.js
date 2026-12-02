@@ -6,7 +6,7 @@
    case:  the slug of a case study in src/content/cases/ (makes the card a link to /work/<slug>); the card only links
           once that case study exists. Use the same banner as the case study's hero.
    link:  an outside address to open in a new tab instead, for a project with no case study yet.
-   tag:   an optional small tag before the chips, e.g. "Coming soon" for a case study that only shows its cover. */
+   A case with comingSoon: true in its content file shows as "Coming soon": not a link, no case page yet. */
 const BANNER = { width: 2400, height: 1350 };
 
 export const WORK = {
@@ -30,13 +30,13 @@ export const WORK = {
       title: "ColorSource PAR",
       summary: "Redesigning the onboard display of ETC's LED stage-lighting fixture for a 1.5-inch screen and three buttons.",
       chips: ["Sole designer", "Embedded UI"],
-      case: "etc", tag: "Coming soon"   // the card shows the case's video cover
+      case: "etc"   // the card shows the case's video cover
     },
     {
       title: "Grateful",
       summary: "A Thanksgiving letter app for writing and sending heartfelt notes, built with AI for SheBuilds.",
       chips: ["Built with AI", "Side project"],
-      case: "grateful", tag: "Coming soon"   // the card shows the case's wishes cover
+      case: "grateful"   // the card shows the case's wishes cover
     }
   ]
 };

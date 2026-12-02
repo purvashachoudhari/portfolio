@@ -1,8 +1,8 @@
 /* Case study: Grateful (/work/grateful), cover from Figma 3342:14427 (idle) and 3342:14495 (final). Rendered by
    src/ui/views/caseStudy.js; the fields are the same as mera.js (see its notes).
 
-   comingSoon: true shows only the cover (Case Intro) and the "Coming soon" block (soon), with no side menu. To publish
-             the full case study, add its glance, numbers, sections and labels as in mera.js and set it to false.
+   comingSoon: true: its Work card shows "Coming soon" and isn't a link, and /work/grateful redirects to /work. To publish,
+             add its glance, numbers, sections and labels as in mera.js and set it to false.
    hero:     the wishes cover (src/ui/case/components/gratefulCover.js, also on the Work card): one exported frame
              (cover.png, 2880 × 1800 = the 1440 × 900 frame at 2×: the cream, the laptop and the phone) with the
              bubbles drawn over it. cover.wishes: each wish pops in in full, then squeezes to its short form (`short`
@@ -41,10 +41,5 @@ export default {
     { label: "Timeline", value: ["Timeline TBD"] },
     { label: "Team", value: ["Team TBD"] },
     { label: "Role", value: ["Role TBD"] }
-  ],
-  soon: {
-    label: "Coming soon",
-    text: "The full case study is on its way. In the meantime, ask me about it.",
-    back: { label: "Back to work", href: "/work" }
-  }
+  ]
 };

@@ -10,7 +10,7 @@ const SPY_LINE = 0.3;
 /* scroll-spy: the menu follows the section in view; clicking an item smooth-scrolls there */
 export function spyMenu(page, scroller) {
   const links = [...page.querySelectorAll(".cs-menu a")];
-  if (!links.length) return () => {};   // no side menu (a case that is coming soon)
+  if (!links.length) return () => {};
   const sections = links.map((a) => page.querySelector(a.getAttribute("href")));
   let active = -1, raf = 0, lockUntil = 0;
   const setActive = (i) => {

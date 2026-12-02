@@ -1,8 +1,8 @@
 /* Case study: ETC ColorSource PAR (/work/etc), from Figma "ETC ColorSource PAR — case study v3" (3147:12637) and its
    cover (3203:35331). Rendered by src/ui/views/caseStudy.js; the fields are the same as mera.js (see its notes).
 
-   comingSoon: true shows only the cover (Case Intro) and the "Coming soon" block (soon), with no side menu. To publish
-             the full case study, add its glance, numbers, sections and labels as in mera.js and set it to false.
+   comingSoon: true: its Work card shows "Coming soon" and isn't a link, and /work/etc redirects to /work. To publish,
+             add its glance, numbers, sections and labels as in mera.js and set it to false.
    hero:     a video cover (src/ui/case/components/etcCover.js, also on the Work card): the video, its poster, and colors, the light's hue /
              saturation over the video's time, which drives the fixture screen drawn over it.
    Files: public/assets/cases/etc/. */
@@ -30,10 +30,5 @@ export default {
     { label: "Timeline", value: ["2-week sprint"] },
     { label: "Team", value: ["My manager", "Engineering team"] },
     { label: "Role", value: ["Sole designer", "UI & interaction design", "Accessibility"] }
-  ],
-  soon: {
-    label: "Coming soon",
-    text: "The full case study is on its way. In the meantime, ask me about it.",
-    back: { label: "Back to work", href: "/work" }
-  }
+  ]
 };

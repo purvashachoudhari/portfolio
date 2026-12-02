@@ -8,14 +8,13 @@ import { initEtcCovers } from "../case/components/etcCover.js";
 import { initChatCovers } from "../case/components/chatCover.js";
 import { initNotifyCovers } from "../case/components/notifyCover.js";
 import { initGratefulCovers } from "../case/components/gratefulCover.js";
-import { comingSoon } from "../case/components/comingSoon.js";
 import { initArrivalRows } from "../case/components/arrivalRow.js";
 import { initCaseMedia } from "../case/components/caseMedia.js";
 
 /* /work/<slug>: the case study template (Figma "Case Study — Mera Monitor", 3133:12546). It only renders the case's data
    (src/content/cases/<case>.js) with the shared parts in src/ui/case/: the cover + about/meta, at a glance + key numbers, then a sticky side menu beside the Situation / Task / Action / Result
-   sections. Colours come from the case's theme ([data-case="<theme>"]). A case with comingSoon: true shows only its
-   cover, then the "Coming soon" block. */
+   sections. Colours come from the case's theme ([data-case="<theme>"]). A case with comingSoon: true never opens
+   (src/router.js sends /work/<slug> to /work). */
 
 function mount(page, scroller) {
   /* the header (outside the page content) takes the case's theme too, so a case can restyle it */
@@ -38,7 +37,7 @@ export default (c) => ({
   bg: c.bg || "#FFFFFF",   // the page colour behind the content: the case's --c-bg (the case file repeats it as bg)
   html: `<div class="cs" data-case="${esc(c.theme)}">
   ${caseIntro(c)}
-  ${c.comingSoon ? comingSoon(c.soon) : caseBody(c, c.labels)}
+  ${caseBody(c, c.labels)}
 </div>`,
   mount
 });
