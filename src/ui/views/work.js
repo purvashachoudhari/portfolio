@@ -15,8 +15,8 @@ import { initCursorChips } from "../cursorChip.js";
    (src/ui/case/components/notifyCover.js), Grateful's wishes cover with only its typing dots
    (src/ui/case/components/gratefulCover.js). On a mouse, a case-study card swaps the cursor for a "View" chip in the
    case's colours (data-cursor, src/ui/cursorChip.js; colours: cursor in the case's content file).
-   A case with comingSoon: true is a plain card (no link), its chip says "Coming soon" in black; on touch a
-   "Coming soon" chip sits on its top-right corner instead (.card-soon, page.css). */
+   A case with comingSoon: true is a plain card (no link), its chip says "Coming soon" in the same colours; on touch a
+   "Coming soon" chip in those colours sits on its top-right corner instead (.card-soon, page.css). */
 function card(p) {
   const linked = p.case && CASES[p.case];
   const themed = linked ? `data-case="${esc(linked.theme)}"` : "";
@@ -28,12 +28,14 @@ function card(p) {
   const inner = `${image}
     <ul class="chips">${p.chips.map((c) => `<li class="chip">${esc(c)}</li>`).join("")}</ul>
     <div class="card-text"><h2 class="card-title">${esc(p.title)}</h2><p class="card-desc">${esc(p.summary)}</p></div>`;
-  if (linked?.comingSoon) return `<li><article class="card card--soon" aria-disabled="true" data-cursor="Coming soon">${inner}
-    <span class="card-soon" aria-hidden="true">Coming soon</span></article></li>`;
-  if (linked) {
-    const tint = `${linked.cursor?.bg ? ` data-cursor-bg="${esc(linked.cursor.bg)}"` : ""}${linked.cursor?.ink ? ` data-cursor-ink="${esc(linked.cursor.ink)}"` : ""}`;
-    return `<li><a class="card card--link" href="/work/${esc(p.case)}" data-cursor="View"${tint}>${inner}</a></li>`;
+  const bg = linked?.cursor?.bg, ink = linked?.cursor?.ink;
+  const tint = `${bg ? ` data-cursor-bg="${esc(bg)}"` : ""}${ink ? ` data-cursor-ink="${esc(ink)}"` : ""}`;
+  if (linked?.comingSoon) {
+    const vars = `${bg ? `--chip-bg:${esc(bg)};` : ""}${ink ? `--chip-ink:${esc(ink)};` : ""}`;
+    return `<li><article class="card card--soon" aria-disabled="true" data-cursor="Coming soon"${tint}>${inner}
+    <span class="card-soon" aria-hidden="true"${vars ? ` style="${vars}"` : ""}>Coming soon</span></article></li>`;
   }
+  if (linked) return `<li><a class="card card--link" href="/work/${esc(p.case)}" data-cursor="View"${tint}>${inner}</a></li>`;
   if (p.link) return `<li><a class="card card--link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${inner}</a></li>`;
   return `<li><article class="card">${inner}</article></li>`;
 }
