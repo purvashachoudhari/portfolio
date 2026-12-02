@@ -88,7 +88,7 @@ export function mountStrip(root, SL) {
       });
       el.append(g);
     } else if (lay === "awards") {
-      const b = bento(s, true); b.classList.add("ab-awards"); el.append(b);
+      const b = bento(s, true, false); b.classList.add("ab-awards"); el.append(b);
     } else if (lay === "plates") el.append(plates(s, true, true));
     else if (m.video) el.append(clip(m.video, m.poster, true, s.label || s.title));
     else if (s.type === "placeholder") el.append(placeholder(s));

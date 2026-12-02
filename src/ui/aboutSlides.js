@@ -10,14 +10,16 @@ export const placeholder = (s) => { const el = document.createElement("div"); el
 
 /* the Achievements bento (Figma 3110:12617): one tile per achievement, a caps label top left, the event bottom left and
    a medal top right (Fluent Emoji 3D, decorative). Sized in container units, so the same markup is the live slide and
-   the static side-card poster. Static: no entrance animation. portrait: the phones' 2-column version (Figma 3119:12384) */
+   the static side-card poster. Static: no entrance animation. portrait: the phones' 2-column version (Figma 3119:12384);
+   medals: false leaves the medals out (the phones' awards slide) */
 const TIERS = [["winner", "Winner", "1st"], ["runnerUp", "Runner-up", "2nd"], ["mention", "Honorable mention", "3rd"]];
-export const bento = (s, portrait = false) => {
+export const bento = (s, portrait = false, medals = true) => {
   const el = document.createElement("ul");
   el.className = `cc-bento${portrait ? " cc-bento--portrait" : ""}`; el.setAttribute("aria-label", "Hackathon results");
   el.innerHTML = TIERS.map(([key, label, medal]) => (s.items[key] || []).map((name) =>
     `<li class="cc-tile cc-tile--${key}"><span class="cc-tile-label">${esc(label)}</span>` +
-    `<span class="cc-tile-name">${esc(name)}</span><img class="cc-medal" src="/assets/icons/medals/${medal}-place.png" alt="" draggable="false" decoding="async"></li>`).join("")).join("");
+    `<span class="cc-tile-name">${esc(name)}</span>` +
+    (medals ? `<img class="cc-medal" src="/assets/icons/medals/${medal}-place.png" alt="" draggable="false" decoding="async">` : "") + `</li>`).join("")).join("");
   return el;
 };
 
