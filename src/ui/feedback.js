@@ -113,7 +113,9 @@ form.addEventListener("submit", async (e) => {
   busy = true; status.hidden = true;
   send.disabled = true; send.textContent = FEEDBACK.sending;
   try {
-    const res = await fetch(FEEDBACK_URL, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "follow" });
+    const body = new URLSearchParams(new FormData(form));
+    if (!body.has("type")) body.set("type", "");   // no chip picked: still send the field, empty
+    const res = await fetch(FEEDBACK_URL, { method: "POST", body, redirect: "follow" });
     /* a readable answer must say ok: true; one that can't be read (the request itself went through) counts as sent */
     const reply = await res.json().catch(() => null);
     if (reply && reply.ok !== true) throw new Error(`Feedback not saved: ${JSON.stringify(reply)}`);

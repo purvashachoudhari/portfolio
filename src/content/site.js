@@ -47,7 +47,7 @@ export const CONTACT = { title: "Say hello" };
 /* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to a Google Sheet through
    an Apps Script web app: paste its deployment's /exec URL here. Until it's a real https:// address (empty, or still the
    placeholder) there's no Feedback tab and none of its code is loaded */
-export const FEEDBACK_URL = "PASTE_EXEC_URL_HERE";
+export const FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbyCPG8j3RiyM76Zg2JQd-HEBHcJEaqcl9Bpu4qY9oRLsxt7vUeu46892WvrNR624vfA/exec";
 export const FEEDBACK_ON = /^https:\/\//.test(FEEDBACK_URL.trim());
 export const FEEDBACK = {
   tab: "Feedback",
