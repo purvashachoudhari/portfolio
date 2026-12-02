@@ -71,7 +71,7 @@ export const ACHIEVEMENTS = {
      "single":   one picture ({ image }, or the desktop src) for 5 s, or one clip ({ video, poster }) played once, muted
                  until the visitor unmutes; the next slide follows when it ends.
      "awards":   the hackathon cards (ACHIEVEMENTS): winners full width, runner-ups 2 × 2, mentions full width. 8 s.
-     "grid-2x2": the slide's videos (the first 4) in a 2 × 2 grid, edge to edge, 4 px gaps.
+     "grid-2x2": the slide's videos (the first 4) in a 2 × 2 grid, edge to edge, touching (no gaps).
      "grid-2-1": the slide's videos (the first 3): two side by side on top, one full width below.
                  Grid clips play together, muted and looping, while the slide is on screen; the sound button unmutes the
                  first (top-left) clip only. The slide stays as long as its longest clip, or 8 s if they're all shorter.
