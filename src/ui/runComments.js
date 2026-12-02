@@ -1,7 +1,6 @@
 import { COMMENTS } from "../content/comments.js";
 import { lap } from "../scene/course.js";
 import { stations } from "../scene/race/stations.js";
-import { introActive } from "../scene/runner/camera.js";
 import { cardSettledAt } from "./hud.js";
 import { reduce } from "../motion.js";
 import "./runComments.css";
@@ -65,7 +64,7 @@ const keyAt = (p) => { let key = "start"; for (const st of stations) if (p > st.
 
 /* every frame, from the island loop: s = her distance along the course */
 export function updateComments(s) {
-  if (introActive()) return;
+  if (document.documentElement.classList.contains("intro")) return;   // HUD still hidden (preloader or intro fly-in)
   const next = COMMENTS[keyAt(lap(s))] ?? COMMENTS.start;
   if (next !== line && performance.now() >= cardSettledAt()) show(next);
 }

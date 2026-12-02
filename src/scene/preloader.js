@@ -4,15 +4,18 @@ import { reduce } from "../utils.js";
 
 /* the landing's preloader (markup + first-paint CSS: #preloader in index.html). Loaded by src/main.js on / only, before
    the island. The runner (runner.glb, her "Running" clip, root locked so she jogs on the spot) runs in a small canvas
-   of its own over "On your marks…" until the island's first finished frame; then go(): "Get set…", "Go!" (she sprints
-   off to the right), the overlay fades and everything here is disposed. runner.glb is loaded through THREE.Cache
+   of its own over "On your marks…" until the island's first finished frame; then go(): "Get set…", "Go!", and the whole
+   overlay slides up and away (she jogs on the spot throughout), uncovering the island from the bottom; then everything
+   here is disposed. runner.glb is loaded through THREE.Cache
    (also on in src/scene/loading.js), so the island's own load of it reuses this one. */
 THREE.Cache.enabled = true;
 
 const MIN_MS = 1200;        // "On your marks…" is on screen at least this long (from navigation start)
 const SLOW_MS = 8000;       // still loading after this: "Big island, almost there…"
-const SET_MS = 500, GO_MS = 400, FADE_MS = 400, SPRINT_MS = 500, RUNNER_FADE_MS = 200;
-const SPRINT_SPEED = 1.6;   // animation timeScale on "Go!"
+const SET_MS = 500, GO_HOLD_MS = 300, RUNNER_FADE_MS = 200;
+const LIFT_MS = 700, LIFT_EASE = "cubic-bezier(.76,0,.24,1)";   // the overlay slides up and away
+const UI_FADE_MS = 300;     // the hero and HUD fade in over the last this-many ms of the lift (html.ui-in, hud.css)
+const RM_FADE_MS = 300;     // reduced motion: no slide, the overlay fades out
 
 const root = document.getElementById("preloader");
 const canvas = document.getElementById("plRunner");
@@ -36,7 +39,7 @@ const slowT = setTimeout(() => {
 }, Math.max(0, SLOW_MS - performance.now()));
 
 /* ---------- the runner: own renderer, side-on orthographic camera, hemisphere + directional light, no shadows ---------- */
-let renderer = null, model = null, mixer = null, action = null, hips = null, raf = 0, last = 0;
+let renderer = null, model = null, mixer = null, hips = null, raf = 0, last = 0;
 const hips0 = new THREE.Vector3(), hipsNow = new THREE.Vector3();
 const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
 const box = { minY: 0, h: 1.7 };   // her standing height, set from the model once loaded
@@ -84,7 +87,7 @@ try {
     size();
     const clip = gltf.animations.find((a) => /run/i.test(a.name)) || gltf.animations[0];
     if (clip) {
-      mixer = new THREE.AnimationMixer(model); action = mixer.clipAction(clip).play();
+      mixer = new THREE.AnimationMixer(model); mixer.clipAction(clip).play();
       mixer.update(0);   // the clip's first frame (all reduced motion shows: she stands still)
       hips = model.getObjectByName("mixamorigHips") || model.getObjectByName("mixamorig:Hips");
       if (hips) { model.updateMatrixWorld(true); hips.getWorldPosition(hips0); }
@@ -96,23 +99,29 @@ try {
 } catch (e) { console.error("Preloader: no WebGL; showing the text only.", e); renderer = null; }
 
 /* ---------- the island's first finished frame is on screen: Get set, Go, fade, then clean up ---------- */
+/* onLift runs as the overlay starts to leave (the intro camera starts with it); onUI as the hero and HUD fade in */
 let going = null;
-export function go() {
+export function go({ onLift, onUI } = {}) {
   return (going ??= (async () => {
     await wait(MIN_MS - performance.now());
     clearTimeout(slowT); root.querySelector(".pl-note")?.classList.add("out");
     say("Get set…"); await wait(SET_MS);
-    say("Go!");
-    if (!reduce && model) {
-      if (action) action.timeScale = SPRINT_SPEED;
-      canvas.style.transition = `transform ${SPRINT_MS}ms cubic-bezier(.55,0,.85,.4)`;
-      canvas.style.transform = "translateX(calc(50vw + 100%))";
-    }
-    await wait(GO_MS);
-    root.style.transition = `opacity ${FADE_MS}ms ease`; root.style.opacity = "0";
-    await wait(FADE_MS);
+    say("Go!"); await wait(GO_HOLD_MS);
+    const out = reduce ? RM_FADE_MS : LIFT_MS;
+    root.style.transition = reduce ? `opacity ${out}ms ease` : `transform ${out}ms ${LIFT_EASE}`;
+    if (reduce) root.style.opacity = "0"; else root.style.transform = "translateY(-100%)";
+    onLift?.();
+    await wait(out - UI_FADE_MS);
+    showUI(); onUI?.();
+    await wait(UI_FADE_MS);
     dispose();
   })());
+}
+/* the hero, nav, comment pill, HUD and (i) button (hidden under html.ui-hidden from first paint) fade in together */
+function showUI() {
+  const html = document.documentElement;
+  html.classList.add("ui-in"); html.classList.remove("ui-hidden", "intro");
+  setTimeout(() => html.classList.remove("ui-in"), UI_FADE_MS);
 }
 
 function dispose() {
@@ -125,9 +134,9 @@ function dispose() {
   });
   scene.clear();
   if (renderer) { renderer.dispose(); renderer.forceContextLoss(); }
-  renderer = model = mixer = action = hips = null;
+  renderer = model = mixer = hips = null;
   root.remove();
-  document.documentElement.classList.remove("is-loading");
+  document.documentElement.classList.remove("is-loading", "ui-hidden");
   /* both loads of runner.glb are done: stop caching files */
   THREE.Cache.clear(); THREE.Cache.enabled = false;
 }

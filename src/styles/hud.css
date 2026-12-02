@@ -104,6 +104,10 @@
   .hero{width:auto;max-width:585px}
 }
 
+/* landing preloader (src/scene/preloader.js): the hero and HUD are hidden while it's up (html.ui-hidden, from first paint),
+   then all fade in together over the last 300 ms of its slide up (html.ui-in) */
+html.ui-hidden :is(.top,.nav-pill,.watch,.start,.gate-layer,.story-btn,.run-comment,.fb-tab){opacity:0 !important;pointer-events:none}
+html.ui-in :is(.top,.nav-pill,.watch,.start,.gate-layer,.story-btn,.run-comment,.fb-tab){transition:opacity .3s ease !important}
 /* intro fly-in: the HUD stays hidden, then fades in as the swoop lands (the hero types itself in meanwhile) */
 .watch{transition:opacity .6s ease}
 html.intro .nav-pill,html.intro .watch,html.intro .start,html.intro .gate-layer,html.intro .story-btn{opacity:0;pointer-events:none}

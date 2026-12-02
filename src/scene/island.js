@@ -138,7 +138,7 @@ export function resume() {
   pausedMs += now - pausedAt; last = now; running = true;
   requestAnimationFrame(tick);
 }
-/* the scene is in view (on the landing: the preloader has faded, src/main.js): the intro camera moves, the hero types */
-export function begin() { releaseIntro(); document.dispatchEvent(new Event("scene:revealed")); }
+/* the scene is coming into view (on the landing: as the preloader starts to lift, src/main.js): the intro camera moves */
+export function begin() { releaseIntro(); }
 /* booted from a page (Island clicked): skip the long intro fly-in and finish the hero title at once */
 export function skipIntroNow() { releaseIntro(); skipIntro(); finishTyping(); }

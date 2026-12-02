@@ -23,12 +23,17 @@ if (FEEDBACK_ON) import("./ui/feedback.js").catch((e) => console.error(e));
 const preloader = document.documentElement.classList.contains("is-loading")
   ? import("./scene/preloader.js").catch((e) => { console.error(e); return null; })
   : null;
-/* clears the preloader: its Get set / Go sequence, or straight away if it failed to load */
-async function endPreloader() {
+/* clears the preloader: its Get set / Go sequence and lift, or straight away if it failed to load.
+   onLift: as it starts to leave; onUI: as the hero and HUD fade in */
+async function endPreloader(hooks) {
   const p = await preloader;
-  if (p) await p.go();
-  else { document.getElementById("preloader")?.remove(); document.documentElement.classList.remove("is-loading"); }
+  if (p) return p.go(hooks);
+  document.getElementById("preloader")?.remove();
+  document.documentElement.classList.remove("is-loading", "ui-hidden", "intro");
+  hooks.onLift?.(); hooks.onUI?.();
 }
+/* the hero starts typing (src/ui/hero.js) */
+const heroGo = () => document.dispatchEvent(new Event("scene:revealed"));
 
 /* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
    chunk, loaded only on / or when Island is clicked from a page. */
@@ -37,13 +42,12 @@ function bootIsland({ fromPage }) {
   island ??= import("./scene/island.js").then(async (m) => {
     if (fromPage) m.skipIntroNow();   // arriving from a page: no long fly-in
     await m.firstFrame;               // the finished scene, on the camera's start shot
-    if (preloader) await endPreloader();
-    m.begin();
+    if (preloader) await endPreloader({ onLift: m.begin, onUI: heroGo });   // the camera moves as the black lifts
+    else { m.begin(); heroGo(); }
     return m;
   }).catch(async (e) => {   // no WebGL: the island's own fallback message shows once the preloader is out of its way
     console.error(e);
-    if (preloader) await endPreloader();
-    document.dispatchEvent(new Event("scene:revealed"));
+    if (preloader) await endPreloader({ onUI: heroGo }); else heroGo();
     return null;
   });
   return island;

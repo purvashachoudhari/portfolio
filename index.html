@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="is-loading intro">
+<html lang="en" class="is-loading intro ui-hidden">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,7 +31,7 @@ html:not(.is-loading) #preloader{display:none}
    show it straight away, with no intro, and leave the 3D scene unloaded until Island is clicked. */
 (function(){var h=document.documentElement,p=location.pathname.replace(/\/+$/,"")||"/";
 if(p==="/"){[["/assets/runner.glb","fetch"],["/assets/nature/bush.glb","fetch"],["/textures/waternormals.jpg","image"]].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.href=f[0];l.as=f[1];l.crossOrigin="anonymous";document.head.appendChild(l);});}
-else{h.classList.remove("is-loading","intro");h.classList.add("page-open","hud-off");}})();
+else{h.classList.remove("is-loading","intro","ui-hidden");h.classList.add("page-open","hud-off");}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
