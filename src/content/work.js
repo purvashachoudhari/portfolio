@@ -22,20 +22,20 @@ export const WORK = {
     {
       title: "Dining at Karnavati",
       summary: "How UI and UX can enhance the MTO (made-to-order) Campus dining service.",
-      chips: ["Order time was improved by 94%", "Product Design"],
+      chips: ["Order time was improved by 94%", "Lorem ipsum"],
       image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", ...BANNER,
       case: "dining"
     },
     {
       title: "ColorSource PAR",
       summary: "Redesigning the onboard display of ETC's LED stage-lighting fixture for a 1.5-inch screen and three buttons.",
-      chips: ["Sole designer", "Embedded UI"],
+      chips: ["Summer internship '26 @ETC in Wisconsin", "Embedded UI"],
       case: "etc"   // the card shows the case's video cover
     },
     {
       title: "Grateful",
       summary: "A letter writing app replicating the feeling of receiving an envelope.",
-      chips: ["Built with AI", "Side project"],
+      chips: ["Lorem ipsum", "Lorem ipsum"],
       case: "grateful"   // the card shows the case's wishes cover
     }
   ]
