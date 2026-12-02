@@ -626,6 +626,27 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .ab-slide{position:absolute;inset:0;container-type:size;transition:opacity .4s ease}
 .ab-slide.is-in{opacity:0}
 .ab-slide > video,.ab-slide > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus,50% 50%);display:block;pointer-events:none;-webkit-user-drag:none}
+/* "grid-2x2" / "grid-2-1": the slide's clips filling the media area edge to edge, 4 px apart, equal rows, each cropped
+   to fill. 2-1: two side by side on top, the third full width below */
+.ab-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px}
+.ab-grid > video{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.ab-grid--grid-2-1 > video:nth-child(3){grid-column:1 / -1}
+/* "awards": the hackathon cards filling the media area: winners full width, runner-ups 2 × 2, mentions full width, rows
+   in fr (each at least as tall as its card's text), 12 px top / bottom, 16 px sides, 8 px gaps, 16 px cards, 14 px
+   padding. Each card: the label (10 px caps) on the medal's row, kept clear of it, then the title (20 px winners, 15 px
+   others, 3 lines at most, else 14 px: aboutStrip.js) at the bottom. Never clipped: past the area's height the cards scroll */
+.cc-bento.ab-awards{padding:12px 16px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(min-content,88fr) minmax(min-content,88fr) minmax(min-content,108fr) minmax(min-content,108fr) minmax(min-content,64fr) minmax(min-content,64fr)}
+.cc-bento.ab-awards.is-over{overflow-y:auto;overscroll-behavior:contain}
+.ab-awards .cc-tile{--medal:22px;padding:14px;border-radius:16px;overflow:visible;justify-content:flex-start}
+.ab-awards .cc-tile--winner{--medal:28px}
+.ab-awards .cc-tile-label{display:flex;align-items:center;min-height:var(--medal);padding-right:calc(var(--medal) + 8px);
+  font:600 10px/1.2 var(--font-text);letter-spacing:.08em;white-space:normal}
+.ab-awards .cc-tile-name{margin-top:auto;padding:6px 0 0;font:600 15px/1.2 var(--font-text)}
+.ab-awards .cc-tile--winner .cc-tile-name{font-size:20px;padding-right:0}
+.ab-awards .cc-tile--mention .cc-tile-name{font-size:15px}
+.ab-awards .cc-tile .cc-tile-name.is-small{font-size:14px}
+.ab-awards .cc-medal,.ab-awards .cc-tile--winner .cc-medal{top:14px;right:14px;width:var(--medal);height:var(--medal)}
 .ab-mute{position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;display:grid;place-items:center;padding:0;cursor:pointer;color:#FFFFFF;
   border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(17,17,17,.5);-webkit-backdrop-filter:blur(9.5px);backdrop-filter:blur(9.5px)}
 .ab-mute[hidden]{display:none}

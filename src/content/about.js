@@ -65,28 +65,34 @@ export const ACHIEVEMENTS = {
    type "placeholder": the light-blue dashed box with label in it. Stays 4 s. Swap one for an "image" when it's ready.
    Files live in public/assets/about-me/ (the full-size originals in media-src/about-me/).
    tag: the category chip on phones (one or two words).
-   Phones (≤ 768 px, Figma "About — Full-bleed video + thin strip (phone 393)", 3382:14505) show one thing per slide,
-   edge to edge between the header and a thin white strip (tag + title, then the note), set by phone:
-     { video, poster }: one clip, played once, muted until the visitor unmutes; the next slide follows when it ends.
-     { image }: a picture, for STAY s. Without phone, an image slide shows its desktop src.
-     { layout: "portrait" }: the bento or the plates in their 2-column phone layout.
-     focus (any of them): the CSS object-position of the crop, e.g. "50% 30%" (default centred).
+   Phones (≤ 768 px, Figma "About — Full-bleed video + thin strip (phone 393)", 3382:14505) show one slide at a time,
+   filling the media area exactly (between the black header and the strip: tag + title, note, dots). phone.layout picks
+   how (src/ui/aboutStrip.js):
+     "single":   one picture ({ image }, or the desktop src) for 5 s, or one clip ({ video, poster }) played once, muted
+                 until the visitor unmutes; the next slide follows when it ends.
+     "awards":   the hackathon cards (ACHIEVEMENTS): winners full width, runner-ups 2 × 2, mentions full width. 8 s.
+     "grid-2x2": the slide's videos (the first 4) in a 2 × 2 grid, edge to edge, 4 px gaps.
+     "grid-2-1": the slide's videos (the first 3): two side by side on top, one full width below.
+                 Grid clips play together, muted and looping, while the slide is on screen; the sound button unmutes the
+                 first (top-left) clip only. The slide stays as long as its longest clip, or 8 s if they're all shorter.
+     "plates":   the food rows in their phone layout. 6 s.
+     focus (single only): the CSS object-position of the crop, e.g. "50% 30%" (default centred).
    Only one set is ever downloaded: the phone's on phones, the desktop's elsewhere. */
 const AM = "/assets/about-me", BM = `${AM}/body-movement`, FD = `${AM}/food`;
 /* Keep titles under ~30 characters so they stay on one line; notes may wrap to a second line. */
 export const CAROUSEL = [
   { type: "image", src: `${AM}/me-landscape.jpg`, title: "Hi, I'm Purvasha", note: "Product designer and MS HCI student at the University of Michigan.", alt: "Purvasha",
-    tag: "Intro", phone: { image: `${AM}/image-1-phone.jpg` } },
+    tag: "Intro", phone: { layout: "single", image: `${AM}/image-1-phone.jpg` } },
   { type: "bento", items: ACHIEVEMENTS, title: "8 hackathons, and counting", note: "A few laps I'm proud of.",
-    tag: "Hackathons", phone: { layout: "portrait" } },
+    tag: "Hackathons", phone: { layout: "awards" } },
   { type: "wall", poster: `${AM}/video-wall.jpg`, title: "Catch me yapping at events", note: "15+ events hosted, 60+ students trained.",
     label: "Four clips from my week: running, nature, community and making things by hand",
     videos: [1, 2, 3, 4].map((n) => ({ src: `${AM}/video-${n}.mp4`, poster: `${AM}/video-${n}.jpg` })),
-    tag: "Community", phone: { video: `${AM}/video-1.mp4`, poster: `${AM}/video-1.jpg` } },
+    tag: "Community", phone: { layout: "grid-2x2" } },
   { type: "wall", poster: `${BM}/poster.jpg`, title: "Happiest when I'm moving", note: "Running, cycling, dancing. 10× happier outside.",
     label: "Three clips of me moving: running, dancing on stage and cycling",
     videos: [1, 2, 3].map((n) => ({ src: `${BM}/video-${n}.mp4`, poster: `${BM}/video-${n}.jpg` })),   // video-1.mp4 is already cut to start at 0:02
-    tag: "Movement", phone: { video: `${BM}/video-1.mp4`, poster: `${BM}/video-1.jpg` } },
+    tag: "Movement", phone: { layout: "grid-2-1" } },
   { type: "plates", title: "I live for food", note: "I love to plate my food aesthetically. That's UX too.", label: "Dishes I plated",
     /* three scrolling rows (Figma 3122:12404), each a different order of the 11 photos (600×600 crops; originals in
        media-src/about-me/food/). Row 1 and 3 run right to left, row 2 left to right; dur = seconds per loop */
@@ -95,5 +101,5 @@ export const CAROUSEL = [
       { photos: [7, 8, 9, 10, 11, 1], dir: "right", dur: 52 },
       { photos: [3, 4, 5, 6, 7, 8], dir: "left", dur: 48 }
     ].map((r) => ({ ...r, photos: r.photos.map((n) => `${FD}/food-${String(n).padStart(2, "0")}.jpg`) })),
-    tag: "Food", phone: { layout: "portrait" } }
+    tag: "Food", phone: { layout: "plates" } }
 ];
