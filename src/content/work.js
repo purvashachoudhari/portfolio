@@ -34,7 +34,7 @@ export const WORK = {
     },
     {
       title: "Grateful",
-      summary: "A Thanksgiving letter app for writing and sending heartfelt notes, built with AI for SheBuilds.",
+      summary: "A letter writing app replicating the feeling of receiving an envelope.",
       chips: ["Built with AI", "Side project"],
       case: "grateful"   // the card shows the case's wishes cover
     }
