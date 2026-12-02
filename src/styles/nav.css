@@ -29,11 +29,16 @@
 }
 @media (prefers-reduced-motion: reduce){ .nav-pill{transition:none} .nav-pill.ready .nav-sel{transition:opacity .15s} .nav-item,.nav-item::after{transition:none} }
 
-/* ---------- phones (≤ 768px): the same pill (icons only, the same glass, the same gliding highlight), centred at the
-   bottom, 12 px above the safe area. It takes --tabbar-h of space (tokens.css), which everything above it clears.
-   No tooltips (there's no hover) ---------- */
+/* ---------- phones (≤ 768px): the same pill (icons only, the same glass, the same gliding highlight), along the bottom,
+   12 px above the safe area, end to end between the landing's side margins: its left edge on the info button's
+   (--frame-left, hud.css) and its right edge on the comment pill's (16 px, runComments.css). The items share its width
+   equally and the highlight is one item wide. It takes --tabbar-h of space (tokens.css), which everything above it
+   clears. No tooltips (there's no hover) ---------- */
 @media (max-width:768px){
-  .nav-pill{top:auto;right:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+  .nav-pill{top:auto;left:var(--frame-left);right:16px;bottom:calc(12px + env(safe-area-inset-bottom));transform:none}
+  .nav-item{flex:1 1 0;width:auto;min-width:0}
+  .nav-sel{width:calc((100% - 2 * var(--nav-pad) - (var(--nav-n, 6) - 1) * var(--nav-gap)) / var(--nav-n, 6));
+    transform:translateX(calc(var(--i,0) * (100% + var(--nav-gap))))}
   .nav-item::after{display:none}
 }
 

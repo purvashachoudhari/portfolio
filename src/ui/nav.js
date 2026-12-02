@@ -11,6 +11,7 @@ nav.innerHTML = `<span class="nav-sel" aria-hidden="true"></span>` + NAV.map((n)
   return `<a class="nav-item" data-key="${esc(n.key)}" href="${esc(n.href)}" aria-label="${esc(n.label)}" data-tip="${esc(n.label)}">${inner}</a>`;
 }).join("");
 const items = [...nav.querySelectorAll(".nav-item")], sel = nav.querySelector(".nav-sel");
+nav.style.setProperty("--nav-n", items.length);   // phones: the pill spans the screen, so nav.css sizes the highlight from the count
 nav.querySelector('[data-key="contact"]').addEventListener("click", (e) => openContact(e.currentTarget));
 /* a page link clicked with a mouse or a tap lets go of focus, so it can't keep a hover / focus background once the
    highlight moves on (a keyboard press keeps focus where it is) */
