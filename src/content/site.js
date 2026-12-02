@@ -51,11 +51,10 @@ export const FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbyCPG8j3Riy
 export const FEEDBACK_ON = /^https:\/\//.test(FEEDBACK_URL.trim());
 export const FEEDBACK = {
   tab: "Feedback",
-  title: "Help me improve this portfolio",
+  title: "Help me improve this",
   types: ["Glitch", "Idea", "Love this", "Confusing"],
-  message: "What happened, or what could be better?",
-  name: "Name",
-  email: "Email, if you'd like a reply",
+  message: "What happened, or what could be better?",   // the message box's placeholder (and its accessible name)
+  email: "Email for a reply (optional)",                 // the email box's placeholder (and its accessible name)
   send: "Send",
   sending: "Sending…",
   success: "Got it, thank you!",
