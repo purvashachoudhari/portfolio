@@ -1,11 +1,12 @@
-import { FEEDBACK, FEEDBACK_ENDPOINT } from "../content/site.js";
+import { FEEDBACK, FEEDBACK_URL } from "../content/site.js";
 import { ui } from "../state.js";
 import { esc } from "./html.js";
 import { reduce } from "../motion.js";
 
 /* the Feedback tab: a text-only vertical tab in the shared .glass-dark surface (base.css), centred on the right edge of every page (feedback.css places it), and the panel it
    opens: a modal <dialog> that slides in from the right (a bottom sheet above the tab bar on phones). The form posts
-   to Formspree (FEEDBACK_ENDPOINT in content/site.js) with the page, screen size, browser and time added.
+   to the Google Sheet's Apps Script (FEEDBACK_URL in content/site.js) as a urlencoded form (a simple request: no CORS
+   preflight): type, name, email, message, page (the path) and _gotcha (the honeypot, empty for people).
    Esc or ✕ closes it and focus goes back to the tab; Tab stays inside the panel. */
 const CLOSE = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`;
 
@@ -24,13 +25,15 @@ dlg.innerHTML = `<div class="fb-card glass-dark">
     <div class="fb-types" role="radiogroup" aria-label="Feedback type">
       ${FEEDBACK.types.map((t) => `<label class="fb-chip"><input type="radio" name="type" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}
     </div>
+    <label class="fb-label" for="fbName">${esc(FEEDBACK.name)} <span class="fb-opt">(optional)</span></label>
+    <input class="fb-input" id="fbName" name="name" type="text" autocomplete="name">
     <label class="fb-label" for="fbMsg">${esc(FEEDBACK.message)}</label>
     <textarea class="fb-input fb-msg" id="fbMsg" name="message" rows="5" required aria-describedby="fbMsgErr"></textarea>
     <p class="fb-err" id="fbMsgErr" hidden>Please write a few words first.</p>
     <label class="fb-label" for="fbEmail">${esc(FEEDBACK.email)} <span class="fb-opt">(optional)</span></label>
     <input class="fb-input" id="fbEmail" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fbEmailErr">
     <p class="fb-err" id="fbEmailErr" hidden>That email doesn't look right.</p>
-    <input type="hidden" name="route"><input type="hidden" name="screen"><input type="hidden" name="userAgent"><input type="hidden" name="timestamp">
+    <input type="hidden" name="page">
     <div class="fb-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
     <div class="fb-status" role="alert" hidden><p class="fb-status-text">${esc(FEEDBACK.error)}</p></div>
     <button class="fb-send" type="submit">${esc(FEEDBACK.send)}</button>
@@ -105,16 +108,15 @@ form.addEventListener("submit", async (e) => {
   const badMsg = invalid(msg, msgErr, !msg.value.trim()), badEmail = invalid(email, emailErr, !email.validity.valid);
   if (badMsg || badEmail) { (badMsg ? msg : email).focus(); return; }
 
-  form.elements.route.value = location.pathname + location.search;
-  form.elements.screen.value = `${window.innerWidth}×${window.innerHeight} @${window.devicePixelRatio || 1}x (screen ${screen.width}×${screen.height})`;
-  form.elements.userAgent.value = navigator.userAgent;
-  form.elements.timestamp.value = new Date().toISOString();
+  form.elements.page.value = location.pathname;
 
   busy = true; status.hidden = true;
   send.disabled = true; send.textContent = FEEDBACK.sending;
   try {
-    const res = await fetch(FEEDBACK_ENDPOINT, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error(`Formspree ${res.status}`);
+    const res = await fetch(FEEDBACK_URL, { method: "POST", body: new URLSearchParams(new FormData(form)), redirect: "follow" });
+    /* a readable answer must say ok: true; one that can't be read (the request itself went through) counts as sent */
+    const reply = await res.json().catch(() => null);
+    if (reply && reply.ok !== true) throw new Error(`Feedback not saved: ${JSON.stringify(reply)}`);
     form.hidden = true; done.hidden = false;
     done.setAttribute("tabindex", "-1"); done.focus();
     closeTimer = setTimeout(close, 2500);

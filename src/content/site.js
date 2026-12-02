@@ -44,20 +44,22 @@ export const CONTACT_LINKS = [
 /* the Contact pop-up */
 export const CONTACT = { title: "Say hello" };
 
-/* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to Formspree: make a
-   form at formspree.io and put its id here. Empty = no Feedback tab (none of its code is loaded) */
-export const FORMSPREE_ID = "";
-export const FEEDBACK_ENDPOINT = isSet(FORMSPREE_ID) ? `https://formspree.io/f/${FORMSPREE_ID.trim()}` : "";
+/* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to a Google Sheet through
+   an Apps Script web app: paste its deployment's /exec URL here. Until it's a real https:// address (empty, or still the
+   placeholder) there's no Feedback tab and none of its code is loaded */
+export const FEEDBACK_URL = "PASTE_EXEC_URL_HERE";
+export const FEEDBACK_ON = /^https:\/\//.test(FEEDBACK_URL.trim());
 export const FEEDBACK = {
   tab: "Feedback",
   title: "Help me improve this portfolio",
   types: ["Glitch", "Idea", "Love this", "Confusing"],
   message: "What happened, or what could be better?",
+  name: "Name",
   email: "Email, if you'd like a reply",
   send: "Send",
   sending: "Sending…",
-  success: "Logged! You just helped me run a faster lap 🏃‍♀️",
-  error: "That didn't go through. Check your connection and try again.",
+  success: "Got it, thank you!",
+  error: "Something went wrong, try again.",
   retry: "Try again"
 };
 
