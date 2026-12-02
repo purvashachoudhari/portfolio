@@ -49,6 +49,27 @@ html.intro .fb-tab{opacity:0;pointer-events:none}
 .fb-input{box-sizing:border-box;width:100%;margin:0;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
   background:rgba(255,255,255,.08);color:#FFFFFF;font:400 14px/20px var(--font-text);transition:border-color .15s,background-color .15s}
 .fb-msg{display:block;height:72px;resize:none;overflow-y:auto}   /* fixed: longer text scrolls inside, the panel never grows */
+/* the mic (src/ui/feedbackMic.js): 28px, inside the box's bottom-right corner (8px in); the box keeps its text clear of
+   it (8 + 28 + 8px on the right). While listening the box's text goes transparent and .fb-mirror, laid exactly over it,
+   draws it: normal words white, interim ones faded. No scrollbar on the box, so the two wrap the same */
+.fb-msg-box{position:relative}
+.has-mic .fb-msg{padding-right:44px;scrollbar-width:none;white-space:pre-wrap;overflow-wrap:break-word}
+.has-mic .fb-msg::-webkit-scrollbar{display:none}
+.fb-mirror{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent;border-color:transparent;color:#FFFFFF;visibility:hidden}
+.fb-interim{color:rgba(255,255,255,.5)}
+.is-listening .fb-msg:not(.fb-mirror){color:transparent;caret-color:#FFFFFF}
+.is-listening .fb-mirror{visibility:visible}
+.fb-mic{position:absolute;right:8px;bottom:8px;width:28px;height:28px;display:grid;place-items:center;padding:0;border:none;border-radius:50%;
+  background:rgba(255,255,255,.12);color:#FFFFFF;cursor:pointer;transition:background-color .15s,color .15s}
+.fb-mic:hover{background:rgba(255,255,255,.2)}
+.fb-mic:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+.fb-mic[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+/* listening: a soft ring that pulses in opacity (no shadow) */
+.fb-mic::after{content:"";position:absolute;inset:-4px;border:2px solid rgba(255,255,255,.6);border-radius:50%;opacity:0;pointer-events:none}
+.fb-mic[aria-pressed="true"]::after{animation:fb-pulse 1.2s ease-in-out infinite alternate}
+@keyframes fb-pulse{from{opacity:.15}to{opacity:1}}
+.fb-mic-note{margin:-8px 0 0;font:400 12px/1.3 var(--font-text);color:rgba(255,255,255,.75)}
+.fb-mic-note[hidden]{display:none}
 .fb-email{height:36px}
 .fb-input::placeholder{color:rgba(255,255,255,.6);font-size:14px}
 .fb-input:focus{outline:none;border-color:#FFFFFF;background:rgba(255,255,255,.12)}
@@ -80,4 +101,4 @@ html.intro .fb-tab{opacity:0;pointer-events:none}
   .fb{inset:calc(env(safe-area-inset-top) + 24px) 16px var(--fb-bottom) 16px;margin:auto 0;width:auto}
   .fb-card{max-height:min(300px,calc(100dvh - var(--fb-bottom) - 24px - env(safe-area-inset-top)))}
 }
-@media (prefers-reduced-motion: reduce){ .fb-tab,.fb-chip span,.fb-input,.fb-close,.fb-send{transition:none} }
+@media (prefers-reduced-motion: reduce){ .fb-tab,.fb-chip span,.fb-input,.fb-close,.fb-send,.fb-mic{transition:none} .fb-mic[aria-pressed="true"]::after{animation:none} }

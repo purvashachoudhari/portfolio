@@ -55,6 +55,10 @@ export const FEEDBACK = {
   types: ["Glitch", "Idea", "Love this", "Confusing"],
   message: "What happened, or what could be better?",   // the message box's placeholder (and its accessible name)
   email: "Email for a reply (optional)",                 // the email box's placeholder (and its accessible name)
+  mic: "Speak your feedback",          // the mic button in the message box (only where the browser can do speech to text)
+  listening: "Listening…",             // the message box's placeholder while the mic is on
+  micBlocked: "Mic blocked. You can type instead.",
+  micMissed: "Didn't catch that, try again.",
   send: "Send",
   sending: "Sending…",
   success: "Got it, thank you!",

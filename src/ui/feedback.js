@@ -2,12 +2,14 @@ import { FEEDBACK, FEEDBACK_URL } from "../content/site.js";
 import { ui } from "../state.js";
 import { esc } from "./html.js";
 import { reduce } from "../motion.js";
+import { MIC_SUPPORTED, MIC_ICON, initMic } from "./feedbackMic.js";
 
 /* the Feedback tab: a text-only vertical tab in the shared .glass-dark surface (base.css), centred on the right edge of every page (feedback.css places it), and the panel it
    opens: a modal <dialog> that slides in from the right (a bottom sheet above the tab bar on phones). The form posts
    to the Google Sheet's Apps Script (FEEDBACK_URL in content/site.js) as a urlencoded form (a simple request: no CORS
    preflight): type, email, message, page (the path) and _gotcha (the honeypot, empty for people).
    Compact: no labels above the boxes (the placeholders, also their aria-labels); the panel never grows past ~300px.
+   The message box has a tap-to-talk mic where the browser supports speech to text (src/ui/feedbackMic.js).
    Esc or ✕ closes it and focus goes back to the tab; Tab stays inside the panel. */
 const CLOSE = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`;
 
@@ -26,8 +28,13 @@ dlg.innerHTML = `<div class="fb-card glass-dark">
     <div class="fb-types" role="radiogroup" aria-label="Feedback type">
       ${FEEDBACK.types.map((t) => `<label class="fb-chip"><input type="radio" name="type" value="${esc(t)}"><span>${esc(t)}</span></label>`).join("")}
     </div>
-    <textarea class="fb-input fb-msg" id="fbMsg" name="message" required placeholder="${esc(FEEDBACK.message)}" aria-label="${esc(FEEDBACK.message)}" aria-describedby="fbMsgErr"></textarea>
+    <div class="fb-msg-box${MIC_SUPPORTED ? " has-mic" : ""}">
+      <textarea class="fb-input fb-msg" id="fbMsg" name="message" required placeholder="${esc(FEEDBACK.message)}" aria-label="${esc(FEEDBACK.message)}" aria-describedby="fbMsgErr"></textarea>
+      ${MIC_SUPPORTED ? `<div class="fb-input fb-msg fb-mirror" aria-hidden="true"></div>
+      <button class="fb-mic" type="button" aria-label="${esc(FEEDBACK.mic)}" aria-pressed="false">${MIC_ICON}</button>` : ""}
+    </div>
     <p class="fb-err" id="fbMsgErr" hidden>Please write a few words first.</p>
+    ${MIC_SUPPORTED ? `<p class="fb-mic-note" role="status" hidden></p>` : ""}
     <input class="fb-input fb-email" id="fbEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="${esc(FEEDBACK.email)}" aria-label="${esc(FEEDBACK.email)}" aria-describedby="fbEmailErr">
     <p class="fb-err" id="fbEmailErr" hidden>That email doesn't look right.</p>
     <input type="hidden" name="page">
@@ -43,6 +50,11 @@ const form = dlg.querySelector(".fb-form"), msg = dlg.querySelector("#fbMsg"), e
 const msgErr = dlg.querySelector("#fbMsgErr"), emailErr = dlg.querySelector("#fbEmailErr");
 const send = dlg.querySelector(".fb-send"), status = dlg.querySelector(".fb-status"), done = dlg.querySelector(".fb-done");
 const card = dlg.querySelector(".fb-card");
+const mic = MIC_SUPPORTED ? initMic({
+  box: dlg.querySelector(".fb-msg-box"), msg, mirror: dlg.querySelector(".fb-mirror"),
+  btn: dlg.querySelector(".fb-mic"), note: dlg.querySelector(".fb-mic-note")
+}, { listening: FEEDBACK.listening, blocked: FEEDBACK.micBlocked, missed: FEEDBACK.micMissed },
+() => { if (!msgErr.hidden) invalid(msg, msgErr, !msg.value.trim()); }) : null;
 const phone = window.matchMedia("(max-width:768px)");
 let closeTimer = 0, busy = false, closing = false;
 
@@ -67,10 +79,12 @@ function open() {
 }
 function close() {
   if (!dlg.open || closing) return;
+  mic?.stop();
   closing = true; clearTimeout(closeTimer);
   dlg.animate(frames(false), timing(false)).finished.then(() => dlg.close(), () => dlg.close());
 }
 dlg.addEventListener("close", () => {
+  mic?.stop();   // (also when the dialog closes some other way)
   ui.modal = false; closing = false;
   tab.setAttribute("aria-expanded", "false");
   tab.focus({ preventScroll: true });
@@ -106,6 +120,7 @@ email.addEventListener("input", () => { if (!emailErr.hidden) invalid(email, ema
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (busy) return;
+  mic?.stop();   // a session still on: its words go in the box first
   const badMsg = invalid(msg, msgErr, !msg.value.trim()), badEmail = invalid(email, emailErr, !email.validity.valid);
   if (badMsg || badEmail) { (badMsg ? msg : email).focus(); return; }
 
