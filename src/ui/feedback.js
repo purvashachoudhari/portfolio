@@ -54,9 +54,12 @@ const frames = (open) => {
 };
 const timing = (open) => ({ duration: reduce ? 150 : open ? 300 : 220, easing: open ? "ease-out" : "ease-in" });
 
+const TAB_SHIFT = 4, GAP = 16;   // the tab's slide-in when open (feedback.css), the space between it and the panel
 function open() {
   if (dlg.open) return;
   clearTimeout(closeTimer);
+  /* the panel stands GAP clear of the tab (its open position: 4px further in), wherever the tab's size puts its edge */
+  dlg.style.setProperty("--fb-right", `${window.innerWidth - tab.offsetLeft + TAB_SHIFT + GAP}px`);
   dlg.showModal(); ui.modal = true; closing = false;
   tab.setAttribute("aria-expanded", "true");
   (dlg.querySelector(".fb-chip input:checked") || dlg.querySelector(".fb-chip input")).focus();

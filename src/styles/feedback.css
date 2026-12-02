@@ -14,14 +14,14 @@
 html.intro .fb-tab{opacity:0;pointer-events:none}
 
 /* ---------- Feedback panel: compact, 320px, the shared .glass-dark surface (a modal dialog: top layer) ----------
-   Right edge (--frame-right), vertically centred in the space between the nav pill (--fb-top) and the landing's
+   Right side, 16px clear of the Feedback tab (--fb-right, set by feedback.js on open), vertically centred in the space between the nav pill (--fb-top) and the landing's
    comment pill (which sits 8px above the km / time stats), so it opens mid-screen, beside the tab, and never covers
    them: --fb-clear is the space kept free at the bottom (the stats' bottom + their 52px + 8px + the comment pill + 12px).
    At most ~300px; past that it scrolls. */
 :root{--fb-top:calc(var(--nav-top) + env(safe-area-inset-top) + 58px);
   --fb-clear:calc(24px + env(safe-area-inset-bottom) + 52px + 8px + var(--fs-small) * var(--comment-lh) + 2 * var(--comment-pad-y) + 2 * var(--comment-border) + 12px)}
 @media (max-width:820px){ :root{--fb-clear:calc(12px + env(safe-area-inset-bottom) + 52px + 8px + var(--fs-small) * var(--comment-lh) + 2 * var(--comment-pad-y) + 2 * var(--comment-border) + 12px)} }
-.fb{position:fixed;inset:var(--fb-top) var(--frame-right) var(--fb-clear) auto;margin:auto 0;padding:0;border:none;background:transparent;color:#FFFFFF;
+.fb{position:fixed;inset:var(--fb-top) var(--fb-right,var(--frame-right)) var(--fb-clear) auto;margin:auto 0;padding:0;border:none;background:transparent;color:#FFFFFF;
   width:min(320px,calc(100vw - 32px));max-width:none;height:fit-content;overflow:visible}
 .fb::backdrop{background:rgba(10,20,40,.18)}
 .fb-card{position:relative;box-sizing:border-box;max-height:min(300px,calc(100dvh - var(--fb-top) - var(--fb-clear)));overflow-y:auto;overscroll-behavior:contain;
