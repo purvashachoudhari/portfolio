@@ -14,13 +14,14 @@
 html.intro .fb-tab{opacity:0;pointer-events:none}
 
 /* ---------- Feedback panel: compact, 320px, the shared .glass-dark surface (a modal dialog: top layer) ----------
-   Anchored like Contact: right edge (--frame-right), just under the nav pill. Its height stops 12px above the landing's
-   comment pill (which sits 8px above the km / time stats), so it never covers them: --fb-clear is the space kept free
-   at the bottom (the stats' bottom + their 52px + 8px + the comment pill + 12px). At most ~300px; past that it scrolls. */
+   Right edge (--frame-right), vertically centred in the space between the nav pill (--fb-top) and the landing's
+   comment pill (which sits 8px above the km / time stats), so it opens mid-screen, beside the tab, and never covers
+   them: --fb-clear is the space kept free at the bottom (the stats' bottom + their 52px + 8px + the comment pill + 12px).
+   At most ~300px; past that it scrolls. */
 :root{--fb-top:calc(var(--nav-top) + env(safe-area-inset-top) + 58px);
   --fb-clear:calc(24px + env(safe-area-inset-bottom) + 52px + 8px + var(--fs-small) * var(--comment-lh) + 2 * var(--comment-pad-y) + 2 * var(--comment-border) + 12px)}
 @media (max-width:820px){ :root{--fb-clear:calc(12px + env(safe-area-inset-bottom) + 52px + 8px + var(--fs-small) * var(--comment-lh) + 2 * var(--comment-pad-y) + 2 * var(--comment-border) + 12px)} }
-.fb{position:fixed;inset:auto;top:var(--fb-top);right:var(--frame-right);margin:0;padding:0;border:none;background:transparent;color:#FFFFFF;
+.fb{position:fixed;inset:var(--fb-top) var(--frame-right) var(--fb-clear) auto;margin:auto 0;padding:0;border:none;background:transparent;color:#FFFFFF;
   width:min(320px,calc(100vw - 32px));max-width:none;height:fit-content;overflow:visible}
 .fb::backdrop{background:rgba(10,20,40,.18)}
 .fb-card{position:relative;box-sizing:border-box;max-height:min(300px,calc(100dvh - var(--fb-top) - var(--fb-clear)));overflow-y:auto;overscroll-behavior:contain;
@@ -71,12 +72,12 @@ html.intro .fb-tab{opacity:0;pointer-events:none}
 .fb-done p{margin:0;font:400 14px/1.4 var(--font-text);color:#FFFFFF}
 .fb-done:focus{outline:none}
 
-/* ---------- phones: the tab stays centred on the right edge; the panel floats 16px in from each side, its bottom
-   12px above the comment pill (which sits 16px above the tab bar) ---------- */
+/* ---------- phones: the tab stays centred on the right edge; the panel floats 16px in from each side, centred between
+   the top of the screen (24px clear) and 12px above the comment pill (which sits 16px above the tab bar) ---------- */
 @media (max-width:768px){
   :root{--fb-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px + var(--comment-pill-h-phone) + 12px)}
   .fb-tab{padding:11px 14px 11px 8px}
-  .fb{top:auto;left:16px;right:16px;bottom:var(--fb-bottom);width:auto}
+  .fb{inset:calc(env(safe-area-inset-top) + 24px) 16px var(--fb-bottom) 16px;margin:auto 0;width:auto}
   .fb-card{max-height:min(300px,calc(100dvh - var(--fb-bottom) - 24px - env(safe-area-inset-top)))}
 }
 @media (prefers-reduced-motion: reduce){ .fb-tab,.fb-chip span,.fb-input,.fb-close,.fb-send{transition:none} }
