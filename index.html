@@ -14,15 +14,19 @@ html{background:#5677AB}
 #preloader{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;
   overflow:hidden;background:#000;color:#FFFFFF}
 html:not(.is-loading) #preloader{display:none}
-#plRunner{display:block;width:240px;height:220px;opacity:0}
-.pl-line{width:180px;height:1px;background:#FFFFFF}
-.pl-words{position:relative;width:100%;height:1.25em;margin-top:24px;font:400 28px/1.25 'Archivo Black',Archivo,sans-serif;text-align:center}
+/* the runner's box: 220×300 (160×220 on phones), centred. Her feet stand on the line (--pl-foot, set by preloader.js
+   from her measured height); the words sit 24 px under it */
+.pl-stage{position:relative;flex:none;width:220px;height:300px}
+#plRunner{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0}
+.pl-line{position:absolute;left:50%;bottom:var(--pl-foot,11.538%);width:180px;height:1px;margin-left:-90px;background:#FFFFFF}
+.pl-text{position:absolute;left:-200px;right:-200px;top:calc(100% - var(--pl-foot,11.538%) + 24px);display:flex;flex-direction:column;align-items:center}
+.pl-words{position:relative;width:100%;height:1.25em;margin:0;font:400 28px/1.25 'Archivo Black',Archivo,sans-serif;text-align:center}
 .pl-words span{position:absolute;left:0;right:0;top:0;white-space:nowrap;transition:transform .15s ease,opacity .15s ease}
 .pl-words .in{transform:translateY(60%);opacity:0}
 .pl-words .out{transform:translateY(-60%);opacity:0}
 .pl-note{margin:8px 0 0;font:400 13px/1.4 Archivo,sans-serif;color:rgba(255,255,255,.7);transition:opacity .15s ease}
 .pl-note.out{opacity:0}
-@media (max-width:768px){#plRunner{width:176px;height:160px}.pl-words{font-size:22px}}
+@media (max-width:768px){.pl-stage{width:160px;height:220px}.pl-words{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.pl-words span,.pl-note{transition:none}}
 </style>
 <script>
@@ -39,9 +43,11 @@ else{h.classList.remove("is-loading","intro","ui-hidden");h.classList.add("page-
 </head>
 <body>
 <div id="preloader" role="status" aria-label="Loading the island">
-  <canvas id="plRunner" aria-hidden="true"></canvas>
-  <div class="pl-line" aria-hidden="true"></div>
-  <p class="pl-words" id="plWords" aria-live="polite"><span>On your marks…</span></p>
+  <div class="pl-stage">
+    <div class="pl-line" aria-hidden="true"></div>
+    <canvas id="plRunner" aria-hidden="true"></canvas>
+    <div class="pl-text"><p class="pl-words" id="plWords" aria-live="polite"><span>On your marks…</span></p></div>
+  </div>
 </div>
 <div class="safe-top" aria-hidden="true"></div>
 <canvas id="gl" role="img" aria-label="A 3D seaside 10K: a looping promenade round a park, with the sea all around. Scroll or use W and S to run. Gates around the loop open the portfolio sections."></canvas>
