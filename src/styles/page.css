@@ -557,7 +557,7 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
    between rows and tiles (1px = 100cqw / 648, or / 280 on phones, so it scales with the device and onto the side cards).
    Tiles: as tall as the row, --ar × as wide (from carousel.js), 10 px corners, the photo cropped to fill. Each track holds
    its tiles twice (a margin after every tile, so both halves are the same width) and slides by half its width per loop:
-   only in the settled slide (.is-live), paused on hover, not at all with reduced motion; the side cards stay still */
+   only in the settled slide (.is-live), paused under a mouse (not on touch), not at all with reduced motion; the side cards stay still */
 .cc-plates{--u:calc(100cqw / 648);position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;
   gap:calc(8 * var(--u));padding:calc(8 * var(--u)) 0;background:#F7F9FC;overflow:hidden}
 .cc-plates--portrait{--u:calc(100cqw / 280)}
@@ -571,7 +571,10 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 @media (prefers-reduced-motion:no-preference){
   :is(.cc-slide,.ab-slide).is-live .cc-ptrack{animation:cc-plates-left var(--dur,45s) linear infinite;will-change:transform}
   :is(.cc-slide,.ab-slide).is-live .cc-ptrack--right{animation-name:cc-plates-right}
-  :is(.cc-slide,.ab-slide).is-live .cc-plates:hover .cc-ptrack{animation-play-state:paused}
+}
+/* paused under a mouse only: on touch screens :hover sticks after a tap or swipe, which would freeze the rows */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .cc-slide.is-live .cc-plates:hover .cc-ptrack{animation-play-state:paused}
 }
 /* a placeholder slide (screen and card): light blue, a dashed brand-blue border inside, the label in the middle */
 .cc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#DDE5EE}
