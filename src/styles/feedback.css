@@ -27,7 +27,7 @@ html.intro .fb-tab{opacity:0;pointer-events:none}
 .fb-card{position:relative;box-sizing:border-box;max-height:min(300px,calc(100dvh - var(--fb-top) - var(--fb-clear)));overflow-y:auto;overscroll-behavior:contain;
   padding:16px;border-radius:20px}
 .fb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.fb-title{margin:0;font:600 16px/1.25 var(--font-text);color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-title{margin:0;font:600 16px/1.25 var(--font-text);color:#FFFFFF}   /* Archivo SemiBold 16; wraps to a second line if it must */
 .fb-close{flex:none;width:24px;height:24px;margin:0 -4px 0 0;display:grid;place-items:center;padding:0;border:none;border-radius:50%;
   background:transparent;color:rgba(255,255,255,.8);cursor:pointer;transition:background-color .15s,color .15s}
 .fb-close:hover,.fb-close:focus-visible{background:rgba(255,255,255,.14);color:#FFFFFF}

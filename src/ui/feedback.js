@@ -3,14 +3,17 @@ import { ui } from "../state.js";
 import { esc } from "./html.js";
 import { reduce } from "../motion.js";
 import { MIC_SUPPORTED, MIC_ICON, initMic } from "./feedbackMic.js";
+import { slideOut, slideIn } from "./pillSlide.js";
 
 /* the Feedback tab: a text-only vertical tab in the shared .glass-dark surface (base.css), centred on the right edge of every page (feedback.css places it), and the panel it
-   opens: a modal <dialog> that slides in from the right (a bottom sheet above the tab bar on phones). The form posts
+   opens: a modal <dialog> that slides in from the right (on phones it floats up between the top and the comment pill). The form posts
    to the Google Sheet's Apps Script (FEEDBACK_URL in content/site.js) as a urlencoded form (a simple request: no CORS
    preflight): type, email, message, page (the path) and _gotcha (the honeypot, empty for people).
    Compact: no labels above the boxes (the placeholders, also their aria-labels); the panel never grows past ~300px.
    The message box has a tap-to-talk mic where the browser supports speech to text (src/ui/feedbackMic.js).
-   Esc or ✕ closes it and focus goes back to the tab; Tab stays inside the panel. */
+   Esc, ✕ or a click outside closes it and focus goes back to the tab; Tab stays inside the panel.
+   Phones: the tab slides out first (THE pill slide, src/ui/pillSlide.js) and only then the panel shows, so the two never
+   overlap; closing hides the panel at once, then the tab slides back in. */
 const CLOSE = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`;
 
 const tab = document.createElement("button");
@@ -67,9 +70,11 @@ const frames = (open) => {
 const timing = (open) => ({ duration: reduce ? 150 : open ? 300 : 220, easing: open ? "ease-out" : "ease-in" });
 
 const TAB_SHIFT = 4, GAP = 16;   // the tab's slide-in when open (feedback.css), the space between it and the panel
-function open() {
-  if (dlg.open) return;
+let opening = false;
+async function open() {
+  if (dlg.open || opening) return;
   clearTimeout(closeTimer);
+  if (phone.matches) { opening = true; await slideOut([tab]); opening = false; }
   /* the panel stands GAP clear of the tab (its open position: 4px further in), wherever the tab's size puts its edge */
   dlg.style.setProperty("--fb-right", `${window.innerWidth - tab.offsetLeft + TAB_SHIFT + GAP}px`);
   dlg.showModal(); ui.modal = true; closing = false;
@@ -81,6 +86,7 @@ function close() {
   if (!dlg.open || closing) return;
   mic?.stop();
   closing = true; clearTimeout(closeTimer);
+  if (phone.matches) { dlg.close(); slideIn([tab]); return; }   // phones: gone at once, then the tab slides back
   dlg.animate(frames(false), timing(false)).finished.then(() => dlg.close(), () => dlg.close());
 }
 dlg.addEventListener("close", () => {

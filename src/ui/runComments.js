@@ -3,6 +3,7 @@ import { lap } from "../scene/course.js";
 import { stations } from "../scene/race/stations.js";
 import { cardSettledAt } from "./hud.js";
 import { reduce } from "../motion.js";
+import { slideIn } from "./pillSlide.js";
 import "./runComments.css";
 
 /* RunComments: the comment pill just above the race stats (runComments.css; copy in src/content/comments.js). Only
@@ -11,11 +12,12 @@ import "./runComments.css";
    follows her both ways and a new lap is "start" again): "start" up to the first flag, then from just past each
    station's flag (the same flags as the banner cards) that station's line. While a banner card is sliding in, a new
    line waits until it has settled (hud.js cardSettledAt).
-   A change: the text fades out, swaps and fades back in (OUT_MS each way) while the pill bumps (1 → 1.04 → 1, 200 ms)
-   and its width eases to the new text's. Reduced motion: a plain crossfade, no bump, the width snaps.
+   First line: the pill slides in (THE pill slide, src/ui/pillSlide.js). A change: the text fades out, swaps and fades
+   back in (OUT_MS each way) while its width eases to the new text's, and on desktop the pill bumps (1 → 1.04 → 1, 200 ms).
+   Reduced motion: a plain crossfade, no bump, the width snaps.
    The text is an aria-live (polite) region. Desktop: 8 px above the race stats (the km / time pill), right-aligned to
-   it (its box, measured on resize), so a longer line grows leftwards and a second line upwards; phones (no race
-   stats): above the bottom tab bar, 13 px, two lines at most. */
+   it (its box, measured on resize), so a longer line grows leftwards; phones (no race
+   stats): above the nav pill, 13 px, always one line at a fixed height. */
 const OUT_MS = 100;
 
 const el = document.createElement("p");
@@ -41,8 +43,8 @@ function show(next) {
   if (next === line) return;
   line = next;
   clearTimeout(swap);
-  if (!el.classList.contains("is-on")) {   // the first line: no change to animate, the pill just fades in
-    text.textContent = next; el.classList.add("is-on");
+  if (!el.classList.contains("is-on")) {   // the first line: no change to animate, the pill slides in
+    text.textContent = next; el.classList.add("is-on"); slideIn([el]);
     return;
   }
   text.classList.add("is-swapping");

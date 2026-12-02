@@ -20,9 +20,9 @@ export const WORK = {
       case: "meramonitor"
     },
     {
-      title: "Dining at Karnavati",
-      summary: "How UI and UX can enhance the MTO (made-to-order) Campus dining service.",
-      chips: ["Order time was improved by 94%", "Lorem ipsum"],
+      title: "MTO Food Integration",
+      summary: "How we enhanced the made-to-order campus food service.",
+      chips: ["Order time was improved by 94%", "Campus project"],
       image: "/assets/banners/dining-banner.webp", alt: "Karnavati campus dining ordering app on a phone", ...BANNER,
       case: "dining"
     },
@@ -35,7 +35,7 @@ export const WORK = {
     {
       title: "Grateful",
       summary: "A letter writing app replicating the feeling of receiving an envelope.",
-      chips: ["Lorem ipsum", "Lorem ipsum"],
+      chips: ["Built on Lovable", "Live website"],
       case: "grateful"   // the card shows the case's wishes cover
     }
   ]

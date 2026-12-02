@@ -5,6 +5,7 @@ import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
 import { esc } from "./html.js";
 import { navigate } from "../router.js";
 import { closeStory } from "./story.js";
+import { slideOut, slideIn, release } from "./pillSlide.js";
 import workView from "./views/work.js";
 import caseView from "./views/caseStudy.js";
 import aboutView from "./views/about.js";
@@ -33,7 +34,7 @@ const head = shell.querySelector(".shell-head"), row = head.querySelector(".titl
 new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
-const phone = window.matchMedia("(max-width:768px)");   // the nav is the bottom tab bar there: it doesn't slide
+const phone = window.matchMedia("(max-width:768px)");   // the nav pill sits at the bottom there: it doesn't slide
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const ISLAND_THEME = themeMeta.content, PAGE_THEME = "#111111";   // inner pages: the status bar matches the ticker (--ticker-bg)
 
@@ -158,32 +159,23 @@ const navOnBand = (on) => html.classList.toggle("nav-band", on);
 const park = (el, to) => { if (el) el.style.translate = to; };   // move off screen at once (it's hidden from view anyway)
 const unpark = (el) => { if (el) el.style.translate = ""; };
 
-/* ---------- the metrics pill and the story button: island only ---------- */
-const pills = () => [...document.querySelectorAll(".watch, .story-btn")];
+/* ---------- the metrics pill, the comment pill and the story button: island only ----------
+   They slide out through their nearest edge and back in (THE pill slide, src/ui/pillSlide.js) */
+const pills = () => [...document.querySelectorAll(".watch, .story-btn, .run-comment")];
 const statsBox = document.querySelector(".stats");
-/* the offset that takes a pill off screen through its nearest edge */
-function offEdge(el) {
-  const r = el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
-  const ways = [[r.left, `${-(r.right + 8)}px 0`], [W - r.right, `${W - r.left + 8}px 0`], [r.top, `0 ${-(r.bottom + 8)}px`], [H - r.bottom, `0 ${H - r.top + 8}px`]];
-  return ways.reduce((a, b) => (b[0] < a[0] ? b : a))[1];
-}
 const hudOff = (off) => { html.classList.toggle("hud-off", off); statsBox?.setAttribute("aria-hidden", String(off)); };
-/* out: slide to the nearest edge while fading (reduced motion: fade only), then hidden */
 async function pillsOut() {
   if (html.classList.contains("hud-off")) return;
   closeStory({ returnFocus: false });        // the story pop-up doesn't follow you onto a page
-  const anims = pills().map((el) => el.animate(reduce ? [{ opacity: 1 }, { opacity: 0 }]
-    : [{ translate: "0 0", opacity: 1 }, { translate: offEdge(el), opacity: 0 }], { duration: reduce ? T.reduced : T.pills, easing: EASE_IN, fill: "forwards" }));
-  await Promise.all(anims.map(finished));
-  hudOff(true); anims.forEach((a) => a.cancel());
+  const els = pills();
+  await slideOut(els);
+  hudOff(true); release(els);
 }
-/* in: from that edge back to their places (reduced motion: fade only) */
 async function pillsIn() {
   if (!html.classList.contains("hud-off")) return;
-  const anims = pills().map((el) => el.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }]
-    : [{ translate: offEdge(el), opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: reduce ? T.reduced : T.pills, easing: EASE_OUT, fill: "backwards" }));
-  hudOff(false);                             // same frame as the animations' first (off screen, transparent) frame: no flash
-  await Promise.all(anims.map(finished));
+  const done = slideIn(pills());
+  hudOff(false);                             // same frame as the slides' first (off screen, transparent) frame: no flash
+  await done;
 }
 
 /* ---------- island ⇄ page ---------- */

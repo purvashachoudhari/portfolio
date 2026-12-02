@@ -10,7 +10,7 @@ import { typewriter } from "./typewriter.js";
 const TYPE_TITLE_MS = 35;               // per title character
 
 $("heroGreeting").textContent = HERO.greeting;
-$("heroTitleSr").textContent = `${HERO.title.lead} ${HERO.title.punch}`;
+$("heroTitleSr").textContent = `${HERO.title.lead.replace(/\n/g, " ")} ${HERO.title.punch}`;
 /* proof line: hidden static copy for screen readers, then the visible text (typed, or static with reduced motion) and a caret */
 const sub = $("heroSub");
 sub.innerHTML = `<span class="sr"></span><span class="hero-sub-text" aria-hidden="true"></span>`;
@@ -25,9 +25,13 @@ else {
   subLoop = typewriter(subText, HERO.proof, { watch: document.querySelector(".hero") });
 }
 
-/* split text into invisible character spans, appended to el; returns them in typing order */
+/* split text into invisible character spans, appended to el; returns them in typing order. A "\n" is a space plus a line
+   break shown on phones only (.hero-br, hud.css) */
 function chars(el, text, out = []) {
-  for (const ch of text) { const s = document.createElement("span"); s.className = "ch"; s.textContent = ch; el.appendChild(s); out.push(s); }
+  for (const ch of text) {
+    if (ch === "\n") { const br = document.createElement("br"); br.className = "hero-br"; el.appendChild(br); }
+    const s = document.createElement("span"); s.className = "ch"; s.textContent = ch === "\n" ? " " : ch; el.appendChild(s); out.push(s);
+  }
   return out;
 }
 /* the title: the lead wraps naturally, then the punch on its own unbreakable line (.hero-punch is display:block, nowrap) */

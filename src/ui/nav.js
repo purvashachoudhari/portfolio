@@ -2,11 +2,11 @@ import { NAV } from "../content/site.js";
 import { esc } from "./html.js";
 import { openContact } from "./contact.js";
 
-/* the top-right glass nav pill (icons only; the name shows in a tooltip on hover/focus); on phones a bottom tab bar with labels. The current page's item is
+/* the glass nav pill, icons only (the name shows in a tooltip on hover/focus): top right, and on phones centred at the bottom. The current page's item is
    selected: one shared highlight glides between items, so switching pages only moves that background. */
 const nav = document.getElementById("nav");
 nav.innerHTML = `<span class="nav-sel" aria-hidden="true"></span>` + NAV.map((n) => {
-  const inner = `<img src="${esc(n.icon)}" width="20" height="20" alt=""><span class="nav-label" aria-hidden="true">${esc(n.label)}</span>`;   // the label shows on the phone tab bar
+  const inner = `<img src="${esc(n.icon)}" width="20" height="20" alt="">`;
   if (n.key === "contact") return `<button type="button" class="nav-item" data-key="contact" aria-label="${esc(n.label)}" data-tip="${esc(n.label)}" aria-haspopup="dialog" aria-expanded="false" aria-controls="contact">${inner}</button>`;
   return `<a class="nav-item" data-key="${esc(n.key)}" href="${esc(n.href)}" aria-label="${esc(n.label)}" data-tip="${esc(n.label)}">${inner}</a>`;
 }).join("");

@@ -28,7 +28,7 @@ export const RESUME_PAGE = {
       date: "May – Aug 2026", location: "Middleton, WI", role: "Product Design Intern",
       chip: { label: "Electronic Theatre Controls", ...CHIP.etc },
       lines: [
-        "Spearheaded 3 UI themes for a software update, with high-fidelity Figma prototypes aligned to the brand.",
+        "Ideated 3 UI themes for a software update, with high-fidelity Figma prototypes aligned to the brand.",
         "Improved readability on a 1.5-inch embedded display to WCAG standards by redesigning contrast, typography and icon legibility.",
         "Illustrated 40+ SVG system icons for a scalable design system, reducing clutter across complex lighting software."
       ]

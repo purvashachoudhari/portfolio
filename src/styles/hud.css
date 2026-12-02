@@ -98,10 +98,17 @@
 .hero .caret.out{opacity:0}
 @keyframes caretBlink{50%{border-color:transparent}}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* phones: the hero spans the width (the nav is the bottom tab bar), up to the 585 px column */
+.hero-br{display:none}   /* the headline's phone-only line break (hero.js) */
+/* phones: the hero spans the width between 16 px gutters (the nav pill is at the bottom), up to the 585 px column, near
+   the top (--hero-shift, tokens.css). The greeting is 4 px smaller; the headline is on exactly 3 lines ("…who / has won
+   hackathons on / 0 coffees. Ever."), its size capped so the longest line ("A data-driven designer who", 13.9 em of
+   Archivo Black at -0.04em) fits the column on any screen 360 px and up */
 @media (max-width:768px){
   .top{flex-direction:column;align-items:stretch;gap:12px;padding-top:calc(var(--top-pad) + env(safe-area-inset-top))}
   .hero{width:auto;max-width:585px}
+  .hero-greeting{font-size:calc(var(--fs-h2) - 4px)}
+  .hero-title{font-size:min(var(--fs-display-l),calc((100vw - 2 * var(--top-pad)) / 14.4))}
+  .hero-br{display:inline}
 }
 
 /* landing preloader (src/scene/preloader.js): the hero and HUD are hidden while it's up (html.ui-hidden, from first paint),
@@ -120,8 +127,7 @@ html.hud-off .watch,html.hud-off .story-btn,html.hud-off .story{visibility:hidde
 
 /* "Scroll to start running ↓" chip: hidden on all devices for now (markup and JS kept) */
 .start{display:none}
-/* phones (≤ 768px): no race stats at all — just the bottom tab bar.
-   The hero block sits 25px lower than on desktop (--hero-shift 45px instead of 20px, in base.css) */
+/* phones (≤ 768px): no race stats at all — just the nav pill at the bottom */
 @media (max-width:768px){ .bottom{display:none} }
 
 

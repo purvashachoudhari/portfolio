@@ -23,27 +23,18 @@
   color:#FFFFFF;font:var(--type-small);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s}
 @media (hover:hover){ .nav-item:hover:not([aria-current])::after{opacity:1;transform:translate(-50%,0)} }
 .nav-item:focus-visible:not([aria-current])::after{opacity:1;transform:translate(-50%,0)}
-.nav-label{display:none}
 /* inner pages (laptop): the same dark pill as the landing, only moved down to sit centred in the blue band. shell.js switches this while the pill is off screen */
 @media (min-width:769px){
   html.nav-band .nav-pill{top:calc(env(safe-area-inset-top) + var(--ticker-h) + (var(--band-h) - var(--nav-h)) / 2)}
 }
 @media (prefers-reduced-motion: reduce){ .nav-pill{transition:none} .nav-pill.ready .nav-sel{transition:opacity .15s} .nav-item,.nav-item::after{transition:none} }
 
-/* ---------- phones (≤ 768px): the nav becomes a full-width bottom tab bar (iOS style) ----------
-   dark frosted glass, thin top border, five equal tabs with a 24px icon and a small label; active = white, others 60%.
-   No Contact tab on phones. Clears the home indicator (safe area). */
+/* ---------- phones (≤ 768px): the same pill (icons only, the same glass, the same gliding highlight), centred at the
+   bottom, 12 px above the safe area. It takes --tabbar-h of space (tokens.css), which everything above it clears.
+   No tooltips (there's no hover) ---------- */
 @media (max-width:768px){
-  .nav-pill{top:auto;left:0;right:0;bottom:0;translate:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;
-    padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));border:none;border-top:1px solid rgba(255,255,255,.18);border-radius:0;
-    background:rgba(17,17,17,.72);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);transition:opacity .6s ease}
-  .nav-sel,.nav-item[data-key="contact"],.nav-item::after{display:none}
-  .nav-item{width:auto;height:var(--tabbar-h);flex-direction:column;gap:3px;padding:7px 2px 6px;border-radius:10px;opacity:.6;transition:opacity .15s}
-  .nav-item[aria-current]{opacity:1}
-  .nav-item:hover:not([aria-current]),.nav-item:focus-visible:not([aria-current]){background:transparent}
-  .nav-item:focus-visible{outline-offset:-2px}
-  .nav-item img{width:24px;height:24px}
-  .nav-label{display:block;font:var(--type-small);color:#FFFFFF;white-space:nowrap}
+  .nav-pill{top:auto;right:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+  .nav-item::after{display:none}
 }
 
 /* ---------- Contact pop-up: small glass card under the nav ---------- */

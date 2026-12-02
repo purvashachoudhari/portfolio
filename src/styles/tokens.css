@@ -82,10 +82,10 @@ strong,b{font-weight:600}
        --frame-left   the title's left edge (the landing hero's left margin)
        --frame-right  the nav pill's right edge (= the stats pill's right edge) */
   --nav-top:54px;--frame-left:var(--top-pad);--frame-right:var(--edge);
-  /* phones: the bottom tab bar's height (without the safe area) */
-  --tabbar-h:53px}
+  /* phones: the space the bottom nav pill takes (its height + 12 px under it, without the safe area) */
+  --tabbar-h:calc(var(--nav-h) + 12px)}
 @media (max-width:820px){ :root{--edge:12px} }
-@media (max-width:768px){ :root{--hero-shift:45px;--band-h:76px} }
+@media (max-width:768px){ :root{--hero-shift:8px;--band-h:76px} }   /* phones: the hero sits near the top (24 px under the safe area) */
 
 /* ---------- case studies ---------- */
 /* THE case type scale (Mera Monitor is the reference): one token set per role, for every case study and its shared

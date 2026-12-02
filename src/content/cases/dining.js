@@ -1,4 +1,4 @@
-/* Case study: Dining at Karnavati (/work/dining), from Figma "Case Study — Dining at Karnavati (v1)" (3165:13339).
+/* Case study: MTO Food Integration (/work/dining; the campus dining app at Karnavati University), from Figma "Case Study — Dining at Karnavati (v1)" (3165:13339).
    Everything the page says lives here; src/ui/views/caseStudy.js renders it with the shared parts in src/ui/case/ (the
    same template as Mera Monitor: see src/content/cases/mera.js for the fields every case shares).
 
@@ -29,7 +29,7 @@ export default {
   theme: "dining",
   cursor: { bg: "#4E7A00" },   // the Work card's "View" cursor chip: background (bg) and text (ink, default white); src/ui/cursorChip.js
   bg: "#FFFFFF",
-  title: "Dining at Karnavati",
+  title: "MTO Food Integration",
   /* the notification cover, also on its Work card */
   hero: { image: `${IMG}/cover-phones.png`, alt: "Karnavati campus dining ordering app on three phones", width: 1440, height: 900,
     notify: {
@@ -43,7 +43,7 @@ export default {
   },
   meta: [
     { label: "Tools", value: ["Figma", "Miro", "Adobe suite"] },
-    { label: "Timeline", value: ["3 weeks"] },
+    { label: "Timeline", value: ["4 weeks"] },
     { label: "Team", value: ["Project manager", "UX designer", "Visual designer", "Development lead"] },
     { label: "Role", value: ["UX research, journey mapping", "User flow, prototyping", "Android design system"] }
   ],

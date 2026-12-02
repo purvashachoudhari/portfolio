@@ -12,14 +12,14 @@ dlg.innerHTML = `<div class="contact-card glass-dark">
 </div>`;
 dlg.setAttribute("aria-labelledby", "contactTitle");
 
-/* on desktop it opens GAP px under the nav pill, its right edge on the pill's (measured, so it follows the pill wherever
-   it sits: the landing, or centred in an inner page's blue band), and at least GAP px inside the viewport. On phones the
-   nav is the bottom tab bar, so the CSS places it at the top instead */
-const nav = document.getElementById("nav"), GAP = 8, desktop = window.matchMedia("(min-width:769px)");
+/* it opens GAP px from the nav pill, its right edge on the pill's (measured, so it follows the pill wherever it sits: the
+   landing, centred in an inner page's blue band, or at the bottom on phones, where it opens above it instead of under
+   it), and at least GAP px inside the viewport */
+const nav = document.getElementById("nav"), GAP = 8;
 function place() {
-  if (!desktop.matches || !nav) { dlg.style.top = dlg.style.right = ""; return; }
-  const r = nav.getBoundingClientRect(), w = window.innerWidth;
-  dlg.style.top = `${Math.max(GAP, r.bottom + GAP)}px`;
+  if (!nav) return;
+  const r = nav.getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight;
+  dlg.style.top = r.top > h / 2 ? `${Math.max(GAP, r.top - GAP - dlg.offsetHeight)}px` : `${Math.max(GAP, r.bottom + GAP)}px`;
   dlg.style.right = `${Math.min(Math.max(GAP, w - r.right), Math.max(GAP, w - GAP - dlg.offsetWidth))}px`;
 }
 window.addEventListener("resize", () => { if (dlg.open) place(); });
