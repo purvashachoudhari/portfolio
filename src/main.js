@@ -18,17 +18,31 @@ import { FEEDBACK_ON } from "./content/site.js";
 /* the Feedback tab: only once its Apps Script URL is set (FEEDBACK_URL, src/content/site.js) */
 if (FEEDBACK_ON) import("./ui/feedback.js").catch((e) => console.error(e));
 
+/* the landing's preloader (src/scene/preloader.js): only on / (html.is-loading, set in index.html), started first so the
+   runner loads before anything else */
+const preloader = document.documentElement.classList.contains("is-loading")
+  ? import("./scene/preloader.js").catch((e) => { console.error(e); return null; })
+  : null;
+/* clears the preloader: its Get set / Go sequence, or straight away if it failed to load */
+async function endPreloader() {
+  const p = await preloader;
+  if (p) await p.go();
+  else { document.getElementById("preloader")?.remove(); document.documentElement.classList.remove("is-loading"); }
+}
+
 /* app shell: routes between the 3D island (/) and the inner pages. The island (three.js + the scene) is a separate
    chunk, loaded only on / or when Island is clicked from a page. */
 let island = null;
 function bootIsland({ fromPage }) {
   island ??= import("./scene/island.js").then(async (m) => {
     if (fromPage) m.skipIntroNow();   // arriving from a page: no long fly-in
-    await m.firstFrame;
+    await m.firstFrame;               // the finished scene, on the camera's start shot
+    if (preloader) await endPreloader();
+    m.begin();
     return m;
-  }).catch((e) => {   // no WebGL: the island's own fallback message shows, and the loader gets out of its way
+  }).catch(async (e) => {   // no WebGL: the island's own fallback message shows once the preloader is out of its way
     console.error(e);
-    document.documentElement.classList.remove("is-loading");
+    if (preloader) await endPreloader();
     document.dispatchEvent(new Event("scene:revealed"));
     return null;
   });

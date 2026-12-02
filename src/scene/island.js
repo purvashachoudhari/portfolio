@@ -122,19 +122,11 @@ function tick(now) {
 
   renderer.render(scene, camera);
   renderPills();   // the gate pills (HTML in 3D), same camera
-  if (!revealed) { revealed = true; reveal(); resolveFirst(); }
+  if (!revealed) { revealed = true; resolveFirst(); }
   requestAnimationFrame(tick);
 }
-/* the first real frame (everything loaded, camera on its start shot) is on screen: fade the sky-blue loader out
-   (LOADER_FADE_MS, html.is-loading in index.html), and only then let the intro camera move and the hero start typing */
-const LOADER_FADE_MS = 400;
-function reveal() {
-  const html = document.documentElement, covered = html.classList.contains("is-loading");
-  requestAnimationFrame(() => html.classList.remove("is-loading"));
-  setTimeout(() => { releaseIntro(); document.dispatchEvent(new Event("scene:revealed")); }, covered ? LOADER_FADE_MS : 0);
-}
 let revealed = false, resolveFirst;
-/* resolves once the first frame has been drawn */
+/* resolves once the first frame has been drawn (everything loaded, the camera on its start shot) */
 export const firstFrame = new Promise((r) => (resolveFirst = r));
 /* no frame (and no clock) until every file the scene needs is in: the first frame drawn is the finished scene */
 whenLoaded().then(() => requestAnimationFrame((t) => { last = t; tick(t); }));
@@ -146,5 +138,7 @@ export function resume() {
   pausedMs += now - pausedAt; last = now; running = true;
   requestAnimationFrame(tick);
 }
+/* the scene is in view (on the landing: the preloader has faded, src/main.js): the intro camera moves, the hero types */
+export function begin() { releaseIntro(); document.dispatchEvent(new Event("scene:revealed")); }
 /* booted from a page (Island clicked): skip the long intro fly-in and finish the hero title at once */
 export function skipIntroNow() { releaseIntro(); skipIntro(); finishTyping(); }
