@@ -63,5 +63,7 @@ function step(now) {
 }
 /* start typing once the title font is in (max ~1.2 s), so the half-typed title never reflows when Archivo Black swaps in */
 const fontReady = document.fonts ? Promise.race([document.fonts.load("1em 'Archivo Black'"), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
+/* ...and not before the island's loader has faded (src/scene/island.js sends scene:revealed), so it starts with the fly-in */
+const sceneRevealed = new Promise((r) => document.addEventListener("scene:revealed", r, { once: true }));
 if (reduce) finish();
-else fontReady.then(() => { if (!done) requestAnimationFrame(step); });   // starts with the intro fly-in
+else Promise.all([fontReady, sceneRevealed]).then(() => { if (!done) requestAnimationFrame(step); });

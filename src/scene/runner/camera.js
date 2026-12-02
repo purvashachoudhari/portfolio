@@ -32,13 +32,16 @@ const html = document.documentElement;
 let intro = reduce ? null : { t: 0, skipAt: null, skipFrom: 0, p: 0 };
 if (!intro) html.classList.remove("intro");
 export const introActive = () => intro !== null;
+/* held on its start shot (no clock) while the loader fades out; island.js releases it once the scene is fully on screen */
+let introHeld = true;
+export function releaseIntro() { introHeld = false; }
 export function skipIntro() { if (intro && intro.skipAt === null) { intro.skipAt = intro.t; intro.skipFrom = intro.p; } }
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const iStart = new THREE.Vector3(), iMid = new THREE.Vector3(), iLook = new THREE.Vector3(), iLookMid = new THREE.Vector3();
 const posPath = new THREE.CatmullRomCurve3([iStart, iMid, want], false, "centripetal");
 const lookPath = new THREE.CatmullRomCurve3([iLook, iLookMid, look], false, "centripetal");
 function flyIn(dt, mobile) {
-  intro.t += dt;
+  if (!introHeld) intro.t += dt;
   /* progress along the arc: hold, then ease-in-out over the swoop; a skip eases the rest in INTRO_SKIP */
   intro.p = intro.skipAt !== null
     ? intro.skipFrom + (1 - intro.skipFrom) * ease((intro.t - intro.skipAt) / INTRO_SKIP)

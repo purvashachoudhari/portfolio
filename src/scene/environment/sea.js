@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { TAU } from "../../utils.js";
 import { scene } from "../renderer.js";
 import { PAL, SUN_DIR } from "../sky.js";
+import { manager } from "../loading.js";
 
 const SEA_Y = -1.1;
 /* one continuous sea: a huge shallow bowl centred on the island. Flat out to BOWL_FLAT m, then it curves up smoothly
@@ -31,7 +32,7 @@ function bowlGeometry() {
    texture keeps the same density on screen all the way up the bowl, with no stretching, flattening or seams. */
 const DAY = { water: "#134A78", sun: "#FFE6C0", haze: "#BFDCF2", tint: "#2A6FC0", blend: 1, strength: 0.75 };
 const NIGHT = { water: "#03121C", sun: "#AFC0F0" };
-const normals = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}textures/waternormals.jpg`);
+const normals = new THREE.TextureLoader(manager).load(`${import.meta.env.BASE_URL}textures/waternormals.jpg`);
 normals.wrapS = normals.wrapT = THREE.RepeatWrapping;
 const seaU = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, {
   normalSampler: { value: null }, time: { value: 0 }, size: { value: 3 },

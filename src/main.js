@@ -26,7 +26,12 @@ function bootIsland({ fromPage }) {
     if (fromPage) m.skipIntroNow();   // arriving from a page: no long fly-in
     await m.firstFrame;
     return m;
-  }).catch((e) => { console.error(e); return null; });   // no WebGL: the island's own fallback message shows
+  }).catch((e) => {   // no WebGL: the island's own fallback message shows, and the loader gets out of its way
+    console.error(e);
+    document.documentElement.classList.remove("is-loading");
+    document.dispatchEvent(new Event("scene:revealed"));
+    return null;
+  });
   return island;
 }
 

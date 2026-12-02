@@ -12,6 +12,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+/* any pixel the sky dome doesn't cover (or a frame before it draws) is the same sky blue as the page behind and the loader,
+   never WebGL's default black */
+export const SKY_BLUE = "#5677AB";
+renderer.setClearColor(SKY_BLUE, 1);
 
 export const scene = new THREE.Scene();
 export const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);

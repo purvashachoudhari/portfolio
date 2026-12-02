@@ -12,7 +12,8 @@ import { updateBoatsGulls } from "./environment/boatsGulls.js";
 import { stations } from "./race/stations.js";
 import { setGantriesNight } from "./race/gantries.js";
 import { runner, avatar, driveAvatar } from "./runner/avatar.js";
-import { updateCamera, skipIntro } from "./runner/camera.js";
+import { updateCamera, skipIntro, releaseIntro } from "./runner/camera.js";
+import { whenLoaded } from "./loading.js";
 import { run, ui } from "../state.js";
 import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "../controls/input.js";
 import { sound, footstep, applause } from "../audio/sound.js";
@@ -121,14 +122,22 @@ function tick(now) {
 
   renderer.render(scene, camera);
   renderPills();   // the gate pills (HTML in 3D), same camera
-  /* first frame is on screen and the CSS is in: reveal the page (fades in over 0.25 s) */
-  if (!revealed) { revealed = true; requestAnimationFrame(() => document.documentElement.classList.remove("is-loading")); resolveFirst(); }
+  if (!revealed) { revealed = true; reveal(); resolveFirst(); }
   requestAnimationFrame(tick);
+}
+/* the first real frame (everything loaded, camera on its start shot) is on screen: fade the sky-blue loader out
+   (LOADER_FADE_MS, html.is-loading in index.html), and only then let the intro camera move and the hero start typing */
+const LOADER_FADE_MS = 400;
+function reveal() {
+  const html = document.documentElement, covered = html.classList.contains("is-loading");
+  requestAnimationFrame(() => html.classList.remove("is-loading"));
+  setTimeout(() => { releaseIntro(); document.dispatchEvent(new Event("scene:revealed")); }, covered ? LOADER_FADE_MS : 0);
 }
 let revealed = false, resolveFirst;
 /* resolves once the first frame has been drawn */
 export const firstFrame = new Promise((r) => (resolveFirst = r));
-requestAnimationFrame((t) => { last = t; tick(t); });
+/* no frame (and no clock) until every file the scene needs is in: the first frame drawn is the finished scene */
+whenLoaded().then(() => requestAnimationFrame((t) => { last = t; tick(t); }));
 
 /* restart the loop after a page covered it; the paused time is skipped, so everything carries on from the same moment */
 export function resume() {
@@ -138,4 +147,4 @@ export function resume() {
   requestAnimationFrame(tick);
 }
 /* booted from a page (Island clicked): skip the long intro fly-in and finish the hero title at once */
-export function skipIntroNow() { skipIntro(); finishTyping(); }
+export function skipIntroNow() { releaseIntro(); skipIntro(); finishTyping(); }

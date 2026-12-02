@@ -11,9 +11,9 @@
                     case study numbers. It comes in one weight only (400): never set it bolder, or browsers fake the bold
    Every size, weight and line height comes from the one type scale: src/styles/tokens.css */
 *{box-sizing:border-box}
-/* browser bars: sky blue at the top (theme-color + .safe-top), black at the bottom toolbar and in any overscroll (html background);
-   while loading, the page is sky blue on top and black below */
-html{background:linear-gradient(#5677AB,#5677AB) top/100% 50% no-repeat,#000000}
+/* the page behind everything is the sky blue the island opens on (theme-color, .safe-top and the loader too, index.html),
+   so no gap, overscroll or not-yet-drawn canvas ever shows a different colour */
+html{background:#5677AB}
 html,body{margin:0;height:100%;overflow:hidden;font:var(--type-body);color:var(--ink);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* form controls don't inherit the page font by default (they'd show the system font): make them use Archivo too */

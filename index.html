@@ -6,12 +6,23 @@
 <meta name="theme-color" content="#5677AB">
 <title>Purvasha Choudhari — Portfolio</title>
 <meta name="description" content="Purvasha Choudhari — product designer, AR/XR designer and design engineer. Run the seaside 10K to see my work.">
-<style>html{background:linear-gradient(#5677AB,#5677AB) top/100% 50% no-repeat,#000000}body{transition:opacity .25s}html.is-loading body{visibility:hidden;opacity:0}</style>
+<!-- first paint, before any CSS bundle: the page, the canvas and the loader are all the sky blue the camera's first frame
+     opens on (#5677AB, PAL.day in src/scene/sky.js), and the canvas already fills the screen. On / the loader covers
+     everything until the island's first finished frame, then fades out (0.4 s) and the intro camera starts. -->
+<style>
+html{background:#5677AB}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.loader{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#5677AB;
+  color:rgba(255,255,255,.7);font:500 13px/1 Archivo,system-ui,-apple-system,sans-serif;letter-spacing:.01em;
+  transition:opacity .4s ease,visibility 0s linear .4s}
+html:not(.is-loading) .loader{opacity:0;visibility:hidden}
+</style>
 <script>
-/* "/" is the 3D island: wait (max 3 s) for its first frame and preload the runner. Any other route is an inner page:
+/* "/" is the 3D island: the loader stays up until its first finished frame; preload the files that frame needs. Any other route is an inner page:
    show it straight away, with no intro, and leave the 3D scene unloaded until Island is clicked. */
 (function(){var h=document.documentElement,p=location.pathname.replace(/\/+$/,"")||"/";
-if(p==="/"){setTimeout(function(){h.classList.remove("is-loading")},3000);var l=document.createElement("link");l.rel="preload";l.href="/assets/runner.glb";l.as="fetch";l.crossOrigin="anonymous";document.head.appendChild(l);}
+if(p==="/"){setTimeout(function(){h.classList.remove("is-loading")},12000);   /* last resort only: the scene clears it itself */
+[["/assets/runner.glb","fetch"],["/assets/nature/bush.glb","fetch"],["/textures/waternormals.jpg","image"]].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.href=f[0];l.as=f[1];l.crossOrigin="anonymous";document.head.appendChild(l);});}
 else{h.classList.remove("is-loading","intro");h.classList.add("page-open","hud-off");}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +30,7 @@ else{h.classList.remove("is-loading","intro");h.classList.add("page-open","hud-o
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Archivo+Black&family=Poppins:wght@500;600;700&family=Roboto:wght@400&display=swap" rel="stylesheet">
 </head>
 <body>
+<div class="loader" role="status">Loading…</div>
 <div class="safe-top" aria-hidden="true"></div>
 <canvas id="gl" role="img" aria-label="A 3D seaside 10K: a looping promenade round a park, with the sea all around. Scroll or use W and S to run. Gates around the loop open the portfolio sections."></canvas>
 <div class="nogl" id="nogl" hidden>This browser can't show the 3D course. Use the menu at the top right to see my work.</div>

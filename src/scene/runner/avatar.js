@@ -4,6 +4,7 @@ import { scene } from "../renderer.js";
 import { tex } from "../textures.js";
 import { smooth, TAU } from "../../utils.js";
 import { contactShadow } from "./contactShadow.js";
+import { manager } from "../loading.js";
 
 /* the runner is the Meshy avatar only: this group is placed and turned each frame, and the GLB is added to it once loaded.
    Until then (or if it fails to load) no runner shows; the scene and UI keep working. */
@@ -45,7 +46,7 @@ function fadeIn(root) {
   };
   requestAnimationFrame(step);
 }
-new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => {
+new GLTFLoader(manager).load(`${import.meta.env.BASE_URL}assets/runner.glb`, (gltf) => {
   const model = gltf.scene;
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   runner.add(model); runner.updateMatrixWorld(true);

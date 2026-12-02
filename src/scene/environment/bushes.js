@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { scene } from "../renderer.js";
 import { dummy } from "../../utils.js";
+import { manager } from "../loading.js";
 
 /* BUSH MODEL — one GLB, instanced for the hedge and every bush clump.
    Its texture is bright lime; this colour multiplies it down to the lawn greens (swap it for seasons). */
@@ -14,7 +15,7 @@ export const jitter = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* load once: all meshes merged into one geometry, centred, base on y = 0, exactly 1 m tall */
 const model = new Promise((resolve, reject) => {
-  new GLTFLoader().load(`${import.meta.env.BASE_URL}assets/nature/bush.glb`, (gltf) => {
+  new GLTFLoader(manager).load(`${import.meta.env.BASE_URL}assets/nature/bush.glb`, (gltf) => {
     gltf.scene.updateMatrixWorld(true);
     const parts = []; let material = null;
     gltf.scene.traverse((o) => {
