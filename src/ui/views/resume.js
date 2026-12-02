@@ -31,7 +31,7 @@ const html = () => `<article class="rs">
   <section class="rs-exp" aria-labelledby="rs-exp-title">
     <div class="rs-exp-top rs-in">
       ${head("rs-exp-title", R.experienceTitle, R.experienceIntro)}
-      <div class="rs-get">${download(false, true)}<p class="rs-meta">${esc(R.pdfMeta)}</p></div>
+      ${download(false, true)}
     </div>
     <ol class="rs-rows">${R.experience.map(role).join("")}</ol>
   </section>

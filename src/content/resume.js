@@ -1,6 +1,6 @@
 /* /resume — every word on the page (src/ui/views/resume.js renders it; styles: .rs in src/styles/page.css). Edit freely.
    Figma: "Resume — Option B · Editorial" (3362:14592).
-     pdf          the file the Download buttons fetch (RESUME in site.js); pdfMeta is the line under the top button
+     pdf          the file the Download buttons fetch (RESUME in site.js)
      experience   one row each, in order: date | location | role | company chip | lines (plain paragraphs, no bullets).
                   chip: the company's label and its colours (bg / text)
      education    one block each in the Education card; awards: the Awards & research card's list
@@ -20,7 +20,6 @@ export const RESUME_PAGE = {
   title: "Resume",
   pdf: RESUME,
   download: "Download resume",
-  pdfMeta: "PDF · 1 page · Dec 2026",
 
   experienceTitle: "Experience",
   experienceIntro: "Where I’ve designed, shipped and led.",
