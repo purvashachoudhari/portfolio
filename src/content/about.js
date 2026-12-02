@@ -64,8 +64,15 @@ export const ACHIEVEMENTS = {
      side cards and with reduced motion. Stays 6 s.
    type "placeholder": the light-blue dashed box with label in it. Stays 4 s. Swap one for an "image" when it's ready.
    Files live in public/assets/about-me/ (the full-size originals in media-src/about-me/).
+   Phones (≤ 768 px) show the slides in an iPhone, and use these per slide (each one optional; leave one out and the
+   phone uses the desktop media). Only one set is ever downloaded: the phone's on phones, the desktop's elsewhere.
+     phoneMedia: replaces fields of the slide on phones, e.g. { src } for an image, { poster } for a wall's side card.
+     phoneLayout: "portrait" for the bento and the plates (Figma 3119:12384: winners full width, runner-ups 2 × 2,
+       mentions full width); for a wall, its grid as CSS grid-template-areas, naming video n "vn" (e.g. '"v1 v3" "v2 v2"':
+       1 and 3 on top, 2 across the bottom).
+   tag and phone: the full-bleed phone version (src/ui/aboutStrip.js), not shown at the moment.
    tag: the category chip on phones (one or two words).
-   Phones (≤ 768 px, Figma "About — Full-bleed video + thin strip (phone 393)", 3382:14505) show one slide at a time,
+   Full-bleed phones (≤ 768 px, Figma "About — Full-bleed video + thin strip (phone 393)", 3382:14505) show one slide at a time,
    filling the media area exactly (between the black header and the strip: tag + title, note, dots). phone.layout picks
    how (src/ui/aboutStrip.js):
      "single":   one picture ({ image }, or the desktop src) for 5 s, or one clip ({ video, poster }) played once, muted
@@ -82,16 +89,20 @@ const AM = "/assets/about-me", BM = `${AM}/body-movement`, FD = `${AM}/food`;
 /* Keep titles under ~30 characters so they stay on one line; notes may wrap to a second line. */
 export const CAROUSEL = [
   { type: "image", src: `${AM}/me-landscape.jpg`, title: "Hi, I'm Purvasha", note: "Product designer and MS HCI student at the University of Michigan.", alt: "Purvasha",
+    phoneMedia: { src: `${AM}/image-1-phone.jpg` },
     tag: "Intro", phone: { layout: "single", image: `${AM}/image-1-phone.jpg` } },
   { type: "bento", items: ACHIEVEMENTS, title: "8 hackathons, and counting", note: "A few laps I'm proud of.",
+    phoneLayout: "portrait",
     tag: "Hackathons", phone: { layout: "awards" } },
   { type: "wall", poster: `${AM}/video-wall.jpg`, title: "Catch me yapping at events", note: "15+ events hosted, 60+ students trained.",
     label: "Four clips from my week: running, nature, community and making things by hand",
     videos: [1, 2, 3, 4].map((n) => ({ src: `${AM}/video-${n}.mp4`, poster: `${AM}/video-${n}.jpg` })),
+    phoneLayout: '"v1 v2" "v3 v4"', phoneMedia: { poster: `${AM}/video-wall-phone.jpg` },
     tag: "Community", phone: { layout: "grid-2x2" } },
   { type: "wall", poster: `${BM}/poster.jpg`, title: "Happiest when I'm moving", note: "Running, cycling, dancing. 10× happier outside.",
     label: "Three clips of me moving: running, dancing on stage and cycling",
     videos: [1, 2, 3].map((n) => ({ src: `${BM}/video-${n}.mp4`, poster: `${BM}/video-${n}.jpg` })),   // video-1.mp4 is already cut to start at 0:02
+    phoneLayout: '"v1 v3" "v2 v2"', phoneMedia: { poster: `${BM}/poster-phone.jpg` },
     tag: "Movement", phone: { layout: "grid-2-1" } },
   { type: "plates", title: "I live for food", note: "I love to plate my food aesthetically. That's UX too.", label: "Dishes I plated",
     /* three scrolling rows (Figma 3122:12404), each a different order of the 11 photos (600×600 crops; originals in
@@ -101,5 +112,6 @@ export const CAROUSEL = [
       { photos: [7, 8, 9, 10, 11, 1], dir: "right", dur: 52 },
       { photos: [3, 4, 5, 6, 7, 8], dir: "left", dur: 48 }
     ].map((r) => ({ ...r, photos: r.photos.map((n) => `${FD}/food-${String(n).padStart(2, "0")}.jpg`) })),
+    phoneLayout: "portrait",
     tag: "Food", phone: { layout: "plates" } }
 ];

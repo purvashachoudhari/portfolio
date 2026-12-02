@@ -3,16 +3,30 @@ import { img, placeholder, bento, plates } from "./aboutSlides.js";
 
 /* ---------- About on laptops and tablets: the iPad carousel (Figma "About — iPad landscape carousel", 3090:12584) ----------
    A landscape iPad in the middle shows the current slide (a photo, the video wall, or a placeholder); behind it, three
-   cards a side show the slides before and after it, as posters. The slides loop: card k shows slide k mod N, so with
-   five slides the outer cards (three a side) repeat. Everything is laid out from one number, p (which card is centred;
-   fractional while it moves), so a drag, a click on a card, the arrow keys, the dots, the scroll wheel and autoplay all
-   move the same way. Inside the iPad the screen swipes one screen-width per slide, while the cards outside slide and
-   grow in behind it. Phones get the full-bleed carousel instead (aboutStrip.js; src/ui/views/about.js picks).
+   cards a side show the slides before and after it, as posters. Phones (≤ 768 px) get a portrait iPhone instead, with
+   one slim card a side and their own media and layouts (phoneMedia / phoneLayout in the content). The slides loop: card
+   k shows slide k mod N, so with five slides the outer cards (three a side) repeat. Everything is laid out from one
+   number, p (which card is centred; fractional while it moves), so a drag, a click on a card, the arrow keys, the dots,
+   the scroll wheel and autoplay all move the same way. Inside the device the screen swipes one screen-width per slide,
+   while the cards outside slide and grow in behind it. (The full-bleed phone version, aboutStrip.js, is kept but unused.)
 
    Content: CAROUSEL in src/content/about.js. Styles: .cc in src/styles/page.css. */
 
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
+const PHONE = matchMedia("(max-width: 768px)");
 const EXTRA = 177;                     // px of height besides the iPad and the page padding: the stage's 24 above + 32 below, caption 85, 20 + 8 dots, 8 spare
+/* phones: the iPhone is sized from the height left (page.css keeps these in step):
+   100svh − header − the gap above it (--content-top 40 + the stage's 16) − the 16 below it − caption 86 (30 + 8 + a
+   note of up to 2 × 24) − dots 24 (16 + 8) − the tab bar − 24 px; at 300:620, and no wider than the window − 48 */
+const PHONE_ABOVE = 16, PHONE_BELOW = 16, PHONE_CAPTION = 86, PHONE_DOTS = 24, PHONE_SPARE = 24, PHONE_MIN_H = 240;
+/* the small viewport height (100svh: the browser's toolbars showing), measured; innerHeight where svh isn't supported */
+const svh = () => {
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.append(d);
+  const h = d.offsetHeight; d.remove();
+  return h || window.innerHeight;
+};
 const DUR = 500;                       // ms, a slide change
 const STAY = { image: 5, wall: 12, bento: 8, plates: 6, placeholder: 4 };   // s, how long each kind of slide stays when autoplaying
 /* the scroll wheel / trackpad: scrolling down shows the next slide, scrolling up the one before (right → left).
@@ -24,19 +38,33 @@ const WHEEL_GAP = 160;        // ms without wheel events that ends a gesture
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const mod = (a, n) => ((a % n) + n) % n;
 
-/* sizes in px: iPad 680×480, an even 16 px bezel (a 5 px #596380 rim + 11 px of navy), 36 px outside radius, 22 px
-   screen radius; cards 0.62 × the iPad's width (422), 74 / 66 / 58% of its height, each showing 120 / 105 / 85 px beyond
-   the next one in. fit (≤ 1) shrinks it all when the window is too short to show the device and its caption */
-function geometry(fit = 1) {
-  const PW = Math.round(680 * fit), PH = Math.round(PW * 480 / 680), s = PW / 680;
-  const BEZEL = Math.max(8, Math.round(16 * s)), RIM = Math.max(3, Math.round(5 * s));
-  const RADIUS = Math.max(18, Math.round(36 * s)), SCREEN_R = Math.max(11, Math.round(22 * s));
-  const CW = Math.round(0.62 * PW), CARD_R = Math.max(12, Math.round(18 * s));
+/* sizes in px. Laptop: iPad 680×480, an even 16 px bezel (a 5 px #596380 rim + 11 px of navy), 36 px outside radius,
+   22 px screen radius; cards 0.62 × the iPad's width (422), 74 / 66 / 58% of its height, each showing 120 / 105 / 85 px
+   beyond the next one in. Phones (Figma "About — Phone · Achievements", 3119:12384): a portrait iPhone 300×620, a 10 px
+   navy bezel (no rim), 48 px outside radius, 38 px screen radius; one card a side, 120 wide, 78% of its height, 24 px
+   radius, showing 40 px beyond the phone, at 80% opacity.
+   fit (≤ 1) shrinks it all when the window is too short (or, on phones, too narrow) to show the device and its caption */
+function geometry(phone, fit = 1) {
+  let PW, PH, s, BEZEL, RIM, RADIUS, SCREEN_R, CW, CARD_R, stack;
+  if (phone) {   // fit: the iPhone's scale, any size (1 = the Figma's 300×620)
+    PW = Math.round(300 * fit); PH = Math.round(620 * fit); s = PW / 300;
+    BEZEL = Math.max(6, Math.round(10 * s)); RIM = 0; RADIUS = Math.round(48 * s); SCREEN_R = Math.round(38 * s);
+    CW = Math.round(120 * s); CARD_R = Math.round(24 * s);
+  } else {
+    PW = Math.round(680 * fit); PH = Math.round(PW * 480 / 680); s = PW / 680;
+    BEZEL = Math.max(8, Math.round(16 * s)); RIM = Math.max(3, Math.round(5 * s));
+    RADIUS = Math.max(18, Math.round(36 * s)); SCREEN_R = Math.max(11, Math.round(22 * s));
+    CW = Math.round(0.62 * PW); CARD_R = Math.max(12, Math.round(18 * s));
+    stack = [[120, 0.74], [105, 0.66], [85, 0.58]];
+  }
   /* the table at whole offsets 0, 1, 2, …: x of the centre, width, height, corner radius, opacity. 0 = the device's
      screen (hidden behind it), one past the last card = where cards fade in from / out to */
   const T = [{ x: 0, w: PW - 2 * BEZEL, h: PH - 2 * BEZEL, r: SCREEN_R, a: 1 }];
-  let edge = PW / 2;
-  for (const [peek, k] of [[120, 0.74], [105, 0.66], [85, 0.58]]) { edge += peek * s; T.push({ x: edge - CW / 2, w: CW, h: PH * k, r: CARD_R, a: 1 }); }
+  if (phone) T.push({ x: PW / 2 + 40 - CW / 2, w: CW, h: PH * 0.78, r: CARD_R, a: 0.8 });
+  else {
+    let edge = PW / 2;
+    for (const [peek, k] of stack) { edge += peek * s; T.push({ x: edge - CW / 2, w: CW, h: PH * k, r: CARD_R, a: 1 }); }
+  }
   const last = T[T.length - 1], prev = T[T.length - 2];
   T.push({ x: last.x + (last.x - prev.x) * 0.8, w: CW, h: last.h * 0.92, r: CARD_R, a: 0 });
   const at = (o) => {
@@ -44,9 +72,10 @@ function geometry(fit = 1) {
     const l = (u, v) => u + (v - u) * f;
     return { x: Math.sign(o) * l(A.x, B.x), w: l(A.w, B.w), h: l(A.h, B.h), r: l(A.r, B.r), a: l(A.a, B.a), z: 100 - Math.round(a * 10) };
   };
-  /* step: px of dragging per slide. The edge fades: 240 px each, their inner edges 420 px either side of the centre, as in the Figma */
-  return { PW, PH, BEZEL, RIM, RADIUS, SCREEN_R, s, at, reach: T.length - 1,
-    step: T[1].x, screenW: T[0].w, fadeX: Math.round(PW / 2 + 80 * s), fadeW: Math.round(240 * s) };
+  /* step: px of dragging per slide (on phones most of a screen-width, as a swipe across the screen feels like one slide).
+     The edge fades (laptop): 240 px each, their inner edges 420 px either side of the centre, as in the Figma */
+  return { PW, PH, BEZEL, RIM, RADIUS, SCREEN_R, s, sides: T.length - 2, at, reach: T.length - 1,
+    step: phone ? Math.round(T[0].w * 0.8) : T[1].x, screenW: T[0].w, fadeX: Math.round(PW / 2 + 80 * s), fadeW: Math.round(240 * s) };
 }
 
 const ICON = {
@@ -64,6 +93,7 @@ export function carouselHTML(slides) {
       <div class="cc-ipad">
         <div class="cc-screen"></div>
         <img class="cc-camera" src="/assets/about-me/ipad-camera.svg" alt="" aria-hidden="true" draggable="false">
+        <span class="cc-island" aria-hidden="true"></span>
         <button class="cc-play" type="button" aria-label="Play videos" hidden>${ICON.play}</button>
         <button class="cc-toggle" type="button" aria-label="Pause slideshow">${ICON.pause}</button>
       </div>
@@ -82,15 +112,28 @@ export function mountCarousel(root, SL) {
   const playBtn = root.querySelector(".cc-play"), toggle = root.querySelector(".cc-toggle");
   const capBox = root.querySelector(".cc-caption"), dots = [...root.querySelectorAll(".cc-dot")];
   const thumbOf = (s) => (s.type === "wall" ? s.poster : s.src);
-  let geo;
-  /* fit: the room below the header against the device + the caption and dots below it + the padding */
+  /* the slides as this screen shows them: on phones each slide's phoneMedia over it, and its phoneLayout as layout.
+     Elements are only made from VS, so only this mode's pictures are ever requested */
+  let geo, phone = null, VS = SL;
   const setGeo = () => {
+    phone = PHONE.matches;
+    VS = phone ? SL.map((s) => ({ ...s, ...(s.phoneMedia || {}), layout: s.phoneLayout || null })) : SL;
+    /* fit: the room below the header (and above the tab bar on phones) against the device + the caption and dots below
+       it + the padding */
     const head = document.querySelector(".shell-head")?.offsetHeight || 148;
     const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--content-top")) || 0;
-    const pad = top + Math.min(40, Math.max(16, 0.035 * window.innerHeight));   // the page's padding top (page.css --content-top) + bottom (--about-pad)
-    const room = window.innerHeight - head - pad - EXTRA;
-    /* it shrinks as far as needed (to 60%) so the dots are always on screen */
-    geo = geometry(Math.max(0.6, Math.min(1, room / 480)));
+    if (phone) {
+      /* the nav pill as drawn (its height + the 12 px under it; the home-indicator inset is inside svh's bottom) */
+      const tab = (document.getElementById("nav")?.offsetHeight || 50) + 12;
+      const h = svh() - head - top - PHONE_ABOVE - PHONE_BELOW - PHONE_CAPTION - PHONE_DOTS - tab - PHONE_SPARE;
+      const w = Math.min(Math.max(PHONE_MIN_H, h) * 300 / 620, window.innerWidth - 48);
+      geo = geometry(true, w / 300);
+    } else {
+      const pad = top + Math.min(40, Math.max(16, 0.035 * window.innerHeight));   // the page's padding top (page.css --content-top) + bottom (--about-pad)
+      const room = window.innerHeight - head - pad - EXTRA;
+      /* it shrinks as far as needed (to 60%) so the dots are always on screen */
+      geo = geometry(false, Math.max(0.6, Math.min(1, room / 480)));
+    }
     root.style.setProperty("--cc-s", geo.s);
     root.style.setProperty("--cc-pw", `${geo.PW}px`); root.style.setProperty("--cc-ph", `${geo.PH}px`);
     root.style.setProperty("--cc-bezel", `${geo.BEZEL}px`); root.style.setProperty("--cc-rim", `${geo.RIM}px`);
@@ -106,30 +149,33 @@ export function mountCarousel(root, SL) {
 
   /* ---------- the slides' elements (the slides' own content: aboutSlides.js) ---------- */
   /* what a card shows: the slide's picture, or its poster, or the placeholder, or the bento, or the plates */
-  const thumb = (s) => (s.type === "placeholder" ? placeholder(s) : s.type === "bento" ? bento(s) : s.type === "plates" ? plates(s, false) : img(thumbOf(s), ""));
+  const portrait = (s) => s.layout === "portrait";
+  const thumb = (s) => (s.type === "placeholder" ? placeholder(s) : s.type === "bento" ? bento(s, portrait(s)) : s.type === "plates" ? plates(s, false, portrait(s)) : img(thumbOf(s), ""));
   function card(k) {
     const el = document.createElement("div");
     el.className = "cc-card"; el.dataset.k = k;
-    el.append(thumb(SL[mod(k, N)]));
+    el.append(thumb(VS[mod(k, N)]));
     cardsEl.append(el); cards.set(k, el);
     return el;
   }
-  /* in the screen: the photo; or the wall (a cell per video, showing its poster until the video plays over it); or the
-     bento; or the plates; or the placeholder */
+  /* in the screen: the photo; or the wall (a cell per video, showing its poster until the video plays over it; on phones
+     placed by the slide's phoneLayout grid areas, video n in area "vn"); or the bento; or the plates; or the placeholder */
   function screenSlide(k) {
-    const s = SL[mod(k, N)], el = document.createElement("div");
+    const s = VS[mod(k, N)], el = document.createElement("div");
     el.className = "cc-slide"; el.setAttribute("aria-hidden", "true");
     if (s.type === "wall") {
       const wall = document.createElement("div");
       wall.className = "cc-wall"; wall.dataset.cols = s.videos.length; wall.style.setProperty("--cols", s.videos.length);
       wall.setAttribute("role", "img"); wall.setAttribute("aria-label", s.label || s.title);
+      if (s.layout) { wall.dataset.areas = ""; wall.style.gridTemplateAreas = s.layout; }
       s.videos.forEach((v, j) => {
         const c = document.createElement("div"); c.className = "cc-cell";
+        if (s.layout) c.style.gridArea = `v${j + 1}`;
         c.append(img(v.poster, "")); wall.append(c);
       });
       el.append(wall);
-    } else if (s.type === "bento") el.append(bento(s));
-    else if (s.type === "plates") el.append(plates(s, true));
+    } else if (s.type === "bento") el.append(bento(s, portrait(s)));
+    else if (s.type === "plates") el.append(plates(s, true, portrait(s)));
     else if (s.type === "placeholder") el.append(placeholder(s));
     else el.append(img(s.src, s.alt || s.title));
     screen.append(el); screens.set(k, el);
@@ -341,16 +387,27 @@ export function mountCarousel(root, SL) {
   on(document, "visibilitychange", sync);
   const io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.25 });
   io.observe(stage);
-  on(window, "resize", () => { setGeo(); layout(); });
+  /* crossing 768 px swaps the device and the media: every card and screen slide is rebuilt from the new mode's slides */
+  const onPhone = () => {
+    const was = phone;
+    setGeo();
+    if (phone === was) { layout(); return; }
+    cancelAnimationFrame(raf); raf = 0; drag = null; stage.classList.remove("is-dragging");
+    unsettle();
+    for (const el of cards.values()) el.remove(); cards.clear();
+    for (const el of screens.values()) el.remove(); screens.clear();
+    layout(); settle();
+  };
+  on(window, "resize", onPhone);
   const onRM = () => { if (RM.matches) paused = true; sync(); };
-  RM.addEventListener("change", onRM);
+  PHONE.addEventListener("change", onPhone); RM.addEventListener("change", onRM);
 
   layout(); settle();
 
   return () => {
     cancelAnimationFrame(raf); cancelAnimationFrame(tickRaf);
     offs.forEach((f) => f()); io.disconnect();
-    RM.removeEventListener("change", onRM);
+    PHONE.removeEventListener("change", onPhone); RM.removeEventListener("change", onRM);
     for (const vs of videos.values()) for (const v of vs) { v.pause(); v.removeAttribute("src"); v.load(); }
     videos.clear();
   };

@@ -482,8 +482,8 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 
 /* ---------- About on laptops and tablets: the iPad carousel (carousel.js; Figma 3090:12584) ----------
    sizes come from carousel.js as --cc-pw / --cc-ph / --cc-bezel / --cc-rim / --cc-r / --cc-sr / --cc-fade-x / --cc-fade-w
-   (680×480, and --cc-s its scale). The stage runs the full width of the window; the cards fade into the page
-   background towards both ends. Phones: the full-bleed strip below (.ab) */
+   (680×480 on laptops; on phones an iPhone, 300×620, and --cc-s its scale). The stage runs the full width of the
+   window; the cards fade into the page background towards both ends */
 /* its own stacking context (z-index 0), so nothing in it can paint over the header (z-index 50), which it scrolls under.
    Clipped sideways only (the cards and edge fades stop at the window's edges); up and down the shadows are free to fade
    out: the caption starts 32 px under the phone and sits on top of the shadows' tails (z-index above the stage) */
@@ -511,6 +511,7 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cc-video{opacity:0;transition:opacity .3s ease}
 .cc-video.is-on{opacity:1}
 .cc-camera{position:absolute;left:calc(var(--cc-bezel,16px) / 2);top:50%;z-index:2;width:7px;height:7px;transform:translate(-50%,-50%);pointer-events:none}
+.cc-island{display:none}
 /* a video wall: one equal column per video (--cols, set by carousel.js), edge to edge, filling the whole screen; each clip
    cropped to fill its cell. On phones a 4-video wall becomes 2 × 2; a 3-video wall stays 3 columns. No gaps, radius or
    background of their own: only the screen's 22 px corners round the outside */
@@ -539,11 +540,11 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cc-tile--mention .cc-tile-name{font-size:calc(14 * var(--u))}
 .cc-bento .cc-medal{position:absolute;inset:auto;top:calc(6 * var(--u));right:calc(8 * var(--u));width:calc(28 * var(--u));height:calc(28 * var(--u));object-fit:contain}
 .cc-tile--winner .cc-medal{width:calc(36 * var(--u));height:calc(36 * var(--u))}
-/* the portrait bento on phones (Figma 3119:12384), full bleed (aboutStrip.js): 2 columns, in units of a 280 px-wide
-   box; 14 px top, 10 px sides, 14 px bottom, 8 px gaps; type 20 / 15 / 14 px, labels 10 px
+/* the portrait bento on phones (Figma 3119:12384), screen and card: 2 columns, in units of a 280 px-wide screen; 46 px
+   clear at the top for the dynamic island, 10 px sides, 14 px bottom, 8 px gaps; type 20 / 15 / 14 px, labels 10 px
    (all scale with the phone). Rows 88 / 88 / 108 / 108 / 54 / 54:
    the winners full width, the runner-ups 2 × 2, the mentions full width and slim (the tiles flow in that order) */
-.cc-bento--portrait{--u:calc(100cqw / 280);padding:calc(14 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
+.cc-bento--portrait{--u:calc(100cqw / 280);padding:calc(46 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u));
   grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:88fr 88fr 108fr 108fr 54fr 54fr;gap:calc(8 * var(--u))}
 .cc-bento--portrait .cc-tile{padding:calc(9 * var(--u)) calc(11 * var(--u)) calc(10 * var(--u));border-radius:calc(14 * var(--u))}
 .cc-bento--portrait .cc-tile--winner,.cc-bento--portrait .cc-tile--winner:nth-child(n),.cc-bento--portrait .cc-tile--mention{grid-area:auto / 1 / auto / -1}
@@ -576,6 +577,8 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 @media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
   .cc-slide.is-live .cc-plates:hover .cc-ptrack{animation-play-state:paused}
 }
+/* a wall with a phoneLayout: carousel.js sets its grid-template-areas; every row and column an equal share, no gaps */
+.cc-wall[data-areas]{grid-template-columns:none;grid-template-rows:none;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
 /* a placeholder slide (screen and card): light blue, a dashed brand-blue border inside, the label in the middle */
 .cc-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#DDE5EE}
 .cc-ph::after{content:"";position:absolute;inset:12px;border:1.5px dashed var(--brand-blue);border-radius:12px;opacity:.55;pointer-events:none}
@@ -614,14 +617,39 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
 .cc-dot:hover{opacity:.45}
 .cc-dot[aria-current]:hover{opacity:1}
 .cc-dot:focus-visible{outline:2px solid #111111;outline-offset:3px}
-/* ---------- About on phones: full-bleed media + a thin strip (aboutStrip.js; Figma 3382:14505) ----------
-   The media runs edge to edge from the header down to the strip; the strip sits just above the nav pill. Every slide's
-   media is cropped to fill (object-fit: cover, centred unless the slide sets --focus). A thin white line along the
-   media's bottom edge fills as the slide plays; slides crossfade (.4 s) */
+/* ---------- About on phones: the iPhone (carousel.js; Figma 3119:12384) ---------- */
 @media (max-width:768px){
-  .page[data-view="about"]{padding-top:0;padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px)}
-  .page[data-view="about"] .page-content{min-height:0}
+  /* the gaps carousel.js sizes the iPhone with (PHONE_ABOVE / PHONE_BELOW, PHONE_SPARE): 16 above it, 16 below, and
+     24 px between the dots and the nav pill */
+  .cc-stage{--cc-top:16px;--cc-below:16px}
+  .page[data-view="about"]{--about-pad:24px;padding-bottom:calc(var(--about-pad) + var(--tabbar-h) + env(safe-area-inset-bottom))}
+  .page[data-view="about"] .page-content{min-height:calc(100dvh - var(--head-h) - env(safe-area-inset-top) - var(--content-top) - var(--about-pad) - var(--tabbar-h) - env(safe-area-inset-bottom))}
+  /* one card a side, peeking in at the window's edges: short fades there instead */
+  .cc-fade{width:14px}
+  .cc-fade--l{background:linear-gradient(to right,var(--page-bg,#F4F7FB),transparent)}
+  .cc-fade--r{background:linear-gradient(to left,var(--page-bg,#F4F7FB),transparent)}
+  /* the iPhone (Figma 3119:12384): navy, no rim, no shadow; the camera dot gives way to the dynamic island, a black
+     84 × 24 pill 12 px below the top of the screen (scaled with the phone, --cc-s) */
+  .cc-ipad{box-shadow:none}
+  .cc-stage:focus-visible .cc-ipad{box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px var(--brand-blue)}
+  .cc-camera{display:none}
+  .cc-island{display:block;position:absolute;left:50%;top:calc(var(--cc-bezel,10px) + 12px * var(--cc-s,1));z-index:2;width:calc(84px * var(--cc-s,1));
+    height:calc(24px * var(--cc-s,1));transform:translateX(-50%);border-radius:999px;background:#000000;pointer-events:none}
+  .cc-ph::after{inset:8px;border-radius:8px}
+  /* a landscape bento (a slide without phoneLayout "portrait") in the phone's screen: type in px so it still reads */
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile-label{font-size:7px;letter-spacing:.06em;padding-right:16px}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile-name{font-size:12px;line-height:1.1}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile--winner .cc-tile-name{font-size:16px}
+  .cc-slide .cc-bento:not(.cc-bento--portrait) .cc-tile{padding:7px 8px}
+  /* the caption: 24 / 16 px, 8 px apart, 30 + 8 + up to 2 × 24 = 86 px high (the note wraps to two lines, never cut);
+     the dots 16 px under it (carousel.js PHONE_CAPTION / PHONE_DOTS count on these) */
+  .cc-caption{height:86px}
+  .cc-title{margin-bottom:8px}
+  .cc-dots{margin-top:16px}
+  .cc-play{width:52px;height:52px}
+  .cc-toggle{right:calc(var(--cc-bezel) + 8px);bottom:calc(var(--cc-bezel) + 8px);width:32px;height:32px}
 }
+/* ---------- About on phones, full bleed (aboutStrip.js; Figma 3382:14505): kept, not used at the moment ---------- */
 .about-cc{display:contents}
 .ab{display:flex;flex-direction:column;margin-inline:calc(50% - 50vw);
   height:calc(100svh - var(--head-h) - env(safe-area-inset-top) - var(--tabbar-h) - env(safe-area-inset-bottom) - 12px);min-height:420px}
