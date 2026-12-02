@@ -11,6 +11,7 @@ const DIR = "/assets/cases/etc";
 export default {
   slug: "etc",
   theme: "etc",
+  cursor: { bg: "#027DB8" },   // the Work card's "View" cursor chip: background (bg) and text (ink, default white); src/ui/cursorChip.js
   title: "ColorSource PAR",
   bg: "#FFFFFF",
   comingSoon: true,

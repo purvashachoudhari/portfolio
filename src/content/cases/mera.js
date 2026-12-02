@@ -41,6 +41,7 @@ const IMG = "/assets/cases/mera";
 export default {
   slug: "meramonitor",
   theme: "mera",
+  cursor: { bg: "#5B3FD9" },   // the Work card's "View" cursor chip: background (bg) and text (ink, default white); src/ui/cursorChip.js
   title: "Mera Monitor",
   /* its Work card shows this same cover (src/ui/views/work.js) */
   hero: { image: `${IMG}/cover-laptop.png`, alt: "Mera Monitor dashboard on a laptop", width: 2880, height: 1800,

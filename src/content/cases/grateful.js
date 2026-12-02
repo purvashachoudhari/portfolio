@@ -13,6 +13,7 @@ const DIR = "/assets/cases/grateful";
 export default {
   slug: "grateful",
   theme: "grateful",
+  cursor: { bg: "#FFE24A", ink: "#1E1E1E" },   // the Work card's "View" cursor chip: background (bg) and text (ink, default white); src/ui/cursorChip.js
   title: "Grateful",
   bg: "#FFFFFF",
   comingSoon: true,

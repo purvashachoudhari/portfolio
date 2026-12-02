@@ -8,6 +8,7 @@ import "./styles/cases/dining.css";
 import "./styles/cases/etc.css";
 import "./styles/cases/grateful.css";
 import "./styles/feedback.css";
+import "./styles/cursorChip.css";
 import { initRouter } from "./router.js";
 import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";

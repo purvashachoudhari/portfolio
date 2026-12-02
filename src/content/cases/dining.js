@@ -27,6 +27,7 @@ const screen = (file, title) => ({ image: { image: `${IMG}/screen-${file}.png`, 
 export default {
   slug: "dining",
   theme: "dining",
+  cursor: { bg: "#4E7A00" },   // the Work card's "View" cursor chip: background (bg) and text (ink, default white); src/ui/cursorChip.js
   bg: "#FFFFFF",
   title: "Dining at Karnavati",
   /* the notification cover, also on its Work card */

@@ -1,0 +1,18 @@
+/* CursorChip (src/ui/cursorChip.js): the "View ↗" pill that replaces the cursor over [data-cursor] elements.
+   The outer .cursor-chip only follows the pointer (JS sets its transform); the inner pill does the in / out / press.
+   Surface: the landing's black glass, or the element's tint (--chip-bg / --chip-ink from data-cursor-bg / -ink). */
+@media (hover: hover) and (pointer: fine){
+  [data-cursor],[data-cursor] *{cursor:none}
+}
+.cursor-chip{position:fixed;top:0;left:0;z-index:90;pointer-events:none;will-change:transform}
+.cursor-chip-pill{display:flex;align-items:center;gap:6px;box-sizing:border-box;height:32px;padding:0 14px;border-radius:999px;
+  background:var(--chip-bg,rgba(0,0,0,.75));color:var(--chip-ink,#FFFFFF);border:1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  font:600 13px/1 var(--font-text);white-space:nowrap;
+  opacity:0;transform:scale(.6);transition:opacity 120ms ease-in,transform 120ms ease-in}
+.cursor-chip-pill.is-on{opacity:1;transform:scale(1);transition:opacity 180ms ease-out,transform 180ms cubic-bezier(.34,1.56,.64,1)}
+.cursor-chip-pill.is-on.is-down{transform:scale(.92);transition:transform 100ms ease-out}
+.cursor-chip-arrow{width:14px;height:14px;flex:none}
+@media (prefers-reduced-motion: reduce){
+  .cursor-chip-pill,.cursor-chip-pill.is-on,.cursor-chip-pill.is-on.is-down{transform:none;transition:opacity 150ms ease}
+}

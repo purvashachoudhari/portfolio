@@ -6,6 +6,7 @@ import { etcCover, initEtcCovers } from "../case/components/etcCover.js";
 import { chatCover, initChatCovers } from "../case/components/chatCover.js";
 import { notifyCover, initNotifyCovers } from "../case/components/notifyCover.js";
 import { gratefulCover, initGratefulCovers } from "../case/components/gratefulCover.js";
+import { initCursorChips } from "../cursorChip.js";
 
 /* /work: 2-column grid of project cards. A card with a case study links to /work/<slug>; its image carries data-case =
    the case's theme, so it has the case's colours (the [data-case="<theme>"] variables; a theme isn't always the slug:
@@ -13,7 +14,8 @@ import { gratefulCover, initGratefulCovers } from "../case/components/gratefulCo
    shows that cover on its card too, playing on hover (src/ui/case/components/etcCover.js); Mera's chat cover shows on its
    card with only its typing dots (src/ui/case/components/chatCover.js), Dining's notification cover with only its bell
    (src/ui/case/components/notifyCover.js), Grateful's wishes cover with only its typing dots
-   (src/ui/case/components/gratefulCover.js). */
+   (src/ui/case/components/gratefulCover.js). On a mouse, a case-study card swaps the cursor for a "View" chip in the
+   case's colours (data-cursor, src/ui/cursorChip.js; colours: cursor in the case's content file). */
 function card(p) {
   const linked = p.case && CASES[p.case];
   const themed = linked ? `data-case="${esc(linked.theme)}"` : "";
@@ -25,7 +27,10 @@ function card(p) {
   const inner = `${image}
     <ul class="chips">${p.tag ? comingSoonTag(p.tag) : ""}${p.chips.map((c) => `<li class="chip">${esc(c)}</li>`).join("")}</ul>
     <div class="card-text"><h2 class="card-title">${esc(p.title)}</h2><p class="card-desc">${esc(p.summary)}</p></div>`;
-  if (linked) return `<li><a class="card card--link" href="/work/${esc(p.case)}">${inner}</a></li>`;
+  if (linked) {
+    const tint = `${linked.cursor?.bg ? ` data-cursor-bg="${esc(linked.cursor.bg)}"` : ""}${linked.cursor?.ink ? ` data-cursor-ink="${esc(linked.cursor.ink)}"` : ""}`;
+    return `<li><a class="card card--link" href="/work/${esc(p.case)}" data-cursor="View"${tint}>${inner}</a></li>`;
+  }
   if (p.link) return `<li><a class="card card--link" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${inner}</a></li>`;
   return `<li><article class="card">${inner}</article></li>`;
 }
@@ -35,7 +40,7 @@ export default () => ({
   bg: "#FFFFFF",
   html: `<ul class="work-grid">${WORK.projects.map(card).join("")}</ul>`,
   mount: (page, scroller) => {
-    const stops = [initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initGratefulCovers(page)];
+    const stops = [initEtcCovers(page, scroller), initChatCovers(page), initNotifyCovers(page), initGratefulCovers(page), initCursorChips(page)];
     return () => stops.forEach((f) => f());
   }
 });
