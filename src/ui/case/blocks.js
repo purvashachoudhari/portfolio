@@ -7,6 +7,7 @@ import { caseMedia } from "./components/caseMedia.js";
 import { competitorAnalysis } from "./components/competitorAnalysis.js";
 import { marquee } from "./components/marquee.js";
 import { findingCards } from "./components/findingCards.js";
+import { explorationRow } from "./components/explorationRow.js";
 
 /* a block's content, by kind (each case file lists the kinds it uses) */
 const KINDS = {
@@ -24,7 +25,7 @@ const KINDS = {
   tasks: (b, L, pinned) => insightCards({ arrival: b.arrival, pinAt: b.pinAt, items: b.items.map((t) => ({ title: t.title,
     groups: [{ tag: L.goal, text: t.goal }, { tag: L.whyFirst, text: t.whyFirst }] })) }, pinned ? { head: pinned, section: true } : null),
   image: (b) => media(b.image, "cs-img cs-img--wide"),
-  action: (b, L) => `${subheading(b.title, b.lead)}${caseMedia(b.media || b.image, "cs-img cs-img--screen")}
+  action: (b, L) => `${subheading(b.title, b.lead)}${(b.explorations || []).map((r) => explorationRow(r, L)).join("")}${caseMedia(b.media || b.image, "cs-img cs-img--screen")}
     <div class="cs-row cs-row--action">${card(`${label(L.problem)}<p class="cs-text">${esc(b.problem)}</p>`)}${card(`${label(L.solution)}<p class="cs-text">${esc(b.solution)}</p>`)}${whyNote(b.why, L)}</div>`,
   results: (b) => `<div class="cs-grid cs-grid--2">${b.items.map((r) => card(`<p class="cs-result">${esc(r.value)}</p><p class="cs-text">${esc(r.text)}</p>`)).join("")}</div>`,
   /* size: "lg" = the bigger cards (24 px padding, 12 px gaps); the same label and text type as every card */

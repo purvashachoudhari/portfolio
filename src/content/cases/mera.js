@@ -29,14 +29,18 @@
                                                            goal and whyFirst under their Chips; arrival and pinAt as insights; pin: "section" pins the section heading
                                                            and the block's subheading with the cards
              image    { image }                           one wide picture
-             action   { title, lead, media, problem, solution }   its subheading, the screen recording (or image), then problem / solution / why
-                                                           in a row; media: an image, or { type: "video", src, poster?,
-                                                           alt, width, height } (src/ui/case/components/caseMedia.js)
+             action   { title, lead, explorations, media, problem, solution }   its subheading, the directions explored, the screen
+                                                           recording (or image), then problem / solution / why in a row; media: an image, or
+                                                           { type: "video", src, poster?, alt, width, height } (src/ui/case/components/caseMedia.js);
+                                                           explorations: rows of [{ title, options: [{ img, name, why, kept }] }], each a
+                                                           titled row of option cards, kept or dropped (src/ui/case/components/explorationRow.js)
              results  { items: [{ value, text }] }       a big number and what it means
              cards    { items: [{ label, text }] }        plain labelled cards side by side
    Images: public/assets/cases/mera/ (the cover is the Work banner, in public/assets/banners/; webp, 2× the size they show at). The three actions are screen
-   recordings: onboarding.mp4, tool-tips.mp4, dashboard.mp4 (2006 × 1378, muted when shown). */
+   recordings: onboarding.mp4, tool-tips.mp4, dashboard.mp4 (2006 × 1378, muted when shown). The explored directions'
+   wireframes are in explorations/ (960 × 640 webp; the 1440 × 960 PNG originals in media-src/cases/mera/explorations/). */
 const IMG = "/assets/cases/mera";
+const EX = `${IMG}/explorations`;
 
 export default {
   slug: "meramonitor",
@@ -137,16 +141,33 @@ export default {
       id: "action", menu: "Action", heading: "Design solutions",
       blocks: [
         { kind: "action", attach: true, title: "Onboarding Flow", lead: "Broke a long sign-up into short steps, so managers finish setup in one go.",
+          explorations: [{ title: "Sign-up: three directions I explored", options: [
+            { img: `${EX}/signup-a-split.webp`, name: "Split screen", why: "Benefits sit beside the form, so it builds trust while they type.", kept: true },
+            { img: `${EX}/signup-b-longform.webp`, name: "One long form", why: "Seven fields and a password up front felt like a wall." },
+            { img: `${EX}/signup-c-onequestion.webp`, name: "One question at a time", why: "Friendly, but four screens for four fields is slow for a busy admin." }] }],
           media: { type: "video", src: `${IMG}/onboarding.mp4`, alt: "The redesigned onboarding flow", width: 2006, height: 1378 },
           problem: "High drop-off during setup (sign-up and adding members), caused by complexity and a lack of trust.",
           solution: "Broke setup into clear sequential steps (progressive disclosure). After sign-up, a loading screen with a progress indicator shows the system is working (visibility of system status), so users don't give up before the dashboard.",
           why: "Showing one step at a time lowers effort and builds trust, and the progress screen reassures users the system is working, so they don't abandon setup at the last moment." },
         { kind: "action", title: "Tool tips", lead: "Short tips in context that show first-time users what to do next.",
+          explorations: [{ title: "Three directions I explored", options: [
+            { img: `${EX}/tips-a-spotlight.webp`, name: "Step-by-step spotlight", why: "Every admin sees the key areas once, in order, with Skip always visible.", kept: true },
+            { img: `${EX}/tips-b-hotspots.webp`, name: "Pulsing hotspots", why: "Self-paced, but easy to ignore." },
+            { img: `${EX}/tips-c-carousel.webp`, name: "Welcome tour carousel", why: "Context before they see the product doesn't stick." }] }],
           media: { type: "video", src: `${IMG}/tool-tips.mp4`, alt: "Contextual tool tips on the dashboard", width: 2006, height: 1378 },
           problem: "New managers felt lost on a full dashboard and left right away (low time-to-value).",
           solution: "Contextual tool tips across the platform act as a quick guide to the main areas, for an easy start.",
           why: "Help that appears in context, right when it's needed, teaches faster than a manual and gets managers to their first useful insight sooner." },
         { kind: "action", title: "Dashboard re-design", lead: "The dashboard now leads with the numbers managers check every day, and one colour means one thing.",
+          explorations: [
+            { title: "Three directions I explored", options: [
+              { img: `${EX}/dash-a-kpi.webp`, name: "KPI cards + graph", why: "The numbers managers check every morning come first.", kept: true },
+              { img: `${EX}/dash-b-table.webp`, name: "Team table first", why: "Great for “who?”, slow for “how are we doing?”" },
+              { img: `${EX}/dash-c-headline.webp`, name: "Insight headline", why: "Hid the bigger picture; saved as an alert idea for later." }] },
+            { title: "Download step: three directions I explored", options: [
+              { img: `${EX}/download-a-modal.webp`, name: "Modal with every OS", why: "Install is the activation moment, so it gets a focused screen with every option.", kept: true },
+              { img: `${EX}/download-b-autodetect.webp`, name: "Auto-detect, one button", why: "One click, but admins must pick stealth or interactive mode first." },
+              { img: `${EX}/download-c-checklist.webp`, name: "Setup checklist", why: "“Skip for now” made installing feel optional." }] }],
           media: { type: "video", src: `${IMG}/dashboard.mp4`, alt: "The redesigned dashboard", width: 2006, height: 1378 },
           problem: "The dashboard was visually overwhelming, so managers struggled to pull out key information quickly.",
           solution: "A new design-system look, with the visual hierarchy rebuilt so the most important KPIs come first.",
@@ -173,5 +194,5 @@ export default {
     }
   ],
 
-  labels: { why: "Why", goal: "Business goal", whyFirst: "Why first", problem: "Problem", solution: "What I designed", menu: "Case study sections", glance: "At a glance" }
+  labels: { why: "Why", goal: "Business goal", whyFirst: "Why first", problem: "Problem", solution: "What I designed", kept: "Kept", dropped: "Dropped", menu: "Case study sections", glance: "At a glance" }
 };

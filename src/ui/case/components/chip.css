@@ -3,4 +3,5 @@
    text rather than running out of it */
 .cs-chip{box-sizing:border-box;display:inline-flex;align-items:center;min-height:24px;max-width:100%;padding:5px 12px;border-radius:999px;
   background:var(--c-shade,var(--c-tint));font:var(--cs-type-chip);color:var(--c-chip-fg,var(--c-acc))}
+.cs-chip--solid{background:var(--c-acc);color:var(--c-card)}   /* e.g. the kept option (explorationRow.js) */
 .cs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}

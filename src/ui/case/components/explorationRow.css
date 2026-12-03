@@ -1,0 +1,14 @@
+/* ExplorationRow (explorationRow.js; Figma 3133:12546): the row's title 16 px above three cards (16 px apart, the
+   ArrivalRow). Each card is the insight card (insightCards.css) with this spacing: 20 / 20 / 24 / 20 padding, 14 px
+   between the wireframe, the Chip, the name and the why. */
+.ex .ar-stick{gap:16px}
+.ex-title{margin:0;font:600 18px/1.3 var(--font-text);color:var(--c-ink)}
+.ex-card{gap:14px;padding:20px 20px 24px}
+.ex-wire{display:block;align-self:stretch;width:100%;height:auto;aspect-ratio:3 / 2;object-fit:cover;border-radius:8px}
+.ex-card--dropped .ex-wire{opacity:.7}
+.ex-name{margin:0;font:600 18px/1.3 var(--font-text);color:var(--c-ink)}
+.ex-card .ex-why{line-height:1.45}   /* over .ic-text's 1.5 */
+/* phones: the research cards' sideways swipe (arrivalRow.css), each card about 80% of the screen wide */
+@media (max-width:768px){
+  .ex .ar-pin .ar-slot{flex-basis:80vw}
+}
