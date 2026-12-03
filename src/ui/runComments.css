@@ -3,21 +3,21 @@
    8 px above the race stats and right-aligned to them (--comment-right / --comment-bottom, measured by the script), so its
    width grows leftwards. Hidden until the HUD shows, then it slides in (THE pill slide, src/ui/pillSlide.js) and stays on;
    a new line crossfades in while its width eases to fit (the script sets it), and on desktop the pill bumps
-   (1 → 1.04 → 1, 200 ms). Off on inner pages and during the intro, like the race stats. Always one line */
+   (1 → 1.04 → 1, 200 ms). Off on inner pages and during the intro, like the race stats. Always one line, no max width:
+   the pill grows to fit the whole line */
 .run-comment{position:fixed;z-index:1;right:var(--comment-right,var(--edge));bottom:var(--comment-bottom,calc(84px + env(safe-area-inset-bottom)));box-sizing:border-box;
-  margin:0;max-width:360px;padding:var(--comment-pad-y) 14px;border-radius:999px;overflow:hidden;pointer-events:none;white-space:nowrap;
+  margin:0;width:max-content;padding:var(--comment-pad-y) 14px;border-radius:999px;overflow:hidden;pointer-events:none;white-space:nowrap;
   font:var(--type-comment);color:#FFFFFF;visibility:hidden;transition:width .25s cubic-bezier(.22,1,.36,1)}
 .run-comment.is-on{visibility:visible}
 .run-comment.is-bump{animation:run-comment-bump .2s ease-out}
 @keyframes run-comment-bump{50%{scale:1.04}}
-.run-comment-text{display:block;overflow:hidden;text-overflow:ellipsis;transition:opacity .1s ease}
+.run-comment-text{display:block;transition:opacity .1s ease}
 .run-comment-text.is-swapping{opacity:0}
 html.hud-off .run-comment,html.intro .run-comment{visibility:hidden}
-/* phones: above the nav pill on the right, clear of the story button on the left; 13 px, one line at a fixed height:
-   a new line changes only the pill's width (no bump). Every line in src/content/comments.js fits at 360 px */
+/* phones: above the nav pill on the right, growing leftwards; 13 px, one line at a fixed height:
+   a new line changes only the pill's width (no bump) */
 @media (max-width:768px){
-  .run-comment{right:16px;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);height:var(--comment-pill-h-phone);
-    max-width:calc(100vw - 32px - 64px);font-size:var(--fs-comment-phone)}
+  .run-comment{right:16px;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);height:var(--comment-pill-h-phone);font-size:var(--fs-comment-phone)}
   .run-comment.is-bump{animation:none}
 }
 @media (prefers-reduced-motion: reduce){
