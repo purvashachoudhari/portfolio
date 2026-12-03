@@ -31,5 +31,6 @@ export const PLAYGROUND = [
   { category: "ar", title: "Shaam shaandar", description: "", media: `${AR}/shaam-shaandar.mp4`, poster: `${AR}/shaam-shaandar.jpg`, width: 608, height: 1080 },
   { category: "ar", title: "Penalty shootout", description: "", media: `${AR}/penalty-shootout.mp4`, poster: `${AR}/penalty-shootout.jpg`, width: 608, height: 1080 },
   { category: "diary", title: "Rass mandal", description: "", media: `${DIARY}/rass-mandal.mp4`, poster: `${DIARY}/rass-mandal.jpg`, width: 1080, height: 616 },
-  { category: "designs", title: "Stericleanze", description: "", images: [7, 1, 2, 3, 4, 5, 6].map((n) => `${DESIGNS}/stericleanze/0${n}.webp`), width: 450, height: 496 }
+  { category: "designs", title: "Stericleanze", description: "", images: [7, 1, 2, 3, 4, 5, 6].map((n) => `${DESIGNS}/stericleanze/0${n}.webp`), width: 450, height: 496 },
+  { category: "designs", title: "UMich Parking", description: "", media: `${DESIGNS}/umich-parking.webp`, poster: "", width: 1920, height: 1080 }
 ];
