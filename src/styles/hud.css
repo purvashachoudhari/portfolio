@@ -102,12 +102,12 @@
 /* phones: the hero spans the width between 16 px gutters (the nav pill is at the bottom), up to the 585 px column, near
    the top (--hero-shift, tokens.css). The greeting is 4 px smaller; the headline is on exactly 3 lines ("…who / has won
    hackathons on / 0 coffees. Ever."), its size capped so the longest line ("A data-driven designer who", 13.9 em of
-   Archivo Black at -0.04em) fits the column on any screen 360 px and up */
+   Archivo Black at -0.04em) fits the column on any screen 360 px and up. Its lines and the hero's parts sit closer than on desktop */
 @media (max-width:768px){
   .top{flex-direction:column;align-items:stretch;gap:12px;padding-top:calc(var(--top-pad) + env(safe-area-inset-top))}
-  .hero{width:auto;max-width:585px}
-  .hero-greeting{font-size:calc(var(--fs-h2) - 4px)}
-  .hero-title{font-size:min(var(--fs-display-l),calc((100vw - 2 * var(--top-pad)) / 14.4))}
+  .hero{width:auto;max-width:585px;gap:10px}   /* tighter than desktop: title → divider → proof line 10 px apart */
+  .hero-greeting{margin-bottom:-2px;font-size:calc(var(--fs-h2) - 4px)}   /* greeting → title 8 px */
+  .hero-title{font-size:min(var(--fs-display-l),calc((100vw - 2 * var(--top-pad)) / 14.4));line-height:1.05}
   .hero-br{display:inline}
 }
 
