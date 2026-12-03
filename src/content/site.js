@@ -73,5 +73,6 @@ export const FEEDBACK = {
 /* any address that isn't a page */
 export const NOT_FOUND = { title: "Not found", heading: "This page doesn't exist", body: "The link may be old or mistyped." };
 
-/* browser tab titles: "<page> — <name>" */
+/* browser tab titles: "<page> · <name>" on inner pages, HOME_TITLE on the island (also index.html's <title>) */
 export const SITE_NAME = "Purvasha Choudhari";
+export const HOME_TITLE = `${SITE_NAME} · Product Designer`;

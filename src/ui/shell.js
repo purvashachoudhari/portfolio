@@ -1,4 +1,4 @@
-import { TICKER, NOT_FOUND, SITE_NAME } from "../content/site.js";
+import { TICKER, NOT_FOUND, SITE_NAME, HOME_TITLE } from "../content/site.js";
 import { CASES } from "../content/cases/index.js";
 import { ui } from "../state.js";
 import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
@@ -75,7 +75,7 @@ function render(route) {
   page.dataset.view = route.name;
   content.innerHTML = v.html;
   shell.style.setProperty("--page-bg", v.bg);
-  document.title = `${v.title} — ${SITE_NAME}`;
+  document.title = `${v.title} · ${SITE_NAME}`;
   cleanup = v.mount?.(page, scroller) || null;
   return v;
 }
@@ -225,7 +225,7 @@ export async function leave(resumeIsland) {
   const title = row;
   if (reduce) {
     ui.covered = false; resumeIsland?.();
-    pageMode(false); navOnBand(false);
+    pageMode(false); navOnBand(false); document.title = HOME_TITLE;
     const a = play(shell, [{ opacity: 1 }, { opacity: 0 }], { duration: T.reduced });
     await Promise.all([finished(a), pillsIn()]);
     shell.hidden = true; a.cancel();
@@ -234,7 +234,7 @@ export async function leave(resumeIsland) {
     const out = slidePair(title, offPair(title), EASE_IN);
     await wait(T.slide - T.sheet * (1 - T.landAt));   // mirrors the page title landing at 90% of the rise (60ms of overlap)
     ui.covered = false; resumeIsland?.();    // the island runs again under the sheet, from where it stopped
-    pageMode(false);
+    pageMode(false); document.title = HOME_TITLE;
     const sheet = play(shell, [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], { duration: T.sheet, easing: EASE_IN });
     await out; navOnBand(false);
     /* the landing title and nav wait off screen, the same distance out on either side (measured at rest, so a hero
