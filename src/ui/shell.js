@@ -5,6 +5,7 @@ import { reduce, EASE_OUT, EASE_IN, T } from "../motion.js";
 import { esc } from "./html.js";
 import { navigate } from "../router.js";
 import { closeStory } from "./story.js";
+import { track as trackEvent } from "../analytics.js";
 import { slideOut, slideIn, release } from "./pillSlide.js";
 import workView from "./views/work.js";
 import caseView from "./views/caseStudy.js";
@@ -67,15 +68,18 @@ const VIEWS = {
 /* nav order, for the title roll's direction (a case study sits just after Work) */
 const ORDER = { work: 1, case: 1.5, playground: 2, resume: 3, about: 4, notfound: 5 };
 
+/* a route's browser tab title (the router sets it on every route change): "<page> · <name>", HOME_TITLE on the island */
+export const docTitle = (route) => route.name === "island" ? HOME_TITLE : `${VIEWS[route.name](route).title} · ${SITE_NAME}`;
+
 let cleanup = null;
-/* the page's content (the title is set separately, so it can roll) */
+/* the page's content (the band's title is set separately, so it can roll) */
 function render(route) {
   cleanup?.(); cleanup = null;
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
   content.innerHTML = v.html;
   shell.style.setProperty("--page-bg", v.bg);
-  document.title = `${v.title} · ${SITE_NAME}`;
+  if (route.name === "case") trackEvent("case_study_open", { case: CASES[route.slug].theme });
   cleanup = v.mount?.(page, scroller) || null;
   return v;
 }
@@ -225,7 +229,7 @@ export async function leave(resumeIsland) {
   const title = row;
   if (reduce) {
     ui.covered = false; resumeIsland?.();
-    pageMode(false); navOnBand(false); document.title = HOME_TITLE;
+    pageMode(false); navOnBand(false);
     const a = play(shell, [{ opacity: 1 }, { opacity: 0 }], { duration: T.reduced });
     await Promise.all([finished(a), pillsIn()]);
     shell.hidden = true; a.cancel();
@@ -234,7 +238,7 @@ export async function leave(resumeIsland) {
     const out = slidePair(title, offPair(title), EASE_IN);
     await wait(T.slide - T.sheet * (1 - T.landAt));   // mirrors the page title landing at 90% of the rise (60ms of overlap)
     ui.covered = false; resumeIsland?.();    // the island runs again under the sheet, from where it stopped
-    pageMode(false); document.title = HOME_TITLE;
+    pageMode(false);
     const sheet = play(shell, [{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], { duration: T.sheet, easing: EASE_IN });
     await out; navOnBand(false);
     /* the landing title and nav wait off screen, the same distance out on either side (measured at rest, so a hero

@@ -52,6 +52,8 @@
 }
 .contact-title{margin:0 12px 8px;font:var(--type-eyebrow);letter-spacing:var(--type-eyebrow-ls);text-transform:uppercase;color:rgba(255,255,255,.7)}
 .contact-list{list-style:none;margin:0;padding:0}
+/* the analytics line: wraps to the card's width (set by the links) instead of widening it */
+.contact-note{width:0;min-width:calc(100% - 24px);margin:8px 12px 4px;font:var(--type-small);color:rgba(255,255,255,.6)}
 /* one row per link, the whole row clickable: the label, then the ↗ arrow (about 0.6× the label's size, 6 px after it, white
    at 80%). Hover: the text brightens, the arrow goes full white and nudges 2 px up-right */
 .contact-list a{display:flex;gap:6px;align-items:center;padding:10px 12px;border-radius:12px;color:rgba(255,255,255,.86);text-decoration:none;transition:background-color .15s,color .15s}

@@ -41,8 +41,11 @@ export const CONTACT_LINKS = [
   { label: "Instagram", href: CONTACT_URLS.instagram, external: true, ariaLabel: "Instagram profile (opens in new tab)" },
   { label: "Email", href: CONTACT_URLS.email, external: false, ariaLabel: "Email Purvasha" }
 ].filter((l) => isSet(l.href));
-/* the Contact pop-up */
-export const CONTACT = { title: "Say hello" };
+/* the Contact pop-up. analytics: the small line under its links, shown only while GA4_ID (below) is set */
+export const CONTACT = { title: "Say hello", analytics: "This site uses anonymous analytics to improve it." };
+
+/* Google Analytics 4: the web stream's measurement ID. Empty = no analytics at all (src/analytics.js) */
+export const GA4_ID = "G-0LYRTJJZ9M";
 
 /* the Feedback tab (right edge, every page) and its panel (src/ui/feedback.js). Submissions go to a Google Sheet through
    an Apps Script web app: paste its deployment's /exec URL here. Until it's a real https:// address (empty, or still the

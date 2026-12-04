@@ -17,19 +17,21 @@ export function match(pathname) {
   return { name: "notfound", path };
 }
 
-let onRoute = () => {};
+let onRoute = () => {}, titleOf = () => document.title;
 export const currentRoute = () => match(location.pathname);
 
 /* go to a path as a new history entry (no-op if already there) */
 export function navigate(path) {
   const to = match(path);
   if (to.path === currentRoute().path) return;
+  document.title = titleOf(to);   // before the address changes: analytics (src/analytics.js) reads it on pushState
   history.pushState({ prev: currentRoute().path }, "", to.path);   // prev: the page this step came from (the case study back button)
   onRoute(to, { pop: false });
 }
 
-export function initRouter(handler) {
-  onRoute = handler;
+/* handler(route, opts): show the route. title(route): its browser tab title, set on every route change */
+export function initRouter(handler, title) {
+  onRoute = handler; titleOf = title;
   history.scrollRestoration = "manual";
   /* tidy a trailing slash in the address bar */
   const r = currentRoute();
@@ -40,7 +42,7 @@ export function initRouter(handler) {
     history.replaceState(null, "", "/work");
     history.pushState({ prev: "/work" }, "", r.path + rest);
   }
-  window.addEventListener("popstate", () => onRoute(currentRoute(), { pop: true }));
+  window.addEventListener("popstate", () => { const to = currentRoute(); document.title = titleOf(to); onRoute(to, { pop: true }); });
   /* same-site links to app pages navigate without reloading (new-tab / modified clicks and files like the PDF work normally) */
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -52,5 +54,6 @@ export function initRouter(handler) {
     e.preventDefault();
     navigate(url.pathname);
   });
+  document.title = titleOf(r);
   onRoute(r, { initial: true });
 }

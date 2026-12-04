@@ -9,6 +9,7 @@ import "./styles/cases/etc.css";
 import "./styles/cases/grateful.css";
 import "./styles/feedback.css";
 import "./styles/cursorChip.css";
+import "./analytics.js";
 import { initRouter } from "./router.js";
 import { ui } from "./state.js";
 import { setNav } from "./ui/nav.js";
@@ -81,4 +82,4 @@ async function go(to, opts) {
   if (queued) { const [t, o] = queued; queued = null; if (t.path !== shown.path) go(t, { ...o, initial: false }); else setNav(NAV_KEY[shown.name]); }
 }
 
-initRouter(go);
+initRouter(go, shell.docTitle);

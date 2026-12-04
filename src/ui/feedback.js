@@ -4,6 +4,7 @@ import { esc } from "./html.js";
 import { reduce } from "../motion.js";
 import { MIC_SUPPORTED, MIC_ICON, initMic } from "./feedbackMic.js";
 import { slideOut, slideIn } from "./pillSlide.js";
+import { track } from "../analytics.js";
 
 /* the Feedback tab: a text-only vertical tab in the shared .glass-dark surface (base.css), centred on the right edge of every page (feedback.css places it), and the panel it
    opens: a modal <dialog> that slides in from the right (on phones it floats up between the top and the comment pill). The form posts
@@ -81,6 +82,7 @@ async function open() {
   tab.setAttribute("aria-expanded", "true");
   (dlg.querySelector(".fb-chip input:checked") || dlg.querySelector(".fb-chip input")).focus();
   dlg.animate(frames(true), timing(true));
+  track("feedback_open");
 }
 function close() {
   if (!dlg.open || closing) return;
@@ -142,6 +144,9 @@ form.addEventListener("submit", async (e) => {
     const reply = await res.json().catch(() => null);
     if (reply && reply.ok !== true) throw new Error(`Feedback not saved: ${JSON.stringify(reply)}`);
     card.style.height = `${card.offsetHeight}px`;   // the thank-you keeps the panel's size: no jump
+    /* the chip's first word only ("Love this" → love): never the message or the email */
+    const type = body.get("type").split(" ")[0].toLowerCase();
+    track("feedback_sent", type ? { type } : undefined);
     form.hidden = true; done.hidden = false;
     done.setAttribute("tabindex", "-1"); done.focus();
     closeTimer = setTimeout(close, 2000);

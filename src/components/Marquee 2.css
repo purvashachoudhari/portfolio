@@ -1,0 +1,15 @@
+/* Marquee (Marquee.js): the window clips; the track holds both copies side by side and slides left by one copy (-50%)
+   per loop. Every item is as tall as the window, as wide as its own proportions. */
+.marquee{overflow:hidden}
+.marquee-track{display:flex;width:max-content;height:100%;animation:marquee var(--marquee-dur,45s) linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-copy{flex:none;display:flex;height:100%}
+.marquee-copy > *{flex:none;height:100%;margin-right:var(--marquee-gap,0px)}
+.marquee-copy img{display:block;width:auto;height:100%}
+@keyframes marquee{to{transform:translate3d(-50%,0,0)}}
+/* reduced motion: still; only the first copy, and the window scrolls sideways if it's wider */
+@media (prefers-reduced-motion: reduce){
+  .marquee{overflow-x:auto}
+  .marquee-track{animation:none}
+  .marquee-copy[aria-hidden]{display:none}
+}

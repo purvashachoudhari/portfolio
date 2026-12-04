@@ -1,4 +1,4 @@
-import { CONTACT, CONTACT_LINKS } from "../content/site.js";
+import { CONTACT, CONTACT_LINKS, GA4_ID, isSet } from "../content/site.js";
 import { ui } from "../state.js";
 import { esc, arrowNE } from "./html.js";
 import { reduce } from "../motion.js";
@@ -9,6 +9,7 @@ const dlg = document.getElementById("contact");
 dlg.innerHTML = `<div class="contact-card glass-dark">
   <p class="contact-title" id="contactTitle">${esc(CONTACT.title)}</p>
   <ul class="contact-list">${CONTACT_LINKS.map((l) => `<li><a href="${esc(l.href)}" aria-label="${esc(l.ariaLabel)}"${l.external ? ` target="_blank" rel="noopener noreferrer"` : ""}><span class="contact-label">${esc(l.label)}</span>${arrowNE("contact-arrow")}</a></li>`).join("")}</ul>
+  ${isSet(GA4_ID) ? `<p class="contact-note">${esc(CONTACT.analytics)}</p>` : ""}
 </div>`;
 dlg.setAttribute("aria-labelledby", "contactTitle");
 

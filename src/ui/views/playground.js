@@ -1,5 +1,6 @@
 import { PLAYGROUND_PAGE, CATEGORIES, PLAYGROUND } from "../../content/playground.js";
 import { esc } from "../html.js";
+import { track } from "../../analytics.js";
 
 /* /playground (Figma "Playground — Gallery grid + filters", 3084:12533): filter pills + a project count, then a masonry
    grid of cards (4 columns from 1200px, 3 from 900px, 2 from 600px, 1 on phones, 16px gaps). Each card goes in the shortest column, so
@@ -105,6 +106,7 @@ function mount(page) {
   const onHash = () => apply(fromHash());
   filters.forEach((b) => b.addEventListener("click", () => {
     apply(b.dataset.f);
+    track("playground_tab", { tab: b.dataset.slug });
     history.replaceState(history.state, "", location.pathname + location.search + (b.dataset.f === "all" ? "" : `#${b.dataset.slug}`));
   }));
   window.addEventListener("hashchange", onHash);

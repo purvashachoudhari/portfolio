@@ -14,7 +14,7 @@ npm run preview  # serve the built site
 Edit copy in `src/content/`:
 - `work.js` — the Work page cards (`/work`); `cases/` — case studies (`/work/<slug>`, e.g. `cases/meramonitor.js`)
 - `about.js` — the About page (`/about`)
-- `site.js` — the top ticker, the nav (and resume path), the Contact pop-up links, the AR "Coming soon" page
+- `site.js` — the top ticker, the nav (and resume path), the Contact pop-up links, the Google Analytics ID (`GA4_ID`; empty = no analytics), the AR "Coming soon" page
 - `hero.js`, `stations.js` — the 3D island's hero text and checkpoint gates
 
 Images are light-blue placeholders until you set an `image` path (put files under `public/`). The resume link expects `public/resume.pdf`.

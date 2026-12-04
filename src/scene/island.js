@@ -19,6 +19,7 @@ import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "../controls/input.js"
 import { sound, footstep, applause } from "../audio/sound.js";
 import { updatePill, renderPills, updateHUD, hideStartHints } from "../ui/hud.js";
 import { finishTyping } from "../ui/hero.js";
+import { track } from "../analytics.js";
 import { COINS_ENABLED, COMMENTS_ENABLED } from "../content/site.js";
 import { initDock } from "../ui/dock.js";   // Sound/Night buttons are removed for now; see the call below
 
@@ -47,6 +48,7 @@ void initDock;
 let lapNo = 1;
 function lapDone() {
   if (sound.on) applause(1.4);
+  track("lap_complete");
 }
 
 /* ---------- the animation loop ---------- */

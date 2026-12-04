@@ -1,0 +1,6 @@
+/* reduced motion: no transitions on the page shell, the Work cards and chips, or the case menu (PageShell.css, work.css, case.css) */
+@media (prefers-reduced-motion: reduce){
+  .shell,.shell-head{transition:none}
+  .card-img,.cs-menu a,.chip--link{transition:none}
+  .card--link:hover .card-img,.card--link:focus-visible .card-img{transform:none}
+}

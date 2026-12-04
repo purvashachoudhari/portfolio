@@ -3,6 +3,7 @@ import { ui } from "../state.js";
 import { esc } from "./html.js";
 import { reduce } from "../motion.js";
 import { slideOut, slideIn, isOut } from "./pillSlide.js";
+import { track } from "../analytics.js";
 
 /* the story pop-up (landing only): the round (i) button bottom left opens a glass card just above it.
    Not modal. It closes with the button (now an ×), a click or tap anywhere outside it, or Esc. Focus moves into the card
@@ -30,6 +31,7 @@ function open() {
   anim = panel.animate(reduce ? [{ opacity: 0 }, { opacity: 1 }]
     : [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 250, easing: "cubic-bezier(.22,1,.36,1)" });
   if (phone.matches) slideOut(besides());
+  track("info_panel_open");
 }
 
 /* returnFocus: false when the button itself is about to disappear (leaving the island) */
