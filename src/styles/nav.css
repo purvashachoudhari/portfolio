@@ -25,13 +25,11 @@
 .nav-item:focus-visible:not([aria-current])::after{opacity:1;transform:translate(-50%,0)}
 /* inner pages (laptop): the compact pill (Figma 3435:14559): 36 px buttons, 18 px icons, 4 px padding and gap, a #3A3A3A
    edge, the selected button #2A2A2A; centred in the black title bar, 32 px from the right (the bar's side padding).
-   Once the page scrolls (html.head-compact) it rides up with the bar's shrinking middle. shell.js switches this while the
-   pill is off screen */
+   shell.js switches this while the pill is off screen */
 @media (min-width:769px){
   html.nav-band .nav-pill{--nav-item:36px;--nav-icon:18px;--nav-pad:4px;--nav-gap:4px;right:32px;border-color:#3A3A3A;
     top:calc(env(safe-area-inset-top) + var(--ticker-h) + 1px + (var(--band-h) - var(--nav-item) - 2 * var(--nav-pad) - 2px) / 2)}
   html.nav-band .nav-sel{background:#2A2A2A}
-  html.nav-band.head-compact .nav-pill{transform:translateY(calc((var(--header-bar-h-scrolled) - var(--header-bar-h)) / 2))}
 }
 @media (prefers-reduced-motion: reduce){ .nav-pill{transition:none} .nav-pill.ready .nav-sel{transition:opacity .15s} .nav-item,.nav-item::after{transition:none} }
 

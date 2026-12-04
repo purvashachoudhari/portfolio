@@ -74,10 +74,9 @@ strong,b{font-weight:600}
   /* the ticker: black and white on every page, case studies included (it doesn't follow any accent) */
   --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.12);
   /* EXPERIMENT (compact header, Figma "Compact header + bottom strip (mock)" 3435:14559): THE header sizes. The marquee
-     strip, its 1px divider, then the black title bar. Once a page scrolls (laptops) the bar's black eases to
-     --header-bar-h-scrolled and the title scales by --page-title-scale-scrolled (32 / 40), but its box keeps
-     --header-bar-h, so nothing under it moves. --head-h (the whole header) is what everything sticky sits under */
-  --header-marquee-h:22px;--header-bar-h:64px;--header-bar-h-scrolled:52px;--page-title-scale-scrolled:.8;
+     strip, its 1px divider, then the black title bar (82 px on laptops; it keeps its height when the page scrolls).
+     --head-h (the whole header) is what everything sticky sits under */
+  --header-marquee-h:22px;--header-bar-h:82px;
   --ticker-h:var(--header-marquee-h);--band-h:var(--header-bar-h);--head-h:calc(var(--ticker-h) + 1px + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
 /* TrackProgress (EXPERIMENT, src/ui/trackProgress.js): a mini island strip fixed along the bottom of the inner pages:
@@ -106,7 +105,7 @@ strong,b{font-weight:600}
   /* phones: the space the bottom nav pill takes (its height + 12 px under it, without the safe area) */
   --tabbar-h:calc(var(--nav-h) + 12px)}
 @media (max-width:820px){ :root{--edge:12px} }
-@media (max-width:768px){ :root{--hero-shift:8px;--header-marquee-h:20px;--header-bar-h:52px;--header-bar-h-scrolled:52px} }   /* phones: the hero sits near the top (24 px under the safe area) */
+@media (max-width:768px){ :root{--hero-shift:8px;--header-marquee-h:20px;--header-bar-h:52px} }   /* phones: the hero sits near the top (24 px under the safe area) */
 
 /* ---------- case studies ---------- */
 /* THE case type scale (Mera Monitor is the reference): one token set per role, for every case study and its shared

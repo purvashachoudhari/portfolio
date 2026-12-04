@@ -22,19 +22,12 @@
    the nav pill (fixed, nav.css) centred at the right margin. The content starts below the header, in the 1200px column ---------- */
 .band{position:relative;isolation:isolate;box-sizing:border-box;height:var(--band-h);display:flex;align-items:center;padding:0 var(--band-pad-r) 0 var(--band-pad);
   --band-pad:32px;--band-pad-r:calc(var(--band-pad) + 246px + 24px)}   /* right: clear of the nav pill (6 × 36 + 5 × 4 + 8 + 2 = 246) */
-/* the bar's black: its own layer, so it can shorten on scroll (.head-compact) without the band's box (and the page) moving */
-.band::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:var(--header-bar-h);background:var(--header-bg);transition:height .2s ease-out}   /* right: clear of the nav pill. Grows if a long title wraps */
+/* the bar's black */
+.band::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:var(--header-bar-h);background:var(--header-bg)}   /* right: clear of the nav pill. Grows if a long title wraps */
 /* the title, and on case studies the back button left of it (shell.js), --title-gap apart, centred on each other.
    --back-w / --title-gap: the button's size and the gap (36 / 12, phones too); shell.js reads them for the slot animation */
-.title-row{--back-w:36px;--title-gap:12px;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--title-gap);transition:transform .2s ease-out}
-.title-frame{transform-origin:0 50%;transition:transform .2s ease-out}
-/* scrolled (laptops; html.head-compact, shell.js): the bar's black eases from 64 to 52 px, the title moves up with its
-   middle and scales 40 → 32 px. Transforms only, one class */
-@media (min-width:769px){
-  html.head-compact .band::before{height:var(--header-bar-h-scrolled)}
-  html.head-compact .title-row{transform:translateY(calc((var(--header-bar-h-scrolled) - var(--header-bar-h)) / 2))}
-  html.head-compact .title-frame{transform:scale(var(--page-title-scale-scrolled))}
-}
+.title-row{--back-w:36px;--title-gap:12px;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--title-gap)}
+.title-frame{transform-origin:0 50%}
 @media (prefers-reduced-motion: reduce){ .band::before,.title-row,.title-frame{transition:none} }
 .page{box-sizing:content-box;max-width:1200px;margin:0 auto;padding:var(--head-gap,53px) var(--margin) 120px}
 /* the title's one-line frame: clips vertically (page ⇄ page the title rolls up / down inside it), not sideways (island ⇄ page it slides in from the left) */

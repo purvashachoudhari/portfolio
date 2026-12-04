@@ -33,13 +33,8 @@ const shell = document.getElementById("shell");
 shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-row"><div class="title-frame"></div></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
 const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelector(".page");
 const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
-/* EXPERIMENT (compact header): the header's height is fixed (tokens.css --head-h: the marquee, its divider, the 64px bar;
-   titles stay on one line, fitTitle), so sticky offsets read the token. After COMPACT_AT px of scroll the bar compacts
-   (html.head-compact: page.css / nav.css shorten its black and scale the title and nav up into it; laptops only) */
-const COMPACT_AT = 40;
-let compact = false;
-const setCompact = (on) => { if (on !== compact) { compact = on; html.classList.toggle("head-compact", on); } };
-scroller.addEventListener("scroll", () => setCompact(scroller.scrollTop > COMPACT_AT), { passive: true });
+/* EXPERIMENT (compact header): the header's height is fixed (tokens.css --head-h: the marquee, its divider, the 82px bar,
+   which keeps its height on scroll; titles stay on one line, fitTitle), so sticky offsets read the token */
 /* EXPERIMENT: the track progress strip, fixed along the bottom of the shell (it rises and drops with the sheet) */
 const trackProgress = mountTrackProgress(shell, scroller);
 /* EXPERIMENT: the lap pill stays up on pages too; scrolling a page runs (src/ui/lapPill.js) */
@@ -88,7 +83,6 @@ let cleanup = null;
 /* the page's content (the band's title is set separately, so it can roll) */
 function render(route) {
   cleanup?.(); cleanup = null;
-  setCompact(false);   // a new page starts at the top (a restored scroll position compacts it again as it lands)
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
   trackProgress.reset(); lapPill.reset();
@@ -280,7 +274,6 @@ export async function leave(resumeIsland) {
   cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
   trackProgress.sleep();   // EXPERIMENT: the mini runner's renderer goes while the island runs
   ui.page = null; lapPill.active(false);   // the island draws the lap pill again
-  setCompact(false);
 }
 
 /* ---------- page ⇄ page ---------- */
