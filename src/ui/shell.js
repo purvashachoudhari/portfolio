@@ -13,6 +13,7 @@ import aboutView from "./views/about.js";
 import resumeView from "./views/resume.js";
 import messageView from "./views/message.js";
 import playgroundView from "./views/playground.js";
+import { mountTrackProgress } from "./trackProgress.js";
 
 /* the inner-page shell: a solid sheet over the island. Its sticky header (white announcement bar + blue band holding the page
    title) stays pinned while the content scrolls under it; the nav pill sits in the band (white glass) on laptops.
@@ -33,6 +34,8 @@ const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelecto
 const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
 /* the header's real height (a long case title can wrap to two lines and make the band taller): sticky offsets use it */
 new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
+/* EXPERIMENT: the track progress strip, the last thing in the sticky header (so --head-h includes it) */
+const trackProgress = mountTrackProgress(head, scroller);
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
 const phone = window.matchMedia("(max-width:768px)");   // the nav pill sits at the bottom there: it doesn't slide
@@ -77,6 +80,7 @@ function render(route) {
   cleanup?.(); cleanup = null;
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
+  trackProgress.reset();
   content.innerHTML = v.html;
   shell.style.setProperty("--page-bg", v.bg);
   if (route.name === "case") trackEvent("case_study_open", { case: CASES[route.slug].theme });

@@ -1,0 +1,25 @@
+/* TrackProgress (src/ui/trackProgress.js): the island track as a scroll progress strip under the inner pages' header.
+   The lane (fill + marker) runs from the left edge to just before the flag, which stands on the finish stretch; the marker and flag overhang the strip, centred on it. No shadows. */
+.track-progress{position:relative;height:var(--track-h);background:var(--track-red);pointer-events:none}
+.tp-lane{position:absolute;inset:0 calc(var(--track-flag) + 8px) 0 0}
+.tp-fill{position:absolute;inset:0;background:var(--track-red-fill);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+/* the two dashed lane lines, over the fill, at a third and two thirds of the strip's height */
+.track-progress::before,.track-progress::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:1;
+  background:repeating-linear-gradient(90deg,var(--track-lane) 0 8px,transparent 8px 14px)}
+.track-progress::before{top:calc(33.333% - .5px)}
+.track-progress::after{top:calc(66.667% - .5px)}
+/* the runner: its centre sits on the fill's front edge (translateX from the JS); the inner circle does the bob */
+.tp-marker{position:absolute;z-index:2;left:0;margin-left:calc(var(--track-marker) / -2);top:calc(50% - var(--track-marker) / 2);width:var(--track-marker);height:var(--track-marker);will-change:transform}
+.tp-runner{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--track-marker-bg)}
+.tp-runner svg{width:58%;height:58%}
+.track-progress.is-running .tp-runner{animation:tp-bob .28s ease-in-out infinite}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+/* the finish flag at the right end; waves once at 100% */
+.tp-flag{position:absolute;z-index:2;right:4px;top:calc(50% - var(--track-flag) / 2);width:var(--track-flag);height:var(--track-flag)}
+.tp-flag svg{display:block;width:100%;height:100%;overflow:visible}
+.tp-cloth{transform-box:fill-box;transform-origin:0 50%}
+.tp-flag.is-waving .tp-cloth{animation:tp-wave .7s ease-in-out 1}
+@keyframes tp-wave{0%,100%{transform:none}25%{transform:skewY(-12deg) scaleX(.85)}50%{transform:skewY(8deg) scaleX(1)}75%{transform:skewY(-5deg) scaleX(.92)}}
+@media (prefers-reduced-motion:reduce){
+  .track-progress.is-running .tp-runner,.tp-flag.is-waving .tp-cloth{animation:none}
+}
