@@ -1,8 +1,11 @@
 /* the race watch and lap counter wear the shared .glass-dark surface (base.css) */
 
 /* race watch: bottom right, glass */
-.watch{box-sizing:border-box;height:52px;display:flex;align-items:center;gap:18px;padding:0 22px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35)}
-.watch .v{display:inline-block;text-align:center;font:var(--type-h2);font-variant-numeric:tabular-nums}
+.watch{box-sizing:border-box;height:var(--nav-h);display:flex;align-items:center;gap:18px;padding:3.8px 22px;border-radius:999px;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.watch .v{display:inline-block;text-align:center;font:var(--type-h3);font-variant-numeric:tabular-nums}
+/* the lap pill is as tall as the nav pill, with its vertical padding: 49.6px on the landing (--nav-h, 3.8px), and on
+   laptop inner pages the compact nav's 46px (36px buttons + 2 × 4px + its 1px border, nav.css) */
+@media (min-width:769px){ html.nav-band .watch{height:calc(36px + 2 * 4px + 2px);padding-block:4px} }
 /* fixed slots sized for each value's longest format, so the watch never changes width */
 #dist{width:4.4em} #pace,#time{width:2.75em}
 
