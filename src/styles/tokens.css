@@ -84,7 +84,7 @@ strong,b{font-weight:600}
    (src/scene/runner/miniRunner.js) standing on it. --track-clear: the room left at the end of each page's scroll, so the
    strip and her never cover the last content. Phones: no grass, the strip floats 8px above the bottom nav pill */
 :root{--track-grass:#7DB85A;--track-grass-line:rgba(40,80,20,.12);--track-red:#A84A3C;--track-red-fill:#C9584A;
-  --track-lane:rgba(255,255,255,.45);--track-dash:10px;--track-gap:8px;--track-marker-bg:#FFFFFF;
+  --track-lane:rgba(255,255,255,.45);--track-dash:10px;--track-gap:20px;--track-marker-bg:#FFFFFF;
   --track-grass-h:8px;--track-h:10px;--track-marker:24px;--track-avatar-w:34px;--track-avatar-h:48px;
   --track-bottom:0px;
   /* the bottom strip (grass + track) and the lap pill on it: the page's scroll ends with room for both, + 24px */
