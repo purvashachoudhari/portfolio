@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { reduce } from "../utils.js";
+import { rootLock, measureRunner } from "./runner/fit.js";
 
 /* the landing's preloader (markup + first-paint CSS: #preloader in index.html). Loaded by src/main.js on / only, before
    the island. The runner (runner.glb, her "Running" clip, root locked so she jogs on the spot) runs in a small canvas
@@ -40,51 +41,14 @@ const slowT = setTimeout(() => {
 
 /* ---------- the runner: own renderer, side-on orthographic camera, hemisphere + directional light, no shadows ---------- */
 const FILL = 1.3;            // the box is her height × this (she fills ~75% of it), and at least her stride × this wide
-const HEAD_ALLOW = 0.12;     // headroom above the top bone, × her height, when the skeleton stops at the head/neck joint
-const HEADTOP_ALLOW = 0.02;  // ...and when it has a head-top end bone (runner.glb does: that bone is the top of her skull)
-const SOLE_ALLOW = 0.02;     // the soles sit this far (× her height) below the lowest foot/toe bone
-const SAMPLES = 12;          // run-cycle poses measured
-let renderer = null, model = null, mixer = null, hips = null, raf = 0, last = 0;
-const hips0 = new THREE.Vector3(), hipsNow = new THREE.Vector3(), v = new THREE.Vector3();
+let renderer = null, model = null, mixer = null, pin = () => {}, raf = 0, last = 0;
 const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
 const holder = new THREE.Group(); scene.add(holder);   // offsets her so her feet are at y = 0, centred on x and z
-const fit = { h: 1.7, stride: 1.2 };   // measured from her skeleton once loaded
+let fit = { h: 1.7, stride: 1.2 };   // measured from her skeleton once loaded (rootLock / measureRunner: runner/fit.js)
 scene.add(new THREE.HemisphereLight("#FFFFFF", "#8A8A8A", 1.6));
 const key = new THREE.DirectionalLight("#FFFFFF", 1.8); key.position.set(-3, 4, 2); scene.add(key);
 const stage = canvas.parentElement;
 
-/* jog on the spot: whatever the clip does to her hips sideways or forwards, move the model back so the hips stay where
-   they were on the clip's first frame (the up-and-down bob is kept) */
-function pin() {
-  if (!hips) return;
-  model.position.set(0, 0, 0); model.updateMatrixWorld(true);
-  hips.getWorldPosition(hipsNow);
-  model.position.set(hips0.x - hipsNow.x, 0, hips0.z - hipsNow.z);
-}
-/* her real extent, from the skeleton (not the bind-pose mesh box, which the run cycle overshoots) over a whole cycle:
-   top = highest bone + head allowance, bottom = lowest foot/toe bone − sole allowance, stride = widest bone spread on z
-   (side-on, z is across the screen) */
-function measure(clip) {
-  const bones = []; model.traverse((o) => o.isBone && bones.push(o));
-  if (!bones.length) { const b = new THREE.Box3().setFromObject(model, true); holder.position.set(0, -b.min.y, 0); fit.h = b.max.y - b.min.y; fit.stride = b.max.z - b.min.z; return; }
-  const feet = bones.filter((o) => /foot|toe/i.test(o.name));
-  let top = -Infinity, topBone = null, low = Infinity, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (let i = 0; i < (clip ? SAMPLES : 1); i++) {
-    if (clip) { mixer.setTime((clip.duration * i) / SAMPLES); pin(); }
-    model.updateMatrixWorld(true);
-    for (const o of bones) {
-      o.getWorldPosition(v);
-      if (v.y > top) { top = v.y; topBone = o; }
-      if ((feet.length ? feet.includes(o) : true) && v.y < low) low = v.y;
-      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minZ = Math.min(minZ, v.z); maxZ = Math.max(maxZ, v.z);
-    }
-  }
-  const raw = top - low, allow = /headtop|head_?end/i.test(topBone.name) ? HEADTOP_ALLOW : HEAD_ALLOW;
-  const bottom = low - raw * SOLE_ALLOW;
-  fit.h = top + raw * allow - bottom; fit.stride = maxZ - minZ;
-  holder.position.set(-(minX + maxX) / 2, -bottom, -(minZ + maxZ) / 2);
-  if (clip) { mixer.setTime(0); pin(); }   // back to the clip's first frame
-}
 /* the camera frames her box: height × FILL tall (wider if her stride needs it), looking at her middle from her left
    (she faces +z, so she faces screen right); the renderer matches the canvas's CSS size exactly. The white line sits
    at her feet (--pl-foot, a share of the stage height from its bottom) */
@@ -121,10 +85,9 @@ try {
     if (clip) {
       mixer = new THREE.AnimationMixer(model); mixer.clipAction(clip).play();
       mixer.update(0);   // the clip's first frame (all reduced motion shows: she stands still)
-      hips = model.getObjectByName("mixamorigHips") || model.getObjectByName("mixamorig:Hips");
-      if (hips) { model.updateMatrixWorld(true); hips.getWorldPosition(hips0); }
+      pin = rootLock(model);
     }
-    measure(clip);
+    fit = measureRunner(model, holder, mixer, clip, pin);
     size(); draw();
     canvas.style.transition = `opacity ${RUNNER_FADE_MS}ms ease`; canvas.style.opacity = "1";
     if (mixer && !reduce) { last = performance.now(); raf = requestAnimationFrame(loop); }
@@ -167,7 +130,7 @@ function dispose() {
   });
   scene.clear();
   if (renderer) { renderer.dispose(); renderer.forceContextLoss(); }
-  renderer = model = mixer = hips = null;
+  renderer = model = mixer = null; pin = () => {};
   root.remove();
   document.documentElement.classList.remove("is-loading", "ui-hidden");
   /* both loads of runner.glb are done: stop caching files */

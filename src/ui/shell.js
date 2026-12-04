@@ -256,6 +256,7 @@ export async function leave(resumeIsland) {
   }
   unpark(hero); unpark(nav); unpark(row);
   cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
+  trackProgress.sleep();   // EXPERIMENT: the mini runner's renderer goes while the island runs
   ui.page = null;
 }
 

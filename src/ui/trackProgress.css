@@ -14,6 +14,14 @@
 .tp-runner svg{width:58%;height:58%}
 .track-progress.is-running .tp-runner{animation:tp-bob .28s ease-in-out infinite}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+/* the 3D runner (src/scene/runner/miniRunner.js): her soles on the strip's middle line, her body above it over the header's
+   bottom edge; centred on the marker. Crossfades with the circle once she has loaded (.has-avatar). The lane stops short
+   enough that she never runs into the flag */
+.tp-avatar{position:absolute;left:50%;bottom:50%;display:block;width:var(--track-avatar-w);height:var(--track-avatar-h);margin-left:calc(var(--track-avatar-w) / -2);opacity:0;transition:opacity .25s ease}
+.tp-runner{transition:opacity .25s ease}
+.has-avatar .tp-avatar{opacity:1}
+.has-avatar .tp-runner{opacity:0;animation:none}
+.has-avatar .tp-lane{right:calc(var(--track-flag) + 6px + var(--track-avatar-w) / 2)}
 /* the finish flag at the right end; waves once at 100% */
 .tp-flag{position:absolute;z-index:2;right:4px;top:calc(50% - var(--track-flag) / 2);width:var(--track-flag);height:var(--track-flag)}
 .tp-flag svg{display:block;width:100%;height:100%;overflow:visible}
