@@ -1,33 +1,28 @@
-/* TrackProgress (src/ui/trackProgress.js): the island track as a scroll progress strip under the inner pages' header.
-   The lane (fill + marker) runs from the left edge to just before the flag, which stands on the finish stretch; the marker and flag overhang the strip, centred on it. No shadows. */
-.track-progress{position:relative;height:var(--track-h);background:var(--track-red);pointer-events:none}
-.tp-lane{position:absolute;inset:0 calc(var(--track-flag) + 8px) 0 0}
+/* TrackProgress (src/ui/trackProgress.js), Figma "Track progress bar · Bitmoji (mock)": a white strip under the inner
+   pages' black header (sticky with it), the track along its bottom, the runner standing on the track inside the strip.
+   No shadows. */
+.track-progress{position:relative;height:var(--track-strip-h);background:var(--track-strip-bg);pointer-events:none}
+/* the track: full width, the fill growing from the left over it, then the two dashed lanes over both */
+.tp-track{position:absolute;left:0;right:0;bottom:0;height:var(--track-h);overflow:hidden;background:var(--track-red)}
 .tp-fill{position:absolute;inset:0;background:var(--track-red-fill);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
-/* the two dashed lane lines, over the fill, at a third and two thirds of the strip's height */
-.track-progress::before,.track-progress::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:1;
-  background:repeating-linear-gradient(90deg,var(--track-lane) 0 8px,transparent 8px 14px)}
-.track-progress::before{top:calc(33.333% - .5px)}
-.track-progress::after{top:calc(66.667% - .5px)}
-/* the runner: its centre sits on the fill's front edge (translateX from the JS); the inner circle does the bob */
-.tp-marker{position:absolute;z-index:2;left:0;margin-left:calc(var(--track-marker) / -2);top:calc(50% - var(--track-marker) / 2);width:var(--track-marker);height:var(--track-marker);will-change:transform}
-.tp-runner{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--track-marker-bg)}
+.tp-track::before,.tp-track::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:1;
+  background:repeating-linear-gradient(90deg,var(--track-lane) 0 var(--track-dash),transparent var(--track-dash) calc(var(--track-dash) + var(--track-gap)))}
+.tp-track::before{top:calc(33.333% - .5px)}
+.tp-track::after{top:calc(66.667% - .5px)}
+/* the marker: a zero-size anchor on the track's top edge at the fill's front (translateX from the JS) */
+.tp-marker{position:absolute;z-index:2;left:0;bottom:var(--track-h);width:0;height:0;will-change:transform}
+/* until she has loaded (and without WebGL): the white circle, centred on the track; it bobs while scrolling */
+.tp-runner{position:absolute;left:calc(var(--track-marker) / -2);top:calc(var(--track-h) / 2 - var(--track-marker) / 2);
+  display:grid;place-items:center;box-sizing:border-box;width:var(--track-marker);height:var(--track-marker);border-radius:50%;
+  background:var(--track-marker-bg);border:1px solid var(--track-red);transition:opacity .25s ease}
 .tp-runner svg{width:58%;height:58%}
 .track-progress.is-running .tp-runner{animation:tp-bob .28s ease-in-out infinite}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-/* the 3D runner (src/scene/runner/miniRunner.js): her soles on the strip's middle line, her body above it over the header's
-   bottom edge; centred on the marker. Crossfades with the circle once she has loaded (.has-avatar). The lane stops short
-   enough that she never runs into the flag */
-.tp-avatar{position:absolute;left:50%;bottom:50%;display:block;width:var(--track-avatar-w);height:var(--track-avatar-h);margin-left:calc(var(--track-avatar-w) / -2);opacity:0;transition:opacity .25s ease}
-.tp-runner{transition:opacity .25s ease}
+/* the 3D runner (src/scene/runner/miniRunner.js): her soles on the track's top edge, her whole body in the white strip.
+   Crossfades with the circle once she has loaded (.has-avatar) */
+.tp-avatar{position:absolute;left:calc(var(--track-avatar-w) / -2);bottom:0;display:block;width:var(--track-avatar-w);height:var(--track-avatar-h);opacity:0;transition:opacity .25s ease}
 .has-avatar .tp-avatar{opacity:1}
 .has-avatar .tp-runner{opacity:0;animation:none}
-.has-avatar .tp-lane{right:calc(var(--track-flag) + 6px + var(--track-avatar-w) / 2)}
-/* the finish flag at the right end; waves once at 100% */
-.tp-flag{position:absolute;z-index:2;right:4px;top:calc(50% - var(--track-flag) / 2);width:var(--track-flag);height:var(--track-flag)}
-.tp-flag svg{display:block;width:100%;height:100%;overflow:visible}
-.tp-cloth{transform-box:fill-box;transform-origin:0 50%}
-.tp-flag.is-waving .tp-cloth{animation:tp-wave .7s ease-in-out 1}
-@keyframes tp-wave{0%,100%{transform:none}25%{transform:skewY(-12deg) scaleX(.85)}50%{transform:skewY(8deg) scaleX(1)}75%{transform:skewY(-5deg) scaleX(.92)}}
 @media (prefers-reduced-motion:reduce){
-  .track-progress.is-running .tp-runner,.tp-flag.is-waving .tp-cloth{animation:none}
+  .track-progress.is-running .tp-runner{animation:none}
 }

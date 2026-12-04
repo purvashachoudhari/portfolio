@@ -74,13 +74,14 @@ strong,b{font-weight:600}
   --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
-/* TrackProgress (EXPERIMENT, src/ui/trackProgress.js): the island track as a scroll progress strip under the inner pages'
-   header. --track-red is the track rubber's albedo (src/scene/environment/promenade.js BASE); --track-red-fill is the
-   brighter red it reads as on screen in daylight (same file's note) */
-:root{--track-red:#B25B46;--track-red-fill:#C8674C;--track-lane:rgba(255,255,255,.4);--track-marker-bg:#FFFFFF;
-  --track-h:10px;--track-marker:24px;--track-flag:16px;
-  --track-avatar-w:36px;--track-avatar-h:44px}   /* the tiny 3D runner's canvas (src/scene/runner/miniRunner.js) */
-@media (max-width:768px){ :root{--track-h:8px;--track-marker:20px;--track-avatar-w:28px;--track-avatar-h:34px} }
+/* TrackProgress (EXPERIMENT, src/ui/trackProgress.js; Figma "Track progress bar · Bitmoji (mock)"): a white strip under the
+   inner pages' header, the track along its bottom and the tiny 3D runner (src/scene/runner/miniRunner.js) standing on it.
+   The strip is as tall as her canvas + the track, so her whole body stays in the white (46px on phones, 56px on laptops) */
+:root{--track-red:#A84A3C;--track-red-fill:#C9584A;--track-lane:rgba(255,255,255,.45);--track-dash:10px;--track-gap:8px;
+  --track-strip-bg:#FFFFFF;--track-marker-bg:#FFFFFF;
+  --track-h:8px;--track-marker:24px;--track-avatar-w:34px;--track-avatar-h:48px;
+  --track-strip-h:calc(var(--track-avatar-h) + var(--track-h))}
+@media (max-width:768px){ :root{--track-marker:20px;--track-avatar-w:26px;--track-avatar-h:38px} }
 /* landing (island): one right margin shared by the nav pill and the stats pill */
 :root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
   /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.
