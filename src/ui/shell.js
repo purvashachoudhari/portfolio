@@ -33,8 +33,13 @@ const shell = document.getElementById("shell");
 shell.innerHTML = `<div class="shell-scroll"><header class="shell-head"><div class="ticker" aria-label="Highlights"><div class="ticker-move"></div></div><div class="band"><div class="title-row"><div class="title-frame"></div></div></div></header><main class="page" id="page"><div class="page-content"></div></main></div>`;
 const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelector(".page");
 const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
-/* the header's real height (a long case title can wrap to two lines and make the band taller): sticky offsets use it */
-new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
+/* EXPERIMENT (compact header): the header's height is fixed (tokens.css --head-h: the marquee, its divider, the 64px bar;
+   titles stay on one line, fitTitle), so sticky offsets read the token. After COMPACT_AT px of scroll the bar compacts
+   (html.head-compact: page.css / nav.css shorten its black and scale the title and nav up into it; laptops only) */
+const COMPACT_AT = 40;
+let compact = false;
+const setCompact = (on) => { if (on !== compact) { compact = on; html.classList.toggle("head-compact", on); } };
+scroller.addEventListener("scroll", () => setCompact(scroller.scrollTop > COMPACT_AT), { passive: true });
 /* EXPERIMENT: the track progress strip, fixed along the bottom of the shell (it rises and drops with the sheet) */
 const trackProgress = mountTrackProgress(shell, scroller);
 /* EXPERIMENT: the lap pill stays up on pages too; scrolling a page runs (src/ui/lapPill.js) */
@@ -60,7 +65,8 @@ function layoutTicker() {
 let tickerW = 0;
 const relayout = () => { if (shell.hidden || window.innerWidth === tickerW) return; tickerW = window.innerWidth; layoutTicker(); };
 window.addEventListener("resize", relayout);
-document.fonts?.ready.then(() => { tickerW = 0; relayout(); });
+window.addEventListener("resize", () => fitTitle(pageTitle()));
+document.fonts?.ready.then(() => { tickerW = 0; relayout(); fitTitle(pageTitle()); });
 
 /* ---------- rendering a page ---------- */
 const VIEWS = {
@@ -81,6 +87,7 @@ let cleanup = null;
 /* the page's content (the band's title is set separately, so it can roll) */
 function render(route) {
   cleanup?.(); cleanup = null;
+  setCompact(false);   // a new page starts at the top (a restored scroll position compacts it again as it lands)
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
   trackProgress.reset(); lapPill.reset();
@@ -95,7 +102,14 @@ function titleEl(v) {
   h.className = "page-title"; h.tabIndex = -1; h.textContent = v.title;   // one size and style on every page (page.css)
   return h;
 }
-const setTitle = (v) => frame.replaceChildren(titleEl(v));
+/* a title too long for the bar (a case study on a small screen) scales down to fit on its one line, never wraps */
+function fitTitle(h) {
+  if (!h) return;
+  h.style.fontSize = "";
+  const room = frame.clientWidth, w = h.scrollWidth;
+  if (room && w > room) h.style.fontSize = `${Math.max(14, (parseFloat(getComputedStyle(h).fontSize) * room) / w).toFixed(1)}px`;
+}
+const setTitle = (v) => { frame.replaceChildren(titleEl(v)); fitTitle(pageTitle()); };
 const pageTitle = () => frame.querySelector(".page-title");
 const focusTitle = () => pageTitle()?.focus({ preventScroll: true });
 
@@ -194,7 +208,7 @@ export function show(route) {
   const v = render(route); setTitle(v); setBack(route); shownPath = route.path;
   shell.hidden = false; shell.inert = false;
   ui.page = route.name; ui.covered = true;
-  pageMode(true); navOnBand(true); hudOff(true); relayout();
+  pageMode(true); navOnBand(true); hudOff(true); relayout(); fitTitle(pageTitle());   // measured once the shell shows
   lapPill.active(true);
 }
 
@@ -205,7 +219,7 @@ export async function enter(route) {
 
   if (reduce) {
     pageMode(true); navOnBand(true);
-    shell.hidden = false; shell.inert = true; relayout();
+    shell.hidden = false; shell.inert = true; relayout(); fitTitle(pageTitle());
     scroller.scrollTop = 0;
     const a = play(shell, [{ opacity: 0 }, { opacity: 1 }], { duration: T.reduced });
     await Promise.all([finished(a), pillsOut()]); a.cancel();
@@ -215,7 +229,7 @@ export async function enter(route) {
     navOnBand(true);
     /* 2. the sheet rises, the ticker and blue band on its top edge; the page title waits off screen to the left */
     pageMode(true);
-    shell.hidden = false; shell.inert = true; relayout();
+    shell.hidden = false; shell.inert = true; relayout(); fitTitle(pageTitle());
     scroller.scrollTop = 0;
     const title = row, off = offPair(title);   // the title (and a case study's back button) slide in together
     park(title, off.left); if (navSlides()) park(nav, off.right);
@@ -263,6 +277,7 @@ export async function leave(resumeIsland) {
   cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
   trackProgress.sleep();   // EXPERIMENT: the mini runner's renderer goes while the island runs
   ui.page = null; lapPill.active(false);   // the island draws the lap pill again
+  setCompact(false);
 }
 
 /* ---------- page ⇄ page ---------- */
@@ -272,7 +287,7 @@ async function roll(v, dir) {
   const old = pageTitle(), next = titleEl(v);
   const oldH = frame.offsetHeight;
   frame.classList.add("rolling");
-  frame.append(next);
+  frame.append(next); fitTitle(next);
   const newH = next.offsetHeight, H = Math.max(oldH, newH);
   const opts = { duration: T.roll, easing: EASE_OUT };
   await Promise.all([

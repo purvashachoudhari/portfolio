@@ -126,9 +126,11 @@ html.intro .nav-pill,html.intro .watch,html.intro .start,html.intro .gate-layer,
 html.hud-off .story-btn,html.hud-off .story{visibility:hidden;pointer-events:none}
 /* EXPERIMENT: the lap pill (.watch, src/ui/lapPill.js) on every page: the same element, never hidden between routes. On inner
    pages it sits over the page sheet (z 30), 12px above the bottom track strip (--track-*, tokens.css), still at the right
-   margin, clear of the Feedback tab (mid-height, right edge). Phones: none anywhere, as on the island (below) */
+   margin, clear of the Feedback tab (mid-height, right edge) */
 .bottom{transition:bottom .3s ease}
-html.page-open .bottom{z-index:41;bottom:calc(var(--track-bottom) + var(--track-grass-h) + var(--track-h) + 12px)}
+html.page-open .bottom{z-index:41;bottom:calc(var(--track-bottom) + var(--bottom-strip-h) + 12px);padding:0 32px}
+/* phones: no race stats on the island (below), but on inner pages the lap pill sits on the track, above the nav pill */
+@media (max-width:768px){ html.page-open .bottom{display:flex;padding:0 16px} }
 @media (prefers-reduced-motion: reduce){ .bottom{transition:none} }
 
 /* "Scroll to start running ↓" chip: hidden on all devices for now (markup and JS kept) */

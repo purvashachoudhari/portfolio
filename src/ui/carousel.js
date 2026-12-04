@@ -120,7 +120,7 @@ export function mountCarousel(root, SL) {
     VS = phone ? SL.map((s) => ({ ...s, ...(s.phoneMedia || {}), layout: s.phoneLayout || null })) : SL;
     /* fit: the room below the header (and above the tab bar on phones) against the device + the caption and dots below
        it + the padding */
-    const head = document.querySelector(".shell-head")?.offsetHeight || 148;
+    const head = document.querySelector(".shell-head")?.offsetHeight || parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--head-h")) || 0;   // (tokens.css --head-h, if not laid out yet)
     const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--content-top")) || 0;
     if (phone) {
       /* the nav pill as drawn (its height + the 12 px under it; the home-indicator inset is inside svh's bottom) */

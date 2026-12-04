@@ -9,7 +9,7 @@
 .shell-head{position:sticky;top:0;z-index:50}
 
 /* ---------- Announcement Bar (inverted): white, blue text, seamless slow marquee, pauses on hover ---------- */
-.ticker{flex:none;height:var(--ticker-h);overflow:hidden;display:flex;align-items:center;background:var(--ticker-bg);border-bottom:1px solid var(--ticker-border);
+.ticker{flex:none;height:calc(var(--ticker-h) + 1px);overflow:hidden;display:flex;align-items:center;background:var(--ticker-bg);border-bottom:1px solid var(--ticker-border);
   font:var(--type-ticker);letter-spacing:var(--type-ticker-ls);text-transform:uppercase;white-space:nowrap}
 .ticker-move{display:flex;flex:none;animation:ticker var(--dur,60s) linear infinite}
 .ticker:hover .ticker-move{animation-play-state:paused}
@@ -20,19 +20,32 @@
 
 /* ---------- blue band: full width under the ticker; the title vertically centred at the landing's left margin (--frame-left),
    the nav pill (fixed, nav.css) centred at the right margin. The content starts below the header, in the 1200px column ---------- */
-.band{box-sizing:border-box;min-height:var(--band-h);display:flex;align-items:center;background:var(--header-bg);padding:12px calc(var(--frame-right) + 310px) 12px var(--frame-left)}   /* right: clear of the nav pill. Grows if a long title wraps */
+.band{position:relative;isolation:isolate;box-sizing:border-box;height:var(--band-h);display:flex;align-items:center;padding:0 var(--band-pad-r) 0 var(--band-pad);
+  --band-pad:32px;--band-pad-r:calc(var(--band-pad) + 246px + 24px)}   /* right: clear of the nav pill (6 × 36 + 5 × 4 + 8 + 2 = 246) */
+/* the bar's black: its own layer, so it can shorten on scroll (.head-compact) without the band's box (and the page) moving */
+.band::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:var(--header-bar-h);background:var(--header-bg);transition:height .2s ease-out}   /* right: clear of the nav pill. Grows if a long title wraps */
 /* the title, and on case studies the back button left of it (shell.js), --title-gap apart, centred on each other.
-   --back-w / --title-gap: the button's size and the gap (44 / 14 on phones); shell.js reads them for the slot animation */
-.title-row{--back-w:48px;--title-gap:16px;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--title-gap)}
+   --back-w / --title-gap: the button's size and the gap (36 / 12, phones too); shell.js reads them for the slot animation */
+.title-row{--back-w:36px;--title-gap:12px;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--title-gap);transition:transform .2s ease-out}
+.title-frame{transform-origin:0 50%;transition:transform .2s ease-out}
+/* scrolled (laptops; html.head-compact, shell.js): the bar's black eases from 64 to 52 px, the title moves up with its
+   middle and scales 40 → 32 px. Transforms only, one class */
+@media (min-width:769px){
+  html.head-compact .band::before{height:var(--header-bar-h-scrolled)}
+  html.head-compact .title-row{transform:translateY(calc((var(--header-bar-h-scrolled) - var(--header-bar-h)) / 2))}
+  html.head-compact .title-frame{transform:scale(var(--page-title-scale-scrolled))}
+}
+@media (prefers-reduced-motion: reduce){ .band::before,.title-row,.title-frame{transition:none} }
 .page{box-sizing:content-box;max-width:1200px;margin:0 auto;padding:var(--head-gap,53px) var(--margin) 120px}
 /* the title's one-line frame: clips vertically (page ⇄ page the title rolls up / down inside it), not sideways (island ⇄ page it slides in from the left) */
 .title-frame{flex:1 1 auto;min-width:0;position:relative;overflow-x:visible;overflow-y:clip}
 .title-frame.rolling .page-title{position:absolute;left:0;top:0}
-/* ONE title style for every page (Work, Playground, Resume, About, every case study): display-xl. A long title wraps to a
+/* ONE title style for every page (Work, Playground, Resume, About, every case study): page-title, on one line. A long title
+   scales down to fit (shell.js fitTitle) rather than wrapping. (Was: a long title wraps to a
    second line at the same size, never smaller */
 /* (padding: the display font's descenders hang below its tight line; the frame clips vertically, so the title's box makes room for them) */
 .page-title{box-sizing:border-box;width:fit-content;max-width:100%;margin:0;padding-block:.1em;
-  font:var(--type-display-xl);letter-spacing:var(--type-display-xl-ls);color:#FFFFFF;overflow-wrap:break-word}
+  font:var(--type-page-title);letter-spacing:var(--type-page-title-ls);color:#FFFFFF;white-space:nowrap}
 /* the case study back button: 48 px, the nav pill's dark glass, a white 22 px arrow. It stays in the title row, but off
    case studies (no .is-shown, shell.js) it collapses to nothing (no width, and the row's 16 px gap taken back), so the
    title sits at the gutter; it's invisible and can't be used */
@@ -48,12 +61,10 @@
 @media (max-width:768px){ :root{--content-top:40px} }
 .page:is([data-view="work"],[data-view="playground"]){padding-top:var(--content-top)}
 @media (max-width:768px){
-  /* no top nav on phones (it's the pill at the bottom): the 76px band (Figma 3286:14386) holds the title only, 16 px all
-     round: the 44 px back button, 14 px, the title at 34 px on one line (tokens.css) on every page; the page
-     clears the nav pill and the home indicator */
-  .band{padding:16px}
-  .title-row{--back-w:44px;--title-gap:14px}
-  .page-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  /* no top nav on phones (it's the pill at the bottom): the 52px bar holds the title only, 16 px sides: the 36 px back
+     button, 12 px, the title at 28 px on one line (tokens.css), never shrinking on scroll; the page clears the nav pill
+     and the home indicator */
+  .band{--band-pad:16px;--band-pad-r:16px}
   .page{padding-top:32px;padding-bottom:calc(64px + var(--tabbar-h) + env(safe-area-inset-bottom))}
 }
 
@@ -421,7 +432,7 @@ td.cs-scale-sample{padding-right:16px;font:var(--w) var(--fs)/normal 'Poppins',s
   /* section headings: the number, 12 px, the label over the title */
   .cs-head{gap:12px}
   .cs-screens{height:173px}
-  /* the side menu becomes a tab bar stuck right under the page header (--head-h: its measured height, shell.js), from
+  /* the side menu becomes a tab bar stuck right under the page header (--head-h: its height, tokens.css), from
      the end of the intro to the end of the case: a full-width white 48 px bar, a hairline under it, the four items in
      one row spread evenly (auto margins: if they ever don't fit, the row scrolls sideways instead). Anything else that
      sticks, and a section scrolled to from the menu, sits below it: --case-sticky-gap = the bar + 16 px */
