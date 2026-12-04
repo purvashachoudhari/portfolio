@@ -12,13 +12,11 @@ import { rootLock, measureRunner } from "./fit.js";
      runner.dispose()           renderer, scene, listeners, all gone (the canvas can't be reused: make a new one)
    The same framing as the landing's preloader (runner/fit.js): her "Running" clip with the root locked, measured from
    the skeleton, side-on orthographic camera, hemisphere + one directional light, no shadows. Here the camera puts her
-   soles on the canvas's bottom edge, so the strip can stand her on the track, and the canvas is opaque, in the strip's
-   white (--track-strip-bg).
+   soles on the canvas's bottom edge, so the strip can stand her on the track; the canvas is transparent.
    Frames are drawn only while she runs, eases to a stop or turns; never while she stands or the tab is hidden.
    Reduced motion: she stands (one frame) and only turns to face the way the page moves. */
 const SRC = `${import.meta.env.BASE_URL}assets/runner.glb`;
 const FILL = 1.06;          // the frame is her height × this tall (and at least her stride × this wide): 6% headroom
-const BG = getComputedStyle(document.documentElement).getPropertyValue("--track-strip-bg").trim() || "#FFFFFF";
 const STOP_AFTER = 150;     // ms without a scroll = she stops
 const EASE_IN_S = 0.15, EASE_OUT_S = 0.3, TURN_S = 0.2;   // run blend in, blend out to standing, half-turn
 const MIN_TS = 0.8, MAX_TS = 1.6, TS_PER_SPEED = 0.3;     // run speed: 0.8 + 0.3 × px/ms, clamped
@@ -39,14 +37,14 @@ function load() {
 
 export async function createMiniRunner(canvas) {
   /* WebGL first (throws without it), so a page without WebGL never downloads the file */
-  /* she stands in the strip's white: the canvas is cleared to that same white, opaque (no alpha), so her antialiased
-     edges blend into white itself, never into a transparent black (the dark halo a see-through canvas gives) */
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+  /* a transparent canvas, so the page shows through around her. Premultiplied alpha (three's default) with a fully
+     transparent clear: her antialiased edges fade to the page behind, not to black (no dark halo) */
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(BG, 1);
+  renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
-  /* lit for a white background: a bright, soft sky + a light (not dark) ground bounce so her outfit keeps its folds
-     without going to black at the edges, and one key light from the camera's side, front and above */
+  /* lit for the pages' light backgrounds: a bright, soft sky + a light (not dark) ground bounce so her outfit keeps its
+     folds without going to black at the edges, and one key light from the camera's side, front and above */
   scene.add(new THREE.HemisphereLight("#FFFFFF", "#D8D2CA", 2.1));
   const key = new THREE.DirectionalLight("#FFFFFF", 1.5); key.position.set(-4, 5, 3); scene.add(key);
   const turn = new THREE.Group(), holder = new THREE.Group();   // turn: faces her left / right; holder: feet at y = 0

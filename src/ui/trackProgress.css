@@ -1,16 +1,21 @@
-/* TrackProgress (src/ui/trackProgress.js), Figma "Track progress bar · Bitmoji (mock)": a white strip under the inner
-   pages' black header (sticky with it), the track along its bottom, the runner standing on the track inside the strip.
-   No shadows. */
-.track-progress{position:relative;height:var(--track-strip-h);background:var(--track-strip-bg);pointer-events:none}
-/* the track: full width, the fill growing from the left over it, then the two dashed lanes over both */
-.tp-track{position:absolute;left:0;right:0;bottom:0;height:var(--track-h);overflow:hidden;background:var(--track-red)}
+/* TrackProgress (src/ui/trackProgress.js): a mini island strip fixed along the bottom of every inner page. From the
+   bottom up: the island's mown grass, the red track with its fill, and the tiny 3D runner standing on the track (her
+   canvas is transparent: the page shows through around her). It sits in the shell (.shell), so it rises and drops with
+   the page sheet and never shows on the island. Never takes a click. No shadows.
+   Phones: just the track (no grass), floating 8px above the bottom nav pill. */
+.track-progress{position:fixed;z-index:40;left:0;right:0;bottom:var(--track-bottom);height:calc(var(--track-grass-h) + var(--track-h));pointer-events:none}
+/* the grass: #7DB85A with faint darker 1px blade lines, like the island's mown lawn */
+.tp-grass{position:absolute;left:0;right:0;bottom:0;height:var(--track-grass-h);background:var(--track-grass)
+  repeating-linear-gradient(90deg,transparent 0 5px,var(--track-grass-line) 5px 6px)}
+/* the track: full width on the grass; the fill grows from the left over it, then the two dashed lanes over both */
+.tp-track{position:absolute;left:0;right:0;bottom:var(--track-grass-h);height:var(--track-h);overflow:hidden;background:var(--track-red)}
 .tp-fill{position:absolute;inset:0;background:var(--track-red-fill);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
 .tp-track::before,.tp-track::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:1;
   background:repeating-linear-gradient(90deg,var(--track-lane) 0 var(--track-dash),transparent var(--track-dash) calc(var(--track-dash) + var(--track-gap)))}
 .tp-track::before{top:calc(33.333% - .5px)}
 .tp-track::after{top:calc(66.667% - .5px)}
 /* the marker: a zero-size anchor on the track's top edge at the fill's front (translateX from the JS) */
-.tp-marker{position:absolute;z-index:2;left:0;bottom:var(--track-h);width:0;height:0;will-change:transform}
+.tp-marker{position:absolute;z-index:2;left:0;bottom:calc(var(--track-grass-h) + var(--track-h));width:0;height:0;will-change:transform}
 /* until she has loaded (and without WebGL): the white circle, centred on the track; it bobs while scrolling */
 .tp-runner{position:absolute;left:calc(var(--track-marker) / -2);top:calc(var(--track-h) / 2 - var(--track-marker) / 2);
   display:grid;place-items:center;box-sizing:border-box;width:var(--track-marker);height:var(--track-marker);border-radius:50%;
@@ -18,11 +23,14 @@
 .tp-runner svg{width:58%;height:58%}
 .track-progress.is-running .tp-runner{animation:tp-bob .28s ease-in-out infinite}
 @keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-/* the 3D runner (src/scene/runner/miniRunner.js): her soles on the track's top edge, her whole body in the white strip.
-   Crossfades with the circle once she has loaded (.has-avatar) */
+/* the 3D runner (src/scene/runner/miniRunner.js): her soles on the track's top edge. Crossfades with the circle once she
+   has loaded (.has-avatar) */
 .tp-avatar{position:absolute;left:calc(var(--track-avatar-w) / -2);bottom:0;display:block;width:var(--track-avatar-w);height:var(--track-avatar-h);opacity:0;transition:opacity .25s ease}
 .has-avatar .tp-avatar{opacity:1}
 .has-avatar .tp-runner{opacity:0;animation:none}
+/* the page's last content and footer scroll clear of the strip and her: room at the end of the scroll as tall as both */
+.shell-scroll::after{content:"";display:block;height:var(--track-clear)}
+@media (max-width:768px){ .tp-grass{display:none} }
 @media (prefers-reduced-motion:reduce){
   .track-progress.is-running .tp-runner{animation:none}
 }

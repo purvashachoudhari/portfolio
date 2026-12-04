@@ -74,14 +74,17 @@ strong,b{font-weight:600}
   --ticker-bg:#111111;--ticker-text:#FFFFFF;--ticker-dot:#FFFFFF;--ticker-border:rgba(255,255,255,.15);
   --ticker-h:34px;--band-h:114px;--head-h:calc(var(--ticker-h) + var(--band-h));
   --nav-h:49.6px}   /* the nav pill's height: 40px items + 3.8px padding + 1px border, top and bottom */
-/* TrackProgress (EXPERIMENT, src/ui/trackProgress.js; Figma "Track progress bar · Bitmoji (mock)"): a white strip under the
-   inner pages' header, the track along its bottom and the tiny 3D runner (src/scene/runner/miniRunner.js) standing on it.
-   The strip is as tall as her canvas + the track, so her whole body stays in the white (46px on phones, 56px on laptops) */
-:root{--track-red:#A84A3C;--track-red-fill:#C9584A;--track-lane:rgba(255,255,255,.45);--track-dash:10px;--track-gap:8px;
-  --track-strip-bg:#FFFFFF;--track-marker-bg:#FFFFFF;
-  --track-h:8px;--track-marker:24px;--track-avatar-w:34px;--track-avatar-h:48px;
-  --track-strip-h:calc(var(--track-avatar-h) + var(--track-h))}
-@media (max-width:768px){ :root{--track-marker:20px;--track-avatar-w:26px;--track-avatar-h:38px} }
+/* TrackProgress (EXPERIMENT, src/ui/trackProgress.js): a mini island strip fixed along the bottom of the inner pages:
+   grass (the island lawn's #7DB85A, src/scene/textures.js grassTex), the track and its fill, and the tiny 3D runner
+   (src/scene/runner/miniRunner.js) standing on it. --track-clear: the room left at the end of each page's scroll, so the
+   strip and her never cover the last content. Phones: no grass, the strip floats 8px above the bottom nav pill */
+:root{--track-grass:#7DB85A;--track-grass-line:rgba(40,80,20,.12);--track-red:#A84A3C;--track-red-fill:#C9584A;
+  --track-lane:rgba(255,255,255,.45);--track-dash:10px;--track-gap:8px;--track-marker-bg:#FFFFFF;
+  --track-grass-h:8px;--track-h:10px;--track-marker:24px;--track-avatar-w:34px;--track-avatar-h:48px;
+  --track-bottom:0px;--track-clear:calc(var(--track-grass-h) + var(--track-h) + var(--track-avatar-h))}
+@media (max-width:768px){ :root{--track-grass-h:0px;--track-marker:20px;--track-avatar-w:26px;--track-avatar-h:38px;
+  --track-bottom:calc(12px + env(safe-area-inset-bottom) + var(--nav-h) + 8px);
+  --track-clear:calc(var(--track-h) + var(--track-avatar-h) + 8px)} }   /* the pages already clear the nav pill */
 /* landing (island): one right margin shared by the nav pill and the stats pill */
 :root{--edge:clamp(16px,3vw,40px);--top-pad:clamp(16px,3vw,40px);--hero-shift:20px;
   /* the title + nav frame: the landing's positions, used unchanged by every inner page, so neither moves between pages.

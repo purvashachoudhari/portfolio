@@ -1,10 +1,10 @@
 import "./trackProgress.css";
 
-/* TrackProgress (EXPERIMENT, branch exp/track-progress; Figma "Track progress bar · Bitmoji (mock)"): a white strip
-   under the inner pages' black header, sticky with it (it lives inside .shell-head), with the island's running track along
-   its bottom. A brighter red fill grows left → right as the page scrolls (0 at the top, 1 at the bottom) and the runner
+/* TrackProgress (EXPERIMENT, branch exp/track-progress): a mini island strip fixed along the bottom of the inner pages
+   (it lives in .shell, outside the scroller): grass, the running track, and the runner on it (phones: just the track,
+   above the nav pill). aria-hidden, pointer-events: none. A brighter red fill grows left → right as the page scrolls (0 at the top, 1 at the bottom) and the runner
    stands on the track at its front edge, kept fully on screen at both ends. Decorative: aria-hidden. Colours and sizes: tokens.css (--track-*).
-     mountTrackProgress(head, scroller) → { reset(), sleep() }
+     mountTrackProgress(shell, scroller) → { reset(), sleep() }
        reset(): back to 0, standing (the shell calls it on every route change); wakes the 3D runner if it's asleep
        sleep(): the pages are closing (back to the island): the 3D runner's renderer is disposed, the circle shows again
    The runner: a white circle with a running figure (bobs while scrolling) until the tiny 3D Bitmoji runner
@@ -14,12 +14,12 @@ import "./trackProgress.css";
 const RUNNER = `<svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 8.5 9 13.5l3.5 2.5 1 5"/><path d="M9 13.5 6.5 17H3.5"/><path d="M10.5 8.5 7 10l-1.5 3"/><path d="M10.5 8.5l3 2.5h4"/></g><circle cx="13.5" cy="4.5" r="2.4" fill="#000"/></svg>`;
 const IDLE_MS = 150;   // no scroll for this long = the runner stops (the 3D runner keeps its own, the same)
 
-export function mountTrackProgress(head, scroller) {
+export function mountTrackProgress(shell, scroller) {
   const el = document.createElement("div");
   el.className = "track-progress";
   el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<div class="tp-track"><div class="tp-fill"></div></div><div class="tp-marker"><div class="tp-runner">${RUNNER}</div></div>`;
-  head.append(el);
+  el.innerHTML = `<div class="tp-grass"></div><div class="tp-track"><div class="tp-fill"></div></div><div class="tp-marker"><div class="tp-runner">${RUNNER}</div></div>`;
+  shell.append(el);
   const track = el.querySelector(".tp-track"), fill = el.querySelector(".tp-fill"), marker = el.querySelector(".tp-marker"), dot = el.querySelector(".tp-runner");
 
   /* ---------- the 3D runner: one at a time, made after the page has loaded; gone while the island is up ---------- */

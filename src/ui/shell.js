@@ -34,8 +34,8 @@ const scroller = shell.querySelector(".shell-scroll"), page = shell.querySelecto
 const head = shell.querySelector(".shell-head"), row = head.querySelector(".title-row"), frame = head.querySelector(".title-frame");
 /* the header's real height (a long case title can wrap to two lines and make the band taller): sticky offsets use it */
 new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
-/* EXPERIMENT: the track progress strip, the last thing in the sticky header (so --head-h includes it) */
-const trackProgress = mountTrackProgress(head, scroller);
+/* EXPERIMENT: the track progress strip, fixed along the bottom of the shell (it rises and drops with the sheet) */
+const trackProgress = mountTrackProgress(shell, scroller);
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
 const phone = window.matchMedia("(max-width:768px)");   // the nav pill sits at the bottom there: it doesn't slide
