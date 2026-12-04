@@ -12,8 +12,8 @@
 .tp-fill{position:absolute;inset:0;background:var(--track-red-fill);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
 .tp-track::before,.tp-track::after{content:"";position:absolute;left:0;right:0;height:1px;z-index:1;
   background:repeating-linear-gradient(90deg,var(--track-lane) 0 var(--track-dash),transparent var(--track-dash) calc(var(--track-dash) + var(--track-gap)))}
-.tp-track::before{top:calc(33.333% - .5px)}
-.tp-track::after{top:calc(66.667% - .5px)}
+.tp-track::before{top:calc(20% - .5px)}   /* the two lanes spread toward the edges: 6 px apart on the 10 px track */
+.tp-track::after{top:calc(80% - .5px)}
 /* the marker: a zero-size anchor on the track's top edge at the fill's front (translateX from the JS) */
 .tp-marker{position:absolute;z-index:2;left:0;bottom:calc(var(--track-grass-h) + var(--track-h));width:0;height:0;will-change:transform}
 /* until she has loaded (and without WebGL): the white circle, centred on the track; it bobs while scrolling */
