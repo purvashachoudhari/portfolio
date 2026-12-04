@@ -4,8 +4,8 @@ import { scene } from "./renderer.js";
 /* THE COURSE — a closed stadium loop: two straights joined by two semicircles.
    s = metres run along the centreline (keeps counting up across laps).
    Offsets d are measured from the centreline: + is outward (toward the sea), − is into the park. */
-export const STRAIGHT = 40, RC = 18;                // straight length, curve radius of the centreline
-export const L = 2 * STRAIGHT + 2 * Math.PI * RC;   // one lap ≈ 193 m (shown as 10 km)
+import { STRAIGHT, RC, L } from "./courseSize.js";
+export { STRAIGHT, RC, L };                         // the loop's size: courseSize.js (three-free, for the lap pill)
 export const PATH_IN = -2.8, PATH_OUT = 2.8, PATH_MID = 0;     // the 5.6 m path (was 4.5 m); the hedge, edging, lane lines and outer lawn all follow it
 export const WALL = PATH_OUT + 0.8, PARAPET_TOP = 0.8;   // where the old seawall stood (now outer lawn); WALL still sets the lawn's outer edge and the banner poles
 export const HEDGE = PATH_IN - 0.75;                // hedge along the inner edge of the path

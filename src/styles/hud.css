@@ -121,9 +121,15 @@ html.intro .nav-pill,html.intro .watch,html.intro .start,html.intro .gate-layer,
 .story-btn{transition:opacity .6s ease}
 @media (prefers-reduced-motion: reduce){ .start{transition:none} .watch{transition:none} .hero-rule,.hero-sub{transition:none} .hero .caret{animation:none} }
 
-/* the metrics pill and story button: only on the island. Off on inner pages (set before first paint on a direct load, index.html):
-   invisible, so they can't be clicked, focused or read out. shell.js slides them out / back in */
-html.hud-off .watch,html.hud-off .story-btn,html.hud-off .story{visibility:hidden;pointer-events:none}
+/* the story button: only on the island. Off on inner pages (set before first paint on a direct load, index.html):
+   invisible, so it can't be clicked, focused or read out. shell.js slides it out / back in */
+html.hud-off .story-btn,html.hud-off .story{visibility:hidden;pointer-events:none}
+/* EXPERIMENT: the lap pill (.watch, src/ui/lapPill.js) on every page: the same element, never hidden between routes. On inner
+   pages it sits over the page sheet (z 30), 12px above the bottom track strip (--track-*, tokens.css), still at the right
+   margin, clear of the Feedback tab (mid-height, right edge). Phones: none anywhere, as on the island (below) */
+.bottom{transition:bottom .3s ease}
+html.page-open .bottom{z-index:41;bottom:calc(var(--track-bottom) + var(--track-grass-h) + var(--track-h) + 12px)}
+@media (prefers-reduced-motion: reduce){ .bottom{transition:none} }
 
 /* "Scroll to start running ↓" chip: hidden on all devices for now (markup and JS kept) */
 .start{display:none}

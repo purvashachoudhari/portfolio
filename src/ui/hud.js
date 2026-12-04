@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CSS3DRenderer, CSS3DObject } from "three/addons/renderers/CSS3DRenderer.js";
-import { $, fmt, PI } from "../utils.js";
+import { $, PI } from "../utils.js";
 import { camera, canvas } from "../scene/renderer.js";
 import { L, lap } from "../scene/course.js";
 import { stations } from "../scene/race/stations.js";
@@ -170,11 +170,3 @@ export function renderPills() {
   css.render(cssScene, camera);
 }
 
-/* race watch */
-const els = { dist: $("dist"), pace: $("pace"), time: $("time") }, last = {};
-const put = (k, v, apply) => { if (last[k] !== v) { last[k] = v; apply(v); } };
-export function updateHUD(s, speed, raceTime) {
-  put("dist", `${((s / L) * 10).toFixed(1)} km`, (v) => (els.dist.textContent = v));
-  put("pace", speed > 0.3 ? (() => { const sec = 200 + 130 * (6 / Math.max(speed, 1)); return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(Math.floor(sec % 60)).padStart(2, "0")}`; })() : "00:00", (v) => (els.pace.textContent = v));   // mm:ss per km
-  put("time", fmt(raceTime), (v) => (els.time.textContent = v));
-}

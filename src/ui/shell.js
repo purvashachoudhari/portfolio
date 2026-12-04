@@ -14,6 +14,7 @@ import resumeView from "./views/resume.js";
 import messageView from "./views/message.js";
 import playgroundView from "./views/playground.js";
 import { mountTrackProgress } from "./trackProgress.js";
+import { mountLapPill } from "./lapPill.js";
 
 /* the inner-page shell: a solid sheet over the island. Its sticky header (white announcement bar + blue band holding the page
    title) stays pinned while the content scrolls under it; the nav pill sits in the band (white glass) on laptops.
@@ -36,6 +37,8 @@ const head = shell.querySelector(".shell-head"), row = head.querySelector(".titl
 new ResizeObserver(() => { if (head.offsetHeight) shell.style.setProperty("--head-h", `${head.offsetHeight}px`); }).observe(head);
 /* EXPERIMENT: the track progress strip, fixed along the bottom of the shell (it rises and drops with the sheet) */
 const trackProgress = mountTrackProgress(shell, scroller);
+/* EXPERIMENT: the lap pill stays up on pages too; scrolling a page runs (src/ui/lapPill.js) */
+const lapPill = mountLapPill(scroller);
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
 const phone = window.matchMedia("(max-width:768px)");   // the nav pill sits at the bottom there: it doesn't slide
@@ -80,7 +83,7 @@ function render(route) {
   cleanup?.(); cleanup = null;
   const v = VIEWS[route.name](route);
   page.dataset.view = route.name;
-  trackProgress.reset();
+  trackProgress.reset(); lapPill.reset();
   content.innerHTML = v.html;
   shell.style.setProperty("--page-bg", v.bg);
   if (route.name === "case") trackEvent("case_study_open", { case: CASES[route.slug].theme });
@@ -119,7 +122,7 @@ row.prepend(back);
 const setBack = (route) => back.classList.toggle("is-shown", route?.name === "case");
 
 /* the island's own elements go inert while a page is up (and the page while the island is) */
-const islandEls = () => document.querySelectorAll("#gl, .gate-layer, .top, .start, .bottom, #nogl");
+const islandEls = () => document.querySelectorAll("#gl, .gate-layer, .top, .start, #nogl");   // (not .bottom: the lap pill stays on every page)
 function pageMode(on) {
   islandEls().forEach((el) => (el.inert = on));
   html.classList.toggle("page-open", on);
@@ -167,11 +170,11 @@ const navOnBand = (on) => html.classList.toggle("nav-band", on);
 const park = (el, to) => { if (el) el.style.translate = to; };   // move off screen at once (it's hidden from view anyway)
 const unpark = (el) => { if (el) el.style.translate = ""; };
 
-/* ---------- the metrics pill, the comment pill and the story button: island only ----------
-   They slide out through their nearest edge and back in (THE pill slide, src/ui/pillSlide.js) */
-const pills = () => [...document.querySelectorAll(".watch, .story-btn, .run-comment")];
-const statsBox = document.querySelector(".stats");
-const hudOff = (off) => { html.classList.toggle("hud-off", off); statsBox?.setAttribute("aria-hidden", String(off)); };
+/* ---------- the comment pill and the story button: island only ----------
+   They slide out through their nearest edge and back in (THE pill slide, src/ui/pillSlide.js). The lap pill (.watch)
+   stays: it's on every page (src/ui/lapPill.js) */
+const pills = () => [...document.querySelectorAll(".story-btn, .run-comment")];
+const hudOff = (off) => html.classList.toggle("hud-off", off);
 async function pillsOut() {
   if (html.classList.contains("hud-off")) return;
   closeStory({ returnFocus: false });        // the story pop-up doesn't follow you onto a page
@@ -192,11 +195,13 @@ export function show(route) {
   shell.hidden = false; shell.inert = false;
   ui.page = route.name; ui.covered = true;
   pageMode(true); navOnBand(true); hudOff(true); relayout();
+  lapPill.active(true);
 }
 
 export async function enter(route) {
   const v = render(route); setTitle(v); setBack(route); shownPath = route.path;
   ui.page = route.name; ui.covered = false;
+  lapPill.active(true);
 
   if (reduce) {
     pageMode(true); navOnBand(true);
@@ -257,7 +262,7 @@ export async function leave(resumeIsland) {
   unpark(hero); unpark(nav); unpark(row);
   cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
   trackProgress.sleep();   // EXPERIMENT: the mini runner's renderer goes while the island runs
-  ui.page = null;
+  ui.page = null; lapPill.active(false);   // the island draws the lap pill again
 }
 
 /* ---------- page ⇄ page ---------- */

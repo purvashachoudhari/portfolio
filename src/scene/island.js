@@ -17,7 +17,8 @@ import { whenLoaded } from "./loading.js";
 import { run, ui } from "../state.js";
 import { held, RUN_SPEED, SPRINT_SPEED, BACK_SPEED } from "../controls/input.js";
 import { sound, footstep, applause } from "../audio/sound.js";
-import { updatePill, renderPills, updateHUD, hideStartHints } from "../ui/hud.js";
+import { updatePill, renderPills, hideStartHints } from "../ui/hud.js";
+import { renderLap, startClock } from "../ui/lapPill.js";
 import { finishTyping } from "../ui/hero.js";
 import { track } from "../analytics.js";
 import { COINS_ENABLED, COMMENTS_ENABLED } from "../content/site.js";
@@ -82,7 +83,7 @@ function tick(now) {
   moveSpeed += (Math.abs(run.s - prevS) / Math.max(dt, 1e-4) - moveSpeed) * Math.min(1, dt * 18);
   const { s, v } = run;
   if (Math.abs(v) > 0.3) hideStartHints();
-  if (v > 0.3) run.raceTime += dt;
+  if (v > 0.3) startClock();   // the visit's one race clock (src/ui/lapPill.js) starts with her first step
 
   syncSize();   // canvas size matches the screen before the camera is placed
 
@@ -120,7 +121,7 @@ function tick(now) {
   /* up a lap crossing the lap line forward, down a lap running back across it */
   const nowLap = Math.floor(s / L) + 1;
   if (nowLap !== lapNo) { if (nowLap > lapNo) lapDone(); lapNo = nowLap; }   // counted, not shown
-  updateHUD(s, speed, run.raceTime);
+  renderLap(s, speed);   // the lap pill (src/ui/lapPill.js), shared with the inner pages
 
   renderer.render(scene, camera);
   renderPills();   // the gate pills (HTML in 3D), same camera
