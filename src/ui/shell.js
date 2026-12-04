@@ -46,6 +46,7 @@ const trackProgress = mountTrackProgress(shell, scroller);
 const lapPill = mountLapPill(scroller);
 let content = page.querySelector(".page-content");
 const nav = document.getElementById("nav"), hero = document.querySelector(".hero");
+const lap = document.querySelector(".watch");   // the lap pill (src/ui/lapPill.js): it slides with the nav
 const phone = window.matchMedia("(max-width:768px)");   // the nav pill sits at the bottom there: it doesn't slide
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 const ISLAND_THEME = themeMeta.content, PAGE_THEME = "#111111";   // inner pages: the status bar matches the ticker (--ticker-bg)
@@ -159,15 +160,17 @@ function restRect(el) {
   const r = el.getBoundingClientRect(); el.style.translate = t;
   return r;
 }
-/* one distance for a title + nav pair, so both move the same way at the same speed and arrive together:
-   far enough to take either fully off screen (with a little room for text shadows) */
+/* what slides out right and back in from the right on laptops: the nav pill and the lap pill (phones: neither) */
+const rightSide = () => (navSlides() ? [nav, lap] : []);
+/* one distance for the title and the right side, so they all move the same way at the same speed and arrive together:
+   far enough to take any of them fully off screen (with a little room for text shadows) */
 function offPair(title) {
-  const d = Math.ceil(Math.max(title ? restRect(title).right : 0, navSlides() ? window.innerWidth - restRect(nav).left : 0) + 24);
+  const d = Math.ceil(Math.max(title ? restRect(title).right : 0, ...rightSide().map((el) => window.innerWidth - restRect(el).left)) + 24);
   return { left: `${-d}px 0`, right: `${d}px 0` };
 }
-/* the title (and, on laptops, the nav) slide together: same distance, duration, easing and start */
+/* the title and (on laptops) the nav and lap pills slide together: same distance, duration, easing and start */
 function slidePair(title, to, easing) {
-  return Promise.all([slide(title, to && to.left, T.slide, easing), navSlides() && slide(nav, to && to.right, T.slide, easing)]);
+  return Promise.all([slide(title, to && to.left, T.slide, easing), ...rightSide().map((el) => slide(el, to && to.right, T.slide, easing))]);
 }
 /* slide an element (CSS `translate`, so it stacks on any transform it already has) and leave it where it lands */
 async function slide(el, to, duration, easing) {
@@ -232,7 +235,7 @@ export async function enter(route) {
     shell.hidden = false; shell.inert = true; relayout(); fitTitle(pageTitle());
     scroller.scrollTop = 0;
     const title = row, off = offPair(title);   // the title (and a case study's back button) slide in together
-    park(title, off.left); if (navSlides()) park(nav, off.right);
+    park(title, off.left); rightSide().forEach((el) => park(el, off.right));
     const sheet = play(shell, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: T.sheet, easing: EASE_OUT });
     /* 3. near the top, the page title slides in from the left and the nav from the right */
     await wait(T.sheet * T.landAt);
@@ -267,13 +270,13 @@ export async function leave(resumeIsland) {
     /* the landing title and nav wait off screen, the same distance out on either side (measured at rest, so a hero
        still parked from enter() is placed correctly) */
     const off = offPair(hero);
-    park(hero, off.left); if (navSlides()) park(nav, off.right);
+    park(hero, off.left); rightSide().forEach((el) => park(el, off.right));
     await finished(sheet);
     shell.hidden = true; sheet.cancel();
     /* the landing title slides in from the left exactly as the nav does from the right: one call, same moment */
     await Promise.all([slidePair(hero, null, EASE_OUT), pillsIn()]);
   }
-  unpark(hero); unpark(nav); unpark(row);
+  unpark(hero); unpark(nav); unpark(lap); unpark(row);
   cleanup?.(); cleanup = null; content.innerHTML = ""; frame.replaceChildren(); setBack(null);
   trackProgress.sleep();   // EXPERIMENT: the mini runner's renderer goes while the island runs
   ui.page = null; lapPill.active(false);   // the island draws the lap pill again
